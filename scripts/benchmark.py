@@ -43,6 +43,8 @@ def measure(
         "p95_ms": float(np.percentile(samples, 95)),
         "samples_ms": samples,
         "valid_pixels": int(result.valid.sum()),
+        "normals_sha256": hashlib.sha256(result.normals.tobytes()).hexdigest(),
+        "status_sha256": hashlib.sha256(result.status.tobytes()).hexdigest(),
     }, result
 
 
@@ -105,6 +107,9 @@ def main() -> None:
         parser.error("this multi-thread benchmark requires an OpenMP build")
     from depth_normals import _native
 
+    sources = source_hashes()
+    native_hash = hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest()
+    initial_load = os.getloadavg() if hasattr(os, "getloadavg") else None
     metric = f"{args.gate_stat}_ms"
     methods = demo_methods(args.modes)
     if args.modes is None:
@@ -211,9 +216,11 @@ def main() -> None:
             "cpu_count": os.cpu_count(),
             "native": info,
         },
-        "source_sha256": source_hashes(),
-        "native_binary_sha256": hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),
+        "source_sha256": sources,
+        "native_binary_sha256": native_hash,
     }
+    if initial_load is not None:
+        data["host_load_1_5_15min"] = {"before": initial_load, "after": os.getloadavg()}
     if hasattr(os, "sched_getaffinity"):
         data["environment"]["cpu_affinity"] = sorted(os.sched_getaffinity(0))
     cpuinfo = Path("/proc/cpuinfo")
