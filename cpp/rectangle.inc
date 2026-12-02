@@ -128,7 +128,7 @@ struct Rectangle {
     std::size_t base_u = 0, base_v = 0;
     double anchor = 0;
     std::vector<double> x, y;
-    double* targets = nullptr;  // Written for valid pixels only, and only read there.
+    double* targets = nullptr;  // Detrended inverse depth, zero at invalid pixels.
     bool uniform = true;
 };
 

@@ -2,6 +2,9 @@
 #include "workspace.hpp"
 
 #include <algorithm>
+#ifdef PATCHNORMALS_FMA_VARIANT
+#include <immintrin.h>
+#endif
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -702,6 +705,10 @@ void validate_weight(double weight, const char* name) {
     }
 }
 
+#ifdef PATCHNORMALS_FMA_VARIANT
+#include "prepare_avx.inc"
+#endif
+
 template <bool Detrend>
 bool prepare_image(Context& context, const Input& input, [[maybe_unused]] int threads,
                    Workspace& workspace, Rectangle& rect) {
@@ -717,7 +724,16 @@ bool prepare_image(Context& context, const Input& input, [[maybe_unused]] int th
 #endif
     for (std::int64_t v = 0; v < static_cast<std::int64_t>(input.height); ++v) {
         const double y_part = (static_cast<double>(v) - rect.base_v) * rect.slope_v;
-        for (std::size_t u = 0; u < input.width; ++u) {
+        std::size_t first = 0;
+#ifdef PATCHNORMALS_FMA_VARIANT
+        if (inverse_depth && !input.valid && !input.confidence && input.width <= (std::uint64_t{1} << 53)) {
+            const auto base = v * input.width;
+            first = prepare_plain_row<Detrend>(input.rho + base, inverse_depth + base,
+                context.valid + base, rect, Detrend ? rect.targets + base : nullptr,
+                input.width, y_part, all_valid, min_rho, max_rho, peak);
+        }
+#endif
+        for (std::size_t u = first; u < input.width; ++u) {
             const auto i = v * input.width + u;
             const double rho = observed_inverse_depth(input, i);
             const bool valid = rho > 0;
@@ -733,6 +749,8 @@ bool prepare_image(Context& context, const Input& input, [[maybe_unused]] int th
                     rect.targets[i] = delta;
                     peak = std::max(peak, std::abs(delta));
                 }
+            } else if constexpr (Detrend) {
+                rect.targets[i] = 0;  // Compact rows evaluate every SIMD lane.
             }
             if (input.confidence) {
                 const double weight = input.confidence[i];
