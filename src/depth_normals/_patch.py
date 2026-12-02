@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, cast
 
 import numpy as np
 from numpy.typing import NDArray
 
-from .models import Camera, EstimatorConfig, NormalResult, thread_count
+from .models import Camera, EstimatorConfig, NormalImage, NormalResult, thread_count
 
 Backend = Literal["native", "numpy"]
 Kernel = Literal["direct", "optimized"]
@@ -73,7 +73,7 @@ def _prepare_stencil(
 
 
 class NormalEstimator:
-    """Reusable configuration and prepared stencil with per-call image buffers.
+    """Reusable configuration, prepared stencil and native scratch workspace.
 
     Independent calls may run concurrently. Callers must not mutate their input
     arrays while an estimation call is running. Output arrays never alias inputs.
@@ -105,6 +105,7 @@ class NormalEstimator:
         self.config = config or EstimatorConfig()
         self.offsets, self.spatial_weights = _prepare_stencil(self.config, offsets, spatial_weights)
         self.backend, self.threads, self.kernel = backend, int(threads), kernel
+        self._workspace = None
 
     def estimate(
         self,
@@ -115,6 +116,22 @@ class NormalEstimator:
         pair_weights: object | None = None,
     ) -> NormalResult:
         """Estimate normals from positive optical-axis depth (not Euclidean range)."""
+        output, status = self.compute_arrays(
+            depth, mask=mask, confidence=confidence, pair_weights=pair_weights, diagnostics=True
+        )
+        return NormalResult.from_arrays(cast(NDArray[np.float64], output), status)
+
+    def compute_arrays(
+        self,
+        depth: object,
+        *,
+        diagnostics: bool,
+        mask: object | None = None,
+        confidence: object | None = None,
+        pair_weights: object | None = None,
+        out: NormalImage | None = None,
+    ) -> tuple[NormalImage, NDArray[np.uint8]]:
+        """Run the prepared backend into diagnostics or a validated normals buffer."""
         z = _real_array(depth, "depth")
         if z.ndim != 2 or any(n == 0 for n in z.shape):
             raise ValueError("depth must have a nonempty 2-D shape")
@@ -130,11 +147,14 @@ class NormalEstimator:
             if pair_weights is None
             else _normalized_weights(pair_weights, (*z.shape, len(self.offsets)), "pair_weights")
         )
-        output = (
-            np.empty((*z.shape, 10), dtype=np.float64)
-            if self.backend == "native"
-            else np.full((*z.shape, 10), np.nan, dtype=np.float64)
-        )
+        if diagnostics:
+            if out is not None:
+                raise ValueError(
+                    "a normals output buffer requires WeightedPatch(diagnostics=False)"
+                )
+            output = np.empty((*z.shape, 10), dtype=np.float64)
+        else:
+            output = np.empty((*z.shape, 3), dtype=np.float32) if out is None else out
         status = np.empty(z.shape, dtype=np.uint8)
         if self.backend == "native":
             try:
@@ -143,6 +163,8 @@ class NormalEstimator:
                 raise RuntimeError(
                     "native extension is not installed; build the package or use backend='numpy'"
                 ) from error
+            if self._workspace is None:
+                self._workspace = _native.Workspace()
             compute = _native.compute
             values = z
             valid = (
@@ -189,9 +211,13 @@ class NormalEstimator:
             self.kernel,
             output,
             status,
-            **({"input_is_depth": True} if self.backend == "native" else {}),
+            **(
+                {"input_is_depth": True, "workspace": self._workspace}
+                if self.backend == "native"
+                else {}
+            ),
         )
-        return NormalResult.from_arrays(output, status)
+        return output, status
 
 
 def estimate_normals(

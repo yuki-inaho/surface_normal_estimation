@@ -9,6 +9,8 @@ from numbers import Integral, Real
 import numpy as np
 from numpy.typing import NDArray
 
+NormalImage = NDArray[np.float32] | NDArray[np.float64]
+
 
 def _finite_real(value: object, name: str, *, positive: bool = False) -> float:
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
@@ -144,7 +146,7 @@ class NormalResult:
 class Estimate:
     """Camera-facing unit vectors, NaN at invalid pixels, with status codes."""
 
-    normals: NDArray[np.float64]
+    normals: NormalImage
     status: NDArray[np.uint8]
     planarity: NDArray[np.float64] | None = None
     patch: NormalResult | None = None

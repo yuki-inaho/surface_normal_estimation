@@ -65,3 +65,36 @@ def test_rectangular_kernels_preserve_vga_diagnostics(spatial_sigma):
         atol=1e-12,
         rtol=1e-7,
     )
+
+
+def test_rectangle_fallback_respects_missing_neighbors():
+    # A missing interior neighbor puts the covariance ratio near the threshold,
+    # sending this otherwise rectangular patch to the general weighted fit.
+    scene = tilted_step((19, 25))
+    depth = scene.depth.copy()
+    depth[8, 9] = np.nan
+    depth[9, 10] *= 0.7
+    config = EstimatorConfig(radius=2, spatial_sigma=None, min_eigen_ratio=0.8)
+    direct = estimate(depth, scene.camera, WeightedPatch(config, kernel="direct"))
+    fast = estimate(depth, scene.camera, WeightedPatch(config))
+    assert direct.valid[9, 9] and direct.patch.effective_samples[9, 9] == 24
+    np.testing.assert_array_equal(fast.status, direct.status)
+    np.testing.assert_allclose(
+        fast.patch.effective_samples, direct.patch.effective_samples, atol=1e-12
+    )
+    np.testing.assert_allclose(fast.normals, direct.normals, atol=1e-11)
+
+
+@pytest.mark.parametrize(("radius", "min_ratio"), [(16, 1e-8), (17, 1e-8), (4, 0.6)])
+def test_compact_clipped_window_matches_full_on_dense_skewed_image(radius, min_ratio):
+    rng = np.random.default_rng(1410)
+    depth = rng.uniform(1.0, 1.1, (37, 47))
+    camera = Camera(100, 95, 17, 19, skew=60)
+    config = EstimatorConfig(radius=radius, spatial_sigma=None, min_eigen_ratio=min_ratio)
+    full = estimate(depth, camera, WeightedPatch(config))
+    compact = WeightedPatch(config, diagnostics=False)
+    for dtype in (np.float32, np.float64):
+        out = np.empty((*depth.shape, 3), dtype=dtype)
+        result = estimate(depth, camera, compact, out=out)
+        np.testing.assert_array_equal(result.status, full.status)
+        np.testing.assert_allclose(out, full.normals, rtol=0, atol=max(np.finfo(dtype).eps, 2e-13))

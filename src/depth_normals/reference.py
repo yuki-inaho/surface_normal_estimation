@@ -11,7 +11,7 @@ import math
 import numpy as np
 from numpy.typing import NDArray
 
-from .models import Status
+from .models import NormalImage, Status
 
 
 def monotone_distances(
@@ -83,12 +83,13 @@ def compute(
     min_eigen_ratio: float,
     threads: int,
     kernel: str,
-    out: NDArray[np.float64],
+    out: NormalImage,
     status: NDArray[np.uint8],
 ) -> None:
     """Internal backend signature; validated inputs are supplied by api.py."""
     del threads, kernel
     height, width = rho.shape
+    diagnostics = out.shape[-1] == 10
     out.fill(np.nan)
     status.fill(Status.INVALID_CENTER)
     radius = int(np.max(np.abs(offsets.astype(np.int64))))
@@ -118,14 +119,15 @@ def compute(
             positive = np.isfinite(w) & (w > 0)
             w, points = w[positive], points[positive]
             observations = observations[positive]
-            sw = float(np.sum(w))
-            out[v, u, 9] = sw
+            if diagnostics:
+                out[v, u, 9] = np.sum(w)
             # Rescale once more locally for stable diagnostics at very small magnitudes.
             if len(w):
                 w = w / float(np.max(w))
                 sum_w = float(np.sum(w))
-                out[v, u, 7] = sum_w * sum_w / float(w @ w)
-            else:
+                if diagnostics:
+                    out[v, u, 7] = sum_w * sum_w / float(w @ w)
+            elif diagnostics:
                 out[v, u, 7] = 0.0
             if len(w) < 3:
                 status[v, u] = Status.INSUFFICIENT_SUPPORT
@@ -135,7 +137,8 @@ def compute(
             covariance = (centered * w[:, None]).T @ centered
             eigenvalues = np.linalg.eigvalsh(covariance)
             largest, smallest = float(eigenvalues[1]), float(eigenvalues[0])
-            out[v, u, 6] = largest / smallest if smallest > 0 else np.inf
+            if diagnostics:
+                out[v, u, 6] = largest / smallest if smallest > 0 else np.inf
             if not (largest > 0 and smallest > min_eigen_ratio * largest):
                 status[v, u] = Status.ILL_CONDITIONED
                 continue
@@ -172,10 +175,12 @@ def compute(
             ):
                 status[v, u] = Status.NUMERICAL_FAILURE
                 continue
-            out[v, u, 8] = rms
+            if diagnostics:
+                out[v, u, 8] = rms
             if beta <= 0:
                 status[v, u] = Status.NONPOSITIVE_FIT
                 continue
             out[v, u, :3] = -scaled_normal / magnitude
-            out[v, u, 3:6] = (gu, gv, beta)
+            if diagnostics:
+                out[v, u, 3:6] = (gu, gv, beta)
             status[v, u] = Status.OK

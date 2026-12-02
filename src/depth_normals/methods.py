@@ -5,13 +5,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from numbers import Integral
-from typing import Literal, Protocol
+from typing import Literal, Protocol, cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from ._patch import NormalEstimator
-from .models import Camera, Estimate, EstimatorConfig, _finite_real
+from .models import Camera, Estimate, EstimatorConfig, NormalImage, NormalResult, _finite_real
 
 DepthImage = NDArray[np.float64]
 
@@ -96,15 +96,23 @@ def _local_geometry(
 
 @dataclass(frozen=True)
 class WeightedPatch:
-    """Inverse-depth regression. The radius in config is in pixels."""
+    """Inverse-depth regression with a pixel radius.
+
+    diagnostics=False returns float32 normals and uint8 status, with patch=None.
+    Supply a float64 out buffer to retain float64 normals in this mode.
+    """
 
     config: EstimatorConfig = EstimatorConfig()
     backend: Literal["native", "numpy"] = "native"
     kernel: Literal["direct", "optimized"] = "optimized"
     offsets: ArrayLike | None = None
     spatial_weights: ArrayLike | None = None
+    diagnostics: bool = True
 
     def __post_init__(self) -> None:
+        if not isinstance(self.diagnostics, (bool, np.bool_)):
+            raise TypeError("diagnostics must be a bool")
+        object.__setattr__(self, "diagnostics", bool(self.diagnostics))
         if self.offsets is not None:
             raw = np.asarray(self.offsets)
             if raw.ndim != 2 or raw.shape[1] != 2 or not len(raw):
@@ -132,10 +140,23 @@ class WeightedPatch:
         )
 
         def predict(
-            depth_m: DepthImage, *, confidence: ArrayLike | None, pair_weights: ArrayLike | None
+            depth_m: DepthImage,
+            *,
+            confidence: ArrayLike | None,
+            pair_weights: ArrayLike | None,
+            out: NormalImage | None = None,
         ) -> Estimate:
-            result = estimator.estimate(depth_m, confidence=confidence, pair_weights=pair_weights)
-            return Estimate(result.normals, result.status, patch=result)
+            output, status = estimator.compute_arrays(
+                depth_m,
+                confidence=confidence,
+                pair_weights=pair_weights,
+                diagnostics=self.diagnostics,
+                out=out,
+            )
+            if self.diagnostics:
+                patch = NormalResult.from_arrays(cast(NDArray[np.float64], output), status)
+                return Estimate(patch.normals, status, patch=patch)
+            return Estimate(output, status)
 
         return predict
 
