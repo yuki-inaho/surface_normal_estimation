@@ -1,19 +1,18 @@
 """Surface normals for rectified, calibrated depth images."""
 
 from ._patch import build_info
-from .api import (
+from .api import Estimator, estimate
+from .methods import (
     CrossProduct,
     DepthDerivative,
-    Estimate,
-    Estimator,
+    EstimationKernel,
+    EstimationMethod,
     Method,
     RadiusPCA,
     ThreeFilters,
     WeightedPatch,
-    estimate,
 )
-from .methods import EstimationKernel, EstimationMethod
-from .models import Camera, EstimatorConfig, NormalResult, Status
+from .models import Camera, Estimate, EstimatorConfig, NormalResult, Status
 from .presets import available_modes, get_method
 
 __all__ = [
