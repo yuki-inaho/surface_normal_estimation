@@ -26,7 +26,7 @@ print(result.normals.shape, result.valid.sum())
 | `cross-product` | 3D接線の外積 |
 | `radius-pca` | 半径25 mmの球内の実測点にPCAを適用 |
 
-設定ファイルの文字列を `Estimator(camera, mode)` に渡せます。未登録の名前には `ValueError` と有効な名前一覧が返ります。Notebookの最初のコードセルでも `selected_modes = ("3f2n", "radius-pca")` のように比較対象を選べます。方式の式、境界・欠測時の挙動、出典は [アルゴリズムと文献](methods.md) にあります。
+設定ファイルの文字列を `Estimator(camera, mode)` に渡せます。未登録の名前には `ValueError` と有効な名前一覧が返ります。Notebookの最初のコードセルでも `selected_modes = ("3f2n", "radius-pca")` のように精度比較の対象を選べます。最後の速度図には保存済みのベンチマーク全体を表示します。方式の式、境界・欠測時の挙動、出典は [アルゴリズムと文献](methods.md) にあります。
 
 ## パラメータ・入力と出力
 
@@ -89,5 +89,7 @@ scene = plane_scene((48, 64))
 engine = Estimator(scene.camera, TimedMethod(ThreeFilters("3f2n+")), threads=2)
 result = engine.estimate(scene.depth)
 ```
+
+アプリ固有の名前は呼び出し側の辞書で管理できます。たとえば `methods = {"timed-curvature": TimedMethod(ThreeFilters("3f2n+"))}` を用意し、設定ファイルから読んだ名前を `Estimator(camera, methods[name])` に渡します。
 
 独自アルゴリズムは同じ契約で `Estimate(normals, status)` を返します。配列は法線が `(H, W, 3)` のfloat64、状態が `(H, W)` のuint8です。各呼び出しが返した配列は次の呼び出し後も保持できるようにします。

@@ -16,9 +16,9 @@ uv run --locked --all-extras python -c "from depth_normals import build_info; pr
 ```bash
 uv run --locked --all-extras pytest -q
 uv run --locked --all-extras ruff check .
-uv build
+uv build --python 3.11
 ```
 
-`dist/` にwheelとソース配布物（sdist）ができます。wheelはビルド先のPython ABI・OS・アーキテクチャに依存します。対応する環境で `uv pip install dist/depth_surface_normals-0.2.0-*.whl` を実行すると導入できます。
+`dist/` にwheelとソース配布物（sdist）ができます。wheelはビルド先のPython ABI・OS・アーキテクチャに依存します。対応する環境で `uv pip install dist/depth_surface_normals-0.2.0-cp311-cp311-linux_x86_64.whl` を実行すると導入できます。
 
 sdistにはC++ソース、ビルド定義、ドキュメント、実行済みNotebookが含まれます。HTML・PNG・評価JSONの生成手順は[人工データでの評価](evaluation.md)にあります。
