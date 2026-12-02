@@ -14,7 +14,7 @@ from time import perf_counter_ns
 
 import numpy as np
 
-from depth_normals import Estimate, Estimator, RadiusPCA, WeightedPatch, build_info
+from depth_normals import Estimate, Estimator, RadiusPCA, WeightedPatch, _native, build_info
 from depth_normals.demo import demo_methods, noisy_step
 from depth_normals.synthetic import plane_scene
 
@@ -190,6 +190,7 @@ def main() -> None:
             "native": build_info(),
         },
         "source_sha256": source_hashes(),
+        "native_binary_sha256": hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),
     }
     if hasattr(os, "sched_getaffinity"):
         data["environment"]["cpu_affinity"] = sorted(os.sched_getaffinity(0))

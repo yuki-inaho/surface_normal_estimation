@@ -1,0 +1,863 @@
+{
+  "scope": "3F2N+ DDM, public Estimator.estimate, 4 threads",
+  "order": [
+    "before",
+    "after",
+    "after",
+    "before",
+    "after",
+    "before",
+    "before",
+    "after"
+  ],
+  "warmups_per_block": 2,
+  "repeats_per_block": 7,
+  "exact_outputs_equal": true,
+  "summary": {
+    "VGA/plane": {
+      "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+      "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+      "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda",
+      "before_block_p50_ms": [
+        134.196987,
+        138.134874,
+        160.646836,
+        135.250358
+      ],
+      "before_p50_ms": 138.7100105,
+      "after_block_p50_ms": [
+        102.6759,
+        91.403187,
+        86.832352,
+        111.057307
+      ],
+      "after_p50_ms": 100.0258335,
+      "change_pct": -27.888525752797054
+    },
+    "VGA/noisy_missing_step": {
+      "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+      "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+      "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce",
+      "before_block_p50_ms": [
+        137.255358,
+        112.091082,
+        126.496177,
+        124.566802
+      ],
+      "before_p50_ms": 124.53272849999999,
+      "after_block_p50_ms": [
+        99.209124,
+        85.662784,
+        84.384283,
+        102.05643
+      ],
+      "after_p50_ms": 92.16317000000001,
+      "change_pct": -25.99281240352811
+    },
+    "QVGA/plane": {
+      "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+      "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+      "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994",
+      "before_block_p50_ms": [
+        37.306366,
+        34.912156,
+        35.715539,
+        52.196424
+      ],
+      "before_p50_ms": 37.0779855,
+      "after_block_p50_ms": [
+        23.942645,
+        23.467735,
+        27.052651,
+        21.000175
+      ],
+      "after_p50_ms": 23.9123725,
+      "change_pct": -35.50789726696452
+    },
+    "QVGA/step": {
+      "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+      "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+      "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+      "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+    },
+    "QVGA/sphere": {
+      "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+      "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+      "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+      "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+    },
+    "QVGA/noisy_plane": {
+      "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+      "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+      "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+      "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+    },
+    "QVGA/noisy_missing_step": {
+      "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+      "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+      "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16",
+      "before_block_p50_ms": [
+        29.299226,
+        28.812968,
+        28.321813,
+        27.385019
+      ],
+      "before_p50_ms": 28.753415500000003,
+      "after_block_p50_ms": [
+        17.747809,
+        19.608056,
+        21.819556,
+        20.356745
+      ],
+      "after_p50_ms": 20.1255335,
+      "change_pct": -30.006459580427936
+    }
+  },
+  "runs": [
+    {
+      "implementation": "before",
+      "binary_sha256": "55594e8337cb1463469a843f3bb8b96bd141d5799d65c697264a37b3c5ed6072",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            151.972559,
+            126.505202,
+            153.626572,
+            124.792406,
+            135.439637,
+            134.196987,
+            130.323249
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            126.436289,
+            165.348981,
+            121.929652,
+            149.323892,
+            139.146326,
+            124.630759,
+            137.255358
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            36.856731,
+            38.848527,
+            37.306366,
+            33.50993,
+            34.924065,
+            43.207627,
+            47.700698
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            29.299226,
+            28.843788,
+            31.78686,
+            31.458844,
+            27.927012,
+            26.702567,
+            32.677408
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    },
+    {
+      "implementation": "after",
+      "binary_sha256": "fe7522510a1cfb9d82286d5368712b5215e2ae755399758143ce66237c0d3f4e",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            119.531542,
+            102.6759,
+            99.055861,
+            103.438063,
+            92.74458,
+            90.5293,
+            106.780664
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            97.01951,
+            104.943642,
+            91.770077,
+            111.075349,
+            100.935509,
+            99.209124,
+            94.633101
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            24.965813,
+            23.942645,
+            24.004194,
+            23.8821,
+            23.746338,
+            23.9511,
+            23.64879
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            17.718027,
+            17.532399,
+            17.825331,
+            17.757374,
+            17.708472,
+            17.747809,
+            18.002903
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    },
+    {
+      "implementation": "after",
+      "binary_sha256": "fe7522510a1cfb9d82286d5368712b5215e2ae755399758143ce66237c0d3f4e",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            80.399954,
+            114.918992,
+            79.811159,
+            99.869052,
+            100.182615,
+            81.885752,
+            91.403187
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            86.58394,
+            87.517369,
+            85.662784,
+            81.641362,
+            67.904902,
+            80.549616,
+            86.60525
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            23.467735,
+            29.284755,
+            22.924262,
+            20.44055,
+            22.266633,
+            26.350971,
+            25.070983
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            16.113997,
+            19.065836,
+            20.997939,
+            20.847824,
+            20.778569,
+            19.608056,
+            18.268482
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    },
+    {
+      "implementation": "before",
+      "binary_sha256": "55594e8337cb1463469a843f3bb8b96bd141d5799d65c697264a37b3c5ed6072",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            140.044266,
+            120.761148,
+            135.363761,
+            139.754391,
+            138.134874,
+            139.285147,
+            130.066621
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            98.438892,
+            105.950694,
+            124.291954,
+            110.255138,
+            124.498655,
+            113.732402,
+            112.091082
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            39.988949,
+            33.073658,
+            36.530513,
+            37.29924,
+            34.912156,
+            30.359293,
+            33.714338
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            31.020874,
+            34.58895,
+            34.170338,
+            27.698201,
+            28.812968,
+            28.601023,
+            25.994681
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    },
+    {
+      "implementation": "after",
+      "binary_sha256": "fe7522510a1cfb9d82286d5368712b5215e2ae755399758143ce66237c0d3f4e",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            86.516778,
+            77.036166,
+            86.832352,
+            108.873552,
+            99.503881,
+            98.654549,
+            85.345928
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            92.556263,
+            84.384283,
+            81.782463,
+            78.773321,
+            81.921911,
+            86.16507,
+            97.240314
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            24.068698,
+            23.003178,
+            24.680918,
+            27.052651,
+            28.103251,
+            27.751643,
+            28.18501
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            22.194907,
+            21.74312,
+            21.925141,
+            22.190739,
+            21.063066,
+            21.168092,
+            21.819556
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    },
+    {
+      "implementation": "before",
+      "binary_sha256": "55594e8337cb1463469a843f3bb8b96bd141d5799d65c697264a37b3c5ed6072",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            152.526021,
+            162.602905,
+            170.587076,
+            152.646607,
+            165.042288,
+            151.903203,
+            160.646836
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            126.496177,
+            132.207959,
+            115.773678,
+            136.278747,
+            134.228596,
+            124.397161,
+            110.133172
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            36.25665,
+            36.536814,
+            35.715539,
+            34.896345,
+            33.655086,
+            33.210033,
+            37.31147
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            24.533287,
+            25.024288,
+            28.321813,
+            38.007373,
+            31.158624,
+            32.272445,
+            24.508882
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    },
+    {
+      "implementation": "before",
+      "binary_sha256": "55594e8337cb1463469a843f3bb8b96bd141d5799d65c697264a37b3c5ed6072",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            150.154364,
+            133.98617,
+            131.954213,
+            138.04198,
+            120.133798,
+            159.053151,
+            135.250358
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            115.952842,
+            131.242373,
+            134.58298,
+            115.986186,
+            124.566802,
+            147.934874,
+            117.758334
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            58.785264,
+            54.00366,
+            54.213277,
+            52.196424,
+            46.06533,
+            49.896439,
+            41.513179
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            29.425735,
+            27.385019,
+            25.823219,
+            29.575182,
+            28.693863,
+            26.904546,
+            22.263683
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    },
+    {
+      "implementation": "after",
+      "binary_sha256": "fe7522510a1cfb9d82286d5368712b5215e2ae755399758143ce66237c0d3f4e",
+      "rows": {
+        "VGA/plane": {
+          "samples_ms": [
+            105.919421,
+            114.882968,
+            111.057307,
+            107.942446,
+            122.063994,
+            127.075593,
+            108.448255
+          ],
+          "input_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+          "normals_sha256": "52ae747176d3140d7d48730e10bd67b868fa91ec89da490f38b921547d65b63c",
+          "valid_sha256": "ebcecf4fcb3f6ba64b60c05e36bf9df9a14105c2e88b57771dafc0e39e49e929",
+          "status_sha256": "1264809faa3f2d33f6cc6e1876fe0d594d724eb4de4b379cf90f6bdcf729cfda"
+        },
+        "VGA/noisy_missing_step": {
+          "samples_ms": [
+            97.415648,
+            119.115008,
+            102.05643,
+            109.487999,
+            102.684255,
+            88.919947,
+            99.225085
+          ],
+          "input_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+          "normals_sha256": "ff4918099ae41f6440bbfe324f78d3e82a25ab29d55b76d7089aacb2f4e92017",
+          "valid_sha256": "a8c568d1cd0fd2c04d53f59a429ace339b10f4fbaf8651cd26093d08b77f41c6",
+          "status_sha256": "08509b073be996da12aa6dfc58b1c0c60a61b64d3ccef28adc5c161d8c82c0ce"
+        },
+        "QVGA/plane": {
+          "samples_ms": [
+            26.750618,
+            19.768838,
+            20.066882,
+            21.000175,
+            19.31226,
+            22.067244,
+            22.270185
+          ],
+          "input_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+          "normals_sha256": "95ca6cd6a4aa67a0c7cccee0a01203ae9efa28061a07d4d06b5eb32502ea1668",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/step": {
+          "samples_ms": [],
+          "input_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+          "normals_sha256": "e9c0b3972b38c76479e1f04423043c4435d16a5df687ebe9ed01073b496306d9",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/sphere": {
+          "samples_ms": [],
+          "input_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+          "normals_sha256": "2f09e75613428c4ea462e72f4f4f6ecc913c582872c07fbe59e71c97e74789fb",
+          "valid_sha256": "3c7bf3508611eaa76e1bd508ea615625839571e90b11792186407054ebfe5fcf",
+          "status_sha256": "5e3ebcfa076b7338b1b32fb6f7efea9a4b7b9bb787ffb834124cf76190fe7394"
+        },
+        "QVGA/noisy_plane": {
+          "samples_ms": [],
+          "input_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+          "normals_sha256": "8dd3ff3974aa0955e7dc0988371cd6ead848d36f94fc91542311bab0a5bc70f0",
+          "valid_sha256": "47a3048495542da0a69a6960893ca4e884c2906851ddcb91ff45c21d87493a34",
+          "status_sha256": "36d3dd107de4d9e7e18120089f465cda5ffab68f0909be689d470c11f069b994"
+        },
+        "QVGA/noisy_missing_step": {
+          "samples_ms": [
+            21.212249,
+            18.393413,
+            19.894322,
+            21.098671,
+            20.356745,
+            21.196072,
+            16.92446
+          ],
+          "input_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+          "normals_sha256": "cab831c35274ddd83e7065e620e771f8b41a671832380cdf3f36d737df3f8a8f",
+          "valid_sha256": "890129cb9aeb639606170d6a26a3f2db759bd4a74167426bb5132131361fab1d",
+          "status_sha256": "04579a82d21a89793b9276b75668f5b68a7cf1ddd492f1d5142f720692e58b16"
+        }
+      }
+    }
+  ],
+  "environment": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "python": "3.11.14",
+    "numpy": "2.4.6",
+    "cpu": "x86_64",
+    "cpu_count": 12,
+    "native": {
+      "native_available": true,
+      "compiler": "GNU 13.3.0",
+      "compiler_id": "GNU",
+      "compiler_version": "13.3.0",
+      "build_type": "Release",
+      "cpp_standard": 17,
+      "core_optimization": "O3 no-fast-math fp-contract=off",
+      "fast_math": false,
+      "radius_pca_unweighted": "avx2",
+      "openmp": true,
+      "openmp_version": 201511,
+      "available_processors": 12,
+      "thread_policy": "per-call; capped by available processors and image rows"
+    },
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cpu_model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "OPENBLAS_NUM_THREADS": 1
+  },
+  "baseline_commit": "88742fc",
+  "after_source_sha256": {
+    "cpp/vendor/tftn/include/tftn/core/image_view.h": "47d4d1d9b211bc07345a15ccd1b77d1da0c69e879defe7135b74bbbc50072dc9",
+    "cpp/vendor/tftn/include/tftn/core/surface_normal_estimator.h": "0cbfdc32df1e3c2f2cd1bd0cfec4f122d5d1a9fe5b40d651535e2a9790c374b8",
+    "cpp/vendor/tftn/surface_normal_estimator.cpp": "14f3d0c29b3c4ecca69139a31b8ad533a881c40dcf8249649707b2abb26ecc3d"
+  },
+  "statistics": "Each reported p50 pools 28 single-frame public API calls per build per condition. Input generation, warm-up, and output hashing are outside the timer. Input and raw normals, valid and status buffers match byte for byte for all seven scene/size combinations, across all eight blocks."
+}
