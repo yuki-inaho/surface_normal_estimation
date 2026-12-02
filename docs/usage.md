@@ -109,4 +109,4 @@ result = engine.estimate(scene.depth)
 
 アプリ固有の名前は呼び出し側の辞書で管理できます。たとえば `methods = {"timed-curvature": TimedMethod(ThreeFilters("3f2n+"))}` を用意し、設定ファイルから読んだ名前を `Estimator(camera, methods[name])` に渡します。
 
-独自アルゴリズムは同じ契約で `Estimate(normals, status)` を返します。配列は法線が `(H, W, 3)` のfloat64、状態が `(H, W)` のuint8です。各呼び出しが返した配列は次の呼び出し後も保持できるようにします。
+独自アルゴリズムは同じ契約で `Estimate(normals, status)` を返します。法線は `(H, W, 3)` の浮動小数点配列（float32またはfloat64）、状態は `(H, W)` のuint8です。通常の呼び出しでは、それぞれの結果を後続フレームの計算後も保持できるようにします。独自方式が出力バッファの再利用に対応する場合は、バインド先の関数でキーワード引数 `out` を受け取ります。
