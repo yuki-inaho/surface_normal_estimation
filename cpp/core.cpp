@@ -6,12 +6,25 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <new>
 #include <stdexcept>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #ifdef _OPENMP
 #include <omp.h>
+#endif
+
+#if defined(__GNUC__) || defined(__clang__)
+#define PATCHNORMALS_INLINE inline __attribute__((always_inline))
+#define PATCHNORMALS_RESTRICT __restrict__
+#elif defined(_MSC_VER)
+#define PATCHNORMALS_INLINE __forceinline
+#define PATCHNORMALS_RESTRICT __restrict
+#else
+#define PATCHNORMALS_INLINE inline
+#define PATCHNORMALS_RESTRICT
 #endif
 
 namespace patchnormals {
@@ -20,6 +33,39 @@ namespace {
 constexpr double infinity = std::numeric_limits<double>::infinity();
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 constexpr double roundoff = 128 * std::numeric_limits<double>::epsilon();
+
+// Per-frame buffers whose every read element is written first. Default
+// initialization avoids a serial memset of the whole image before OpenMP.
+template <class T>
+struct UninitializedAllocator {
+    using value_type = T;
+    UninitializedAllocator() noexcept = default;
+    template <class U>
+    UninitializedAllocator(const UninitializedAllocator<U>&) noexcept {}
+    T* allocate(std::size_t n) { return std::allocator<T>{}.allocate(n); }
+    void deallocate(T* p, std::size_t n) noexcept { std::allocator<T>{}.deallocate(p, n); }
+    template <class U>
+    void construct(U* p) noexcept { ::new (static_cast<void*>(p)) U; }
+    template <class U, class... Args>
+    void construct(U* p, Args&&... args) { ::new (static_cast<void*>(p)) U(std::forward<Args>(args)...); }
+    template <class U>
+    bool operator==(const UninitializedAllocator<U>&) const noexcept { return true; }
+    template <class U>
+    bool operator!=(const UninitializedAllocator<U>&) const noexcept { return false; }
+};
+
+template <class T>
+using FrameBuffer = std::vector<T, UninitializedAllocator<T>>;
+
+// A reciprocal that is used only when it is exactly representable as a
+// finite scale; subnormal denominators keep the division.
+PATCHNORMALS_INLINE double reciprocal_or_zero(double value) noexcept {
+    return value >= std::numeric_limits<double>::min() ? 1 / value : 0;
+}
+
+PATCHNORMALS_INLINE double scaled(double value, double denominator, double inverse) noexcept {
+    return inverse > 0 ? value * inverse : value / denominator;
+}
 
 struct Offset {
     std::int64_t du;
@@ -121,14 +167,19 @@ struct Centered {
     double tt = 0;
 };
 
-Centered center_moments(const Moments& m) noexcept {
+// Every caller has validated weight > 0. Normalized weights make it at least
+// one, so the reciprocal path is the ordinary one.
+PATCHNORMALS_INLINE Centered center_moments(const Moments& m, double inverse_weight) noexcept {
+    const double mean_x = scaled(m.x, m.weight, inverse_weight);
+    const double mean_y = scaled(m.y, m.weight, inverse_weight);
+    const double mean_target = scaled(m.target, m.weight, inverse_weight);
     return {
-        std::fma(-m.x / m.weight, m.x, m.xx),
-        std::fma(-m.x / m.weight, m.y, m.xy),
-        std::fma(-m.y / m.weight, m.y, m.yy),
-        std::fma(-m.x / m.weight, m.target, m.xt),
-        std::fma(-m.y / m.weight, m.target, m.yt),
-        std::fma(-m.target / m.weight, m.target, m.tt),
+        std::fma(-mean_x, m.x, m.xx),
+        std::fma(-mean_x, m.y, m.xy),
+        std::fma(-mean_y, m.y, m.yy),
+        std::fma(-mean_x, m.target, m.xt),
+        std::fma(-mean_y, m.target, m.yt),
+        std::fma(-mean_target, m.target, m.tt),
     };
 }
 
@@ -142,6 +193,9 @@ struct Geometry {
     double b = 0;
     double d = 0;
     double determinant = 0;
+    // Zero when the matching denominator is subnormal; see scaled().
+    double inverse_scale = 0;
+    double inverse_determinant = 0;
 };
 
 Geometry analyze_geometry(const Centered& c, double minimum_ratio) noexcept {
@@ -155,15 +209,20 @@ Geometry analyze_geometry(const Centered& c, double minimum_ratio) noexcept {
     if (!(result.scale > 0 && c.xx > 0 && c.yy > 0)) {
         return result;
     }
-    result.a = c.xx / result.scale;
-    result.b = c.xy / result.scale;
-    result.d = c.yy / result.scale;
+    result.inverse_scale = reciprocal_or_zero(result.scale);
+    result.a = scaled(c.xx, result.scale, result.inverse_scale);
+    result.b = scaled(c.xy, result.scale, result.inverse_scale);
+    result.d = scaled(c.yy, result.scale, result.inverse_scale);
     result.determinant = std::fma(result.a, result.d, -result.b * result.b);
-    const double largest = 0.5 * (result.a + result.d +
-        std::hypot(result.a - result.d, 2 * result.b));
+    // |a|, |b|, |d| <= 1 after scaling, so the discriminant cannot overflow.
+    // A positive determinant implies max(a, d) = 1, which bounds any underflow.
+    const double difference = result.a - result.d;
+    const double discriminant = std::sqrt(std::fma(difference, difference, 4 * result.b * result.b));
+    const double largest = 0.5 * (result.a + result.d + discriminant);
     if (!(result.determinant > 0 && largest > 0)) {
         return result;
     }
+    result.inverse_determinant = reciprocal_or_zero(result.determinant);
     const double ratio = result.determinant / (largest * largest);
     result.condition = 1 / ratio;
     if (ratio > minimum_ratio) {
@@ -191,11 +250,11 @@ struct Worker {
 };
 
 struct Context {
-    Input input;
+    Input input;  // input.rho may point into inverse_depth below.
     const Options& options;
     std::vector<Offset> offsets;
-    std::vector<std::uint8_t> valid;
-    std::vector<double> inverse_depth;
+    FrameBuffer<std::uint8_t> valid;
+    FrameBuffer<double> inverse_depth;
     std::vector<double> horizontal_cost;
     std::vector<double> vertical_cost;
     std::vector<std::size_t> invalid_prefix;
@@ -204,6 +263,7 @@ struct Context {
     std::int64_t maximum_u = 0;
     std::int64_t minimum_v = 0;
     std::int64_t maximum_v = 0;
+    bool all_valid = false;
     bool fixed_geometry = false;
     double known_center_maximum = 0;
     Moments fixed_moments;
@@ -211,6 +271,10 @@ struct Context {
 
     Context(const Input& input_value, const Options& options_value)
         : input(input_value), options(options_value) {}
+    // A move keeps the inverse_depth storage that input.rho refers to; a copy would not.
+    Context(const Context&) = delete;
+    Context& operator=(const Context&) = delete;
+    Context(Context&&) noexcept = default;
 };
 
 double edge_cost(double a, double b, double sigma) noexcept {
@@ -381,9 +445,12 @@ bool fully_valid_support(const Context& context, std::int64_t u, std::int64_t v)
 
 bool validate_moments(const Moments& moments, double* destination, Output output,
                       std::size_t pixel) noexcept {
+    // The weight sum also decides numerical_failure below.
     destination[9] = moments.maximum_weight * moments.weight;
-    destination[7] = moments.count == 0 ? 0 :
-                     (moments.weight / moments.weight2) * moments.weight;
+    if (output.channels == diagnostic_channels) {
+        destination[7] = moments.count == 0 ? 0 :
+                         (moments.weight / moments.weight2) * moments.weight;
+    }
     if (moments.count < 3) {
         set_status(output, pixel, Status::insufficient_support);
         return false;
@@ -407,12 +474,15 @@ void finish_fit(const Context& context, const Moments& moments, const Centered& 
         set_status(output, pixel, geometry.status);
         return;
     }
-    const double bx = centered.xt / geometry.scale;
-    const double by = centered.yt / geometry.scale;
-    const double local_u = std::fma(geometry.d, bx, -geometry.b * by) / geometry.determinant;
-    const double local_v = std::fma(geometry.a, by, -geometry.b * bx) / geometry.determinant;
-    const double intercept =
-        (moments.target - local_u * moments.x - local_v * moments.y) / moments.weight;
+    const double inverse_weight = reciprocal_or_zero(moments.weight);
+    const double bx = scaled(centered.xt, geometry.scale, geometry.inverse_scale);
+    const double by = scaled(centered.yt, geometry.scale, geometry.inverse_scale);
+    const double local_u = scaled(std::fma(geometry.d, bx, -geometry.b * by),
+                                  geometry.determinant, geometry.inverse_determinant);
+    const double local_v = scaled(std::fma(geometry.a, by, -geometry.b * bx),
+                                  geometry.determinant, geometry.inverse_determinant);
+    const double intercept = scaled(moments.target - local_u * moments.x - local_v * moments.y,
+                                    moments.weight, inverse_weight);
     const double gu = local_u + slope_u, gv = local_v + slope_v;
     const double fitted_rho = context.input.rho[pixel] + intercept;
     if (!(std::isfinite(gu) && std::isfinite(gv) && std::isfinite(fitted_rho))) {
@@ -423,11 +493,17 @@ void finish_fit(const Context& context, const Moments& moments, const Centered& 
     double squared_residual = std::fma(-local_u, centered.xt, std::fma(-local_v, centered.yt, centered.tt));
     const double residual_tolerance = roundoff * (std::abs(centered.tt) +
         std::abs(local_u * centered.xt) + std::abs(local_v * centered.yt) + std::abs(moments.tt));
-    if (force_residual || !std::isfinite(squared_residual) ||
-        squared_residual <= std::max(residual_tolerance, extra_tolerance)) {
+    const bool unresolved = !std::isfinite(squared_residual) ||
+                            squared_residual <= std::max(residual_tolerance, extra_tolerance);
+    if (force_residual ||
+        (unresolved && (output.channels == diagnostic_channels || !std::isfinite(squared_residual)))) {
         squared_residual = recompute(intercept, gu, gv);
+    } else if (unresolved) {
+        // Without diagnostics the RMS is not reported. A finite closed form at
+        // roundoff level only stands for a residual that is finite and small.
+        squared_residual = 0;
     }
-    const double rms = std::sqrt(squared_residual / moments.weight);
+    const double rms = std::sqrt(scaled(squared_residual, moments.weight, inverse_weight));
     if (!std::isfinite(rms)) {
         set_status(output, pixel, Status::numerical_failure);
         return;
@@ -450,24 +526,26 @@ void finish_fit(const Context& context, const Moments& moments, const Centered& 
         set_status(output, pixel, Status::numerical_failure);
         return;
     }
-    const double sx = mx / normal_scale;
-    const double sy = my / normal_scale;
-    const double sz = mz / normal_scale;
-    // One component has magnitude one after this scaling; the sum cannot overflow.
-    const double magnitude = std::sqrt(sx * sx + sy * sy + sz * sz);
-    destination[0] = -sx / magnitude;
-    destination[1] = -sy / magnitude;
-    destination[2] = -sz / magnitude;
+    const double inverse_normal_scale = reciprocal_or_zero(normal_scale);
+    const double sx = scaled(mx, normal_scale, inverse_normal_scale);
+    const double sy = scaled(my, normal_scale, inverse_normal_scale);
+    const double sz = scaled(mz, normal_scale, inverse_normal_scale);
+    // One component has magnitude one after this scaling, up to one rounding,
+    // so the sum cannot overflow and the magnitude is close to [1, sqrt(3)].
+    const double inverse_magnitude = 1 / std::sqrt(sx * sx + sy * sy + sz * sz);
+    destination[0] = -sx * inverse_magnitude;
+    destination[1] = -sy * inverse_magnitude;
+    destination[2] = -sz * inverse_magnitude;
     destination[3] = gu;
     destination[4] = gv;
     destination[5] = fitted_rho;
     set_status(output, pixel, Status::ok);
 }
-void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::int64_t v,
-                   Output output) noexcept {
+// Writes all diagnostic channels to destination and the status to output.
+void process_pixel_into(const Context& context, Worker& worker, std::int64_t u, std::int64_t v,
+                        double* destination, Output output) noexcept {
     const auto pixel = image_index(context.input, u, v);
-    double* destination = output.values + pixel * 10;
-    std::fill_n(destination, 10, nan);
+    std::fill_n(destination, diagnostic_channels, nan);
     set_status(output, pixel, Status::invalid_center);
     if (!context.valid[pixel]) {
         return;
@@ -540,7 +618,7 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
         }
         geometry = analyze_geometry(centered, context.options.min_eigen_ratio);
     } else {
-        centered = center_moments(moments);
+        centered = center_moments(moments, reciprocal_or_zero(moments.weight));
         if (fixed) {
             centered.xt = moments.xt;
             centered.yt = moments.yt;
@@ -577,6 +655,26 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
             for_each_observation(context, worker, bounds, u, v, accumulate_residual);
         }
         return sum;
+    });
+}
+
+// Full diagnostics go straight to the output image; a normal-only output
+// collects the channels in registers or the stack and stores three values.
+template <class Compute>
+PATCHNORMALS_INLINE void with_destination(Output output, std::size_t pixel, Compute&& compute) {
+    if (output.channels == diagnostic_channels) {
+        compute(output.values + pixel * diagnostic_channels);
+    } else {
+        double values[diagnostic_channels];
+        compute(values);
+        std::copy_n(values, normal_channels, output.values + pixel * normal_channels);
+    }
+}
+
+void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::int64_t v,
+                   Output output) noexcept {
+    with_destination(output, image_index(context.input, u, v), [&](double* destination) {
+        process_pixel_into(context, worker, u, v, destination, output);
     });
 }
 
@@ -664,23 +762,8 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
     context.fixed_geometry = options.kernel == Kernel::optimized &&
                              all_confidence_one && input.pair_weights == nullptr &&
                              options.range_sigma == 0 && options.path_sigma == 0;
+    context.all_valid = all_valid != 0;
     if (context.fixed_geometry) {
-        if (!all_valid) {
-            // A rectangle test is conservative for arbitrary sparse supports:
-            // it may miss an optimization opportunity but never include a hole.
-            // (H+1)*(W+1) <= 4*H*W for nonempty dimensions; binding byte checks
-            // already bound 80*H*W, so this allocation product cannot overflow.
-            const auto stride = input.width + 1;
-            context.invalid_prefix.assign((input.height + 1) * stride, 0);
-            for (std::size_t v = 0; v < input.height; ++v) {
-                std::size_t row_invalid = 0;
-                for (std::size_t u = 0; u < input.width; ++u) {
-                    row_invalid += context.valid[v * input.width + u] == 0;
-                    context.invalid_prefix[(v + 1) * stride + u + 1] =
-                        context.invalid_prefix[v * stride + u + 1] + row_invalid;
-                }
-            }
-        }
         for (const auto& offset : context.offsets) {
             if (offset.spatial > 0) {
                 context.fixed_moments.add<true>({offset.x, offset.y, 0, offset.spatial});
@@ -724,6 +807,29 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
     return context;
 }
 
+// Only the per-pixel kernel tests rectangular supports for holes; the
+// sliding rectangle tracks the valid count directly and never needs this.
+void build_invalid_prefix(Context& context) {
+    if (!context.fixed_geometry || context.all_valid) {
+        return;
+    }
+    // A rectangle test is conservative for arbitrary sparse supports:
+    // it may miss an optimization opportunity but never include a hole.
+    // (H+1)*(W+1) <= 4*H*W for nonempty dimensions, and the binding has
+    // checked H*W*24 output bytes, so this element count cannot overflow.
+    const auto& input = context.input;
+    const auto stride = input.width + 1;
+    context.invalid_prefix.assign((input.height + 1) * stride, 0);
+    for (std::size_t v = 0; v < input.height; ++v) {
+        std::size_t row_invalid = 0;
+        for (std::size_t u = 0; u < input.width; ++u) {
+            row_invalid += context.valid[v * input.width + u] == 0;
+            context.invalid_prefix[(v + 1) * stride + u + 1] =
+                context.invalid_prefix[v * stride + u + 1] + row_invalid;
+        }
+    }
+}
+
 std::size_t patch_extent(std::size_t image_extent, std::int64_t radius) noexcept {
     const auto r = static_cast<std::size_t>(radius);
     return r >= image_extent / 2 ? image_extent : 2 * r + 1;
@@ -736,7 +842,7 @@ static void compute_impl(const Input& input, const Options& options, Output outp
     // Clamp per-call parallelism without changing any OpenMP global settings.
     const int thread_count = std::min({options.threads, available_processors(),
         static_cast<int>(std::min<std::size_t>(input.height, std::numeric_limits<int>::max()))});
-    const auto context = prepare(input, options, thread_count);
+    auto context = prepare(input, options, thread_count);
     const auto rectangle = rectangular_support(context, thread_count);
     if (rectangle.radius > 0) {
         if (rectangle.uniform) {
@@ -746,6 +852,7 @@ static void compute_impl(const Input& input, const Options& options, Output outp
         }
         return;
     }
+    build_invalid_prefix(context);
     std::vector<Worker> workers(static_cast<std::size_t>(thread_count));
     const auto distance_count = options.path_sigma > 0 ?
         patch_extent(input.width, context.radius) * patch_extent(input.height, context.radius) : 0;

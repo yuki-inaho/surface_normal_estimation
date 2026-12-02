@@ -25,31 +25,95 @@ struct RowMoments {
     }
 };
 
-void add_row(Moments& m, const RowMoments& row, double dy, double weight, bool remove = false) {
-    const double mass = remove ? -weight : weight;
-    const double n = mass * row.weight;
-    const double x = mass * row.x;
-    const double t = mass * row.t;
-    if (remove) m.count -= row.count;
-    else m.count += row.count;
-    m.weight += n;
-    m.weight2 += mass * weight * row.weight2;
-    m.x += x;
-    m.y += n * dy;
-    m.xx += mass * row.xx;
-    m.xy += x * dy;
-    m.yy += n * dy * dy;
-    m.target += t;
-    m.xt += mass * row.xt;
-    m.yt += t * dy;
-    m.tt += mass * row.tt;
+constexpr std::int64_t tile_width = 128;
+
+// Row sums of one image row for each column of a tile, stored by field so the
+// vertical pass streams over contiguous columns.
+struct RowColumns {
+    std::size_t count[tile_width];
+    double weight[tile_width], weight2[tile_width], x[tile_width], xx[tile_width];
+    double t[tile_width], xt[tile_width], tt[tile_width];
+
+    void store(std::int64_t column, const RowMoments& row) noexcept {
+        count[column] = row.count;
+        weight[column] = row.weight;
+        weight2[column] = row.weight2;
+        x[column] = row.x;
+        xx[column] = row.xx;
+        t[column] = row.t;
+        xt[column] = row.xt;
+        tt[column] = row.tt;
+    }
+};
+
+// Window sums for each column of a tile, in the same field layout.
+struct ColumnSums {
+    std::size_t count[tile_width];
+    double weight[tile_width], weight2[tile_width], x[tile_width], y[tile_width];
+    double xx[tile_width], xy[tile_width], yy[tile_width], target[tile_width];
+    double xt[tile_width], yt[tile_width], tt[tile_width];
+
+    void clear(std::int64_t columns) noexcept {
+        for (std::int64_t c = 0; c < columns; ++c) {
+            count[c] = 0;
+            weight[c] = weight2[c] = x[c] = y[c] = xx[c] = xy[c] = yy[c] = 0;
+            target[c] = xt[c] = yt[c] = tt[c] = 0;
+        }
+    }
+
+    Moments at(std::int64_t column) const noexcept {
+        Moments m;
+        m.count = count[column];
+        m.weight = weight[column];
+        m.weight2 = weight2[column];
+        m.x = x[column];
+        m.y = y[column];
+        m.xx = xx[column];
+        m.xy = xy[column];
+        m.yy = yy[column];
+        m.target = target[column];
+        m.xt = xt[column];
+        m.yt = yt[column];
+        m.tt = tt[column];
+        return m;
+    }
+};
+
+// Adds (or removes) one row of row sums at vertical offset dy to every column.
+// Each column performs the same operations in the same order as a scalar
+// accumulation; only independent columns are processed together.
+template <bool Remove>
+void add_rows(ColumnSums* PATCHNORMALS_RESTRICT m, const RowColumns* PATCHNORMALS_RESTRICT row,
+              std::int64_t columns, double dy, double weight) noexcept {
+    const double mass = Remove ? -weight : weight;
+    const double mass_weight = mass * weight;
+    for (std::int64_t c = 0; c < columns; ++c) {
+        const double n = mass * row->weight[c];
+        const double x = mass * row->x[c];
+        const double t = mass * row->t[c];
+        if (Remove) m->count[c] -= row->count[c];
+        else m->count[c] += row->count[c];
+        m->weight[c] += n;
+        m->weight2[c] += mass_weight * row->weight2[c];
+        m->x[c] += x;
+        m->y[c] += n * dy;
+        m->xx[c] += mass * row->xx[c];
+        m->xy[c] += x * dy;
+        m->yy[c] += n * dy * dy;
+        m->target[c] += t;
+        m->xt[c] += mass * row->xt[c];
+        m->yt[c] += t * dy;
+        m->tt[c] += mass * row->tt[c];
+    }
 }
 
-void move_down(Moments& m) {
-    m.yy += m.weight - 2 * m.y;
-    m.xy -= m.x;
-    m.yt -= m.target;
-    m.y -= m.weight;
+void move_down(ColumnSums* PATCHNORMALS_RESTRICT m, std::int64_t columns) noexcept {
+    for (std::int64_t c = 0; c < columns; ++c) {
+        m->yy[c] += m->weight[c] - 2 * m->y[c];
+        m->xy[c] -= m->x[c];
+        m->yt[c] -= m->target[c];
+        m->y[c] -= m->weight[c];
+    }
 }
 
 struct Rectangle {
@@ -57,7 +121,7 @@ struct Rectangle {
     double peak = 0;
     double slope_u = 0, slope_v = 0;
     std::vector<double> x, y;
-    std::vector<double> targets;
+    FrameBuffer<double> targets;  // Written for valid pixels only, and only read there.
     bool uniform = true;
 };
 
@@ -151,7 +215,7 @@ Rectangle rectangular_support(const Context& context, [[maybe_unused]] int threa
 
 template <bool Uniform>
 void horizontal_moments(const Context& context, const Rectangle& rect, std::int64_t v,
-                        std::int64_t first, std::int64_t stop, RowMoments* horizontal) {
+                        std::int64_t first, std::int64_t stop, RowColumns& horizontal) {
     const auto& image = context.input;
     const auto w = static_cast<std::int64_t>(image.width);
     const auto r = rect.radius;
@@ -171,7 +235,7 @@ void horizontal_moments(const Context& context, const Rectangle& rect, std::int6
     }
     for (std::int64_t u = first; u < stop; ++u) {
         if constexpr (Uniform) {
-            horizontal[u - first] = rolling;
+            horizontal.store(u - first, rolling);
             if (u >= r) {
                 add(rolling, u - r, -r, true);
             }
@@ -184,7 +248,7 @@ void horizontal_moments(const Context& context, const Rectangle& rect, std::int6
             for (auto x = std::max<std::int64_t>(0, u - r); x < std::min(w, u + r + 1); ++x) {
                 add(row, x, x - u);
             }
-            horizontal[u - first] = row;
+            horizontal.store(u - first, row);
         }
     }
 }
@@ -240,36 +304,38 @@ void process_rectangle(const Context& context, const Rectangle& rect,
     // Bound roundoff over both sweeps, then recompute RMS from local samples when needed.
     const double residual_bound = 16 * std::numeric_limits<double>::epsilon() *
                                   (w + h) * rect.peak * rect.peak;
-    constexpr std::int64_t tile_width = 128;
     const auto tile_height = std::max<std::int64_t>(48, 2 * r + 1);
     const auto columns = (w + tile_width - 1) / tile_width;
     const auto tiles = columns * ((h + tile_height - 1) / tile_height);
     const auto workers = static_cast<int>(std::min<std::int64_t>(threads, tiles));
-    const auto ring_width = std::min(w, tile_width);
     const auto ring_rows = std::min(h, 2 * r + 1);
     // Allocate before entering OpenMP. Each worker retains only the rows in
     // its current stencil and reuses the same ring for all of its tiles.
-    const auto ring_size = ring_width * ring_rows;
-    auto scratch = std::unique_ptr<RowMoments[]>(new RowMoments[workers * ring_size]);
+    auto scratch = std::unique_ptr<RowColumns[]>(new RowColumns[workers * ring_rows]);
+    // Tiles are independent; dynamic assignment keeps all workers busy when
+    // tiles differ in cost or another process preempts one of the threads.
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(workers) if(workers > 1)
+#pragma omp parallel for schedule(dynamic, 1) num_threads(workers) if(workers > 1)
 #endif
     for (std::int64_t tile = 0; tile < tiles; ++tile) {
         const auto first = (tile % columns) * tile_width;
         const auto stop = std::min(w, first + tile_width);
         const auto top = (tile / columns) * tile_height;
         const auto bottom = std::min(h, top + tile_height);
-        RowMoments* ring = scratch.get();
+        const auto span = stop - first;
+        RowColumns* ring = scratch.get();
 #ifdef _OPENMP
-        ring += omp_get_thread_num() * ring_size;
+        ring += omp_get_thread_num() * ring_rows;
 #endif
-        const auto row = [&](std::int64_t y) { return ring + (y % ring_rows) * ring_width; };
-        std::array<Moments, tile_width> sums{};
+        const auto row = [&](std::int64_t y) -> RowColumns& { return ring[y % ring_rows]; };
+        ColumnSums sums;
+        sums.clear(span);
         Worker general;
         const auto accumulate = [&](std::int64_t y, std::int64_t dy, double weight, bool remove = false) {
-            const auto* source = row(y);
-            for (auto x = 0; x < stop - first; ++x) {
-                add_row(sums[x], source[x], static_cast<double>(dy), weight, remove);
+            if (remove) {
+                add_rows<true>(&sums, &row(y), span, static_cast<double>(dy), weight);
+            } else {
+                add_rows<false>(&sums, &row(y), span, static_cast<double>(dy), weight);
             }
         };
         for (auto y = std::max<std::int64_t>(0, top - r); y <= std::min(h - 1, top + r); ++y) {
@@ -281,7 +347,7 @@ void process_rectangle(const Context& context, const Rectangle& rect,
                 // Consume the outgoing row before the incoming row reuses its slot.
                 if constexpr (Uniform) {
                     if (v > r) accumulate(v - r - 1, -r, 1, true);
-                    for (auto x = 0; x < stop - first; ++x) move_down(sums[x]);
+                    move_down(&sums, span);
                 }
                 if (v + r < h) {
                     horizontal_moments<Uniform>(context, rect, v + r, first, stop, row(v + r));
@@ -289,39 +355,42 @@ void process_rectangle(const Context& context, const Rectangle& rect,
                 }
             }
             if constexpr (!Uniform) {
-                std::fill_n(sums.begin(), stop - first, Moments{});
+                sums.clear(span);
                 for (auto y = std::max<std::int64_t>(0, v - r); y < std::min(h, v + r + 1); ++y) {
                     accumulate(y, y - v, rect.y[y - v + r]);
                 }
             }
             for (auto u = first; u < stop; ++u) {
-                const auto& sum = sums[u - first];
+                const auto sum = sums.at(u - first);
                 const auto pixel = image_index(image, u, v);
-                auto* destination = output.values + 10 * pixel;
-                std::fill_n(destination, 10, nan);
-                set_status(output, pixel, Status::invalid_center);
-                if (context.valid[pixel]) {
+                with_destination(output, pixel, [&](double* destination) {
+                    std::fill_n(destination, diagnostic_channels, nan);
+                    set_status(output, pixel, Status::invalid_center);
+                    if (!context.valid[pixel]) {
+                        return;
+                    }
                     auto moments = sum;
                     moments.set_weight_scale(1);
-                    if (validate_moments(moments, destination, output, pixel)) {
-                        const auto centered = center_moments(moments);
-                        const bool complete = moments.count == context.offsets.size();
-                        const auto geometry = complete ? context.fixed_matrix
-                            : analyze_geometry(centered, context.options.min_eigen_ratio);
-                        if (!complete &&
-                            cancellation_risk(moments, centered, geometry, context.options.min_eigen_ratio)) {
-                            process_pixel(context, general, u, v, output);
-                        } else {
-                            const auto local_rho = rect.targets[pixel];
-                            moments.target = std::fma(-sum.weight, local_rho, sum.target);
-                            finish_fit(context, moments, centered, geometry, u, v, destination,
-                                output, false, residual_bound * sum.weight, rect.slope_u, rect.slope_v,
-                                [&](double intercept, double gu, double gv) {
-                                    return rectangular_residual<Uniform>(context, u, v, rect, intercept, gu, gv, complete);
-                                });
-                        }
+                    if (!validate_moments(moments, destination, output, pixel)) {
+                        return;
                     }
-                }
+                    const auto centered = center_moments(moments, reciprocal_or_zero(moments.weight));
+                    const bool complete = moments.count == context.offsets.size();
+                    const auto geometry = complete ? context.fixed_matrix
+                        : analyze_geometry(centered, context.options.min_eigen_ratio);
+                    if (!complete &&
+                        cancellation_risk(moments, centered, geometry, context.options.min_eigen_ratio)) {
+                        process_pixel_into(context, general, u, v, destination, output);
+                        return;
+                    }
+                    const auto local_rho = rect.targets[pixel];
+                    moments.target = std::fma(-sum.weight, local_rho, sum.target);
+                    finish_fit(context, moments, centered, geometry, u, v, destination,
+                        output, false, residual_bound * sum.weight, rect.slope_u, rect.slope_v,
+                        [&](double intercept, double gu, double gv) {
+                            return rectangular_residual<Uniform>(context, u, v, rect, intercept, gu, gv, complete);
+                        });
+                });
             }
         }
     }

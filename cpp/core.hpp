@@ -44,9 +44,16 @@ struct Options {
     Kernel kernel;
 };
 
+// Channels per pixel: all diagnostics, or the unit normal alone.
+inline constexpr std::size_t diagnostic_channels = 10;
+inline constexpr std::size_t normal_channels = 3;
+
 struct Output {
-    double* values;  // (height, width, 10), documented by the Python API.
+    double* values;  // (height, width, channels), documented by the Python API.
     std::uint8_t* status;
+    // With normal_channels, only the normal is stored and the diagnostics that
+    // do not decide the status (effective samples, exact small residuals) are skipped.
+    std::size_t channels = diagnostic_channels;
 };
 
 // Python-independent entry point; safe to call while the GIL is released.

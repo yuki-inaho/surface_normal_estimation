@@ -36,7 +36,11 @@ void compute(
         throw std::invalid_argument("rho must have non-empty image dimensions");
     }
     const auto pixels = checked_product(height, width, "image");
-    const auto output_count = checked_product(pixels, std::size_t{10}, "output");
+    const auto channels = out.shape(2);
+    if (channels != patchnormals::diagnostic_channels && channels != patchnormals::normal_channels) {
+        throw std::invalid_argument("out must have 10 diagnostic channels or 3 normal channels");
+    }
+    const auto output_count = checked_product(pixels, channels, "output");
     const bool no_confidence = confidence.shape(0) == 0 && confidence.shape(1) == 0;
     const bool no_mask = valid.shape(0) == 0 && valid.shape(1) == 0;
     if ((!no_confidence && (confidence.shape(0) != height || confidence.shape(1) != width)) ||
@@ -58,9 +62,9 @@ void compute(
         throw std::invalid_argument("pair_weights must have shape (H, W, M), or (0, 0, 0)");
     }
     const auto pair_count = no_pair_weights ? 0 : checked_product(pixels, support_size, "pair weights");
-    if (out.shape(0) != height || out.shape(1) != width || out.shape(2) != 10 ||
+    if (out.shape(0) != height || out.shape(1) != width ||
         status.shape(0) != height || status.shape(1) != width) {
-        throw std::invalid_argument("out must have shape (H, W, 10), status (H, W)");
+        throw std::invalid_argument("out must have shape (H, W, 10) or (H, W, 3), status (H, W)");
     }
     if (!(std::isfinite(fx) && fx > 0 && std::isfinite(fy) && fy > 0 &&
           std::isfinite(cx) && std::isfinite(cy) && std::isfinite(skew))) {
@@ -110,7 +114,7 @@ void compute(
         height, width, support_size, input_is_depth};
     const patchnormals::Options options{
         fx, fy, cx, cy, skew, range_sigma, path_sigma, path_tau, min_eigen_ratio, threads, selected};
-    const patchnormals::Output output{out.data(), status.data()};
+    const patchnormals::Output output{out.data(), status.data(), channels};
     {
         nb::gil_scoped_release release;
         patchnormals::compute(input, options, output);
