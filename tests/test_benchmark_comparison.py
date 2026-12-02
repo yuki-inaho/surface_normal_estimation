@@ -123,3 +123,11 @@ def test_implementation_selection_can_change_but_compiler_must_match(tmp_path, p
     assert result.returncode == 0 and "wls_fma" in result.stderr
     pair[1]["environment"]["native"]["compiler"] = "another compiler"
     assert run_cli(tmp_path, pair).returncode == 2
+
+
+def test_legacy_ddm_defaults_match_explicit_settings(tmp_path, pair):
+    pair[0]["results"][0]["method_settings"] = {"mode": "3f2n+ddm"}
+    pair[1]["results"][0]["method_settings"] = {"mode": "3f2n+ddm", "ddm_lambda": 1.0}
+    assert run_cli(tmp_path, pair).returncode == 0
+    pair[1]["results"][0]["method_settings"]["ddm_lambda"] = 2.0
+    assert run_cli(tmp_path, pair).returncode == 2

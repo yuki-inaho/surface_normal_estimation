@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from numbers import Integral
 from typing import Literal, Protocol
 
 import numpy as np
@@ -149,6 +150,9 @@ class ThreeFilters:
     mode: ThreeFiltersMode = "3f2n"
     gradient: Literal["finite_difference", "sobel"] = "finite_difference"
     aggregation: Literal["median", "mean"] = "median"
+    ddm_sigma: float = 1.0
+    ddm_lambda: float = 1.0
+    ddm_iterations: int = 1
 
     def __post_init__(self) -> None:
         if self.mode not in ("3f2n", "3f2n+", "3f2n+corr", "3f2n+ddm"):
@@ -157,6 +161,27 @@ class ThreeFilters:
             raise ValueError("gradient must be 'finite_difference' or 'sobel'")
         if self.aggregation not in ("median", "mean"):
             raise ValueError("aggregation must be 'median' or 'mean'")
+        for name in ("ddm_sigma", "ddm_lambda"):
+            value = _finite_real(getattr(self, name), name)
+            if (
+                not 0 <= value <= float(np.finfo(np.float32).max)
+                or 0 < value <= float(np.finfo(np.float32).smallest_subnormal) / 2
+            ):
+                raise ValueError(f"{name} must fit a nonnegative float32")
+            object.__setattr__(self, name, value)
+        if isinstance(self.ddm_iterations, (bool, np.bool_)) or not isinstance(
+            self.ddm_iterations, Integral
+        ):
+            raise TypeError("ddm_iterations must be an integer")
+        if not 1 <= self.ddm_iterations <= np.iinfo(np.int32).max:
+            raise ValueError("ddm_iterations must be a positive int32")
+        object.__setattr__(self, "ddm_iterations", int(self.ddm_iterations))
+        if self.mode != "3f2n+ddm" and (self.ddm_sigma, self.ddm_lambda, self.ddm_iterations) != (
+            1,
+            1,
+            1,
+        ):
+            raise ValueError("DDM settings require the 3f2n+ddm mode")
 
     def bind(self, camera: Camera, *, threads: int) -> EstimationKernel:
         if camera.skew != 0:
@@ -178,6 +203,9 @@ class ThreeFilters:
                 threads,
                 normals,
                 status,
+                self.ddm_sigma,
+                self.ddm_lambda,
+                self.ddm_iterations,
             )
             return Estimate(normals, status)
 

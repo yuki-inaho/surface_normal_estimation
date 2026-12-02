@@ -54,3 +54,26 @@ def test_ddm_uses_viewing_ray_oriented_normals_before_candidate_selection():
             if np.dot(expected, rays[y, x]) > 0:
                 expected = -expected
             np.testing.assert_allclose(ddm.normals[y, x], expected, atol=1e-7, rtol=0)
+
+
+def test_ddm_parameters_control_neighbour_selection_and_sweeps():
+    from depth_normals.demo import noisy_step
+
+    scene = noisy_step((48, 64))
+    anchor = estimate(scene.depth, scene.camera, "3f2n+")
+    unary = estimate(scene.depth, scene.camera, ThreeFilters("3f2n+ddm", ddm_lambda=0.0))
+    np.testing.assert_array_equal(unary.status, anchor.status)
+    np.testing.assert_allclose(unary.normals, anchor.normals, rtol=0, atol=1e-7)
+
+    # A stronger neighbourhood term changes the selected candidates on this fixture.
+    def smooth(sweeps):
+        return estimate(
+            scene.depth,
+            scene.camera,
+            ThreeFilters("3f2n+ddm", ddm_sigma=0.01, ddm_lambda=10, ddm_iterations=sweeps),
+        )
+
+    first, second = smooth(1), smooth(2)
+    valid = first.valid & second.valid & unary.valid
+    assert np.any(np.linalg.norm(first.normals[valid] - unary.normals[valid], axis=-1) > 0.1)
+    assert np.any(np.linalg.norm(second.normals[valid] - first.normals[valid], axis=-1) > 0.1)

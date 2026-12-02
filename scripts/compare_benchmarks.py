@@ -40,6 +40,14 @@ def check_limits(report: Record, label: str, failures: list[str]) -> dict[tuple,
     return limits
 
 
+def method_settings(row: Record) -> Record:
+    settings = row["method_settings"]
+    if settings.get("mode") in ("3f2n", "3f2n+", "3f2n+corr", "3f2n+ddm"):
+        # Before 0.2 the port used these fixed DDM parameters in native code.
+        return {"ddm_sigma": 1.0, "ddm_lambda": 1.0, "ddm_iterations": 1, **settings}
+    return settings
+
+
 def compare(before: Record, after: Record, max_regression_pct: float | None) -> int:
     if before["schema_version"] != 1 or after["schema_version"] != 1:
         raise ValueError("expected benchmark schema_version 1")
@@ -82,9 +90,11 @@ def compare(before: Record, after: Record, max_regression_pct: float | None) -> 
     ]
     for key in sorted(left):
         old, new = left[key], right[key]
-        for field in ("shape_hw", "camera", "depth_sha256", "scene_parameters", "method_settings"):
+        for field in ("shape_hw", "camera", "depth_sha256", "scene_parameters"):
             if old[field] != new[field]:
                 raise ValueError(f"different {field} for {key}")
+        if method_settings(old) != method_settings(new):
+            raise ValueError(f"different method_settings for {key}")
         if old["valid_pixels"] != new["valid_pixels"]:
             failures.append(
                 f"valid_pixels changed for {key}: {old['valid_pixels']} → {new['valid_pixels']}"

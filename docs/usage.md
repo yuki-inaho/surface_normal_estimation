@@ -49,6 +49,12 @@ result = Estimator(camera, method, threads=4).estimate(depth_mm, unit="mm")
 
 出力は `normals[v,u]` がカメラ向きの単位法線、`valid` が有効画素、`status` が判定理由です。無効な法線はNaNです。WLSでは `result.patch` に勾配・残差などの診断量があり、近傍半径は画素単位です。球半径PCAでは半径をmで指定し、`support_count` と `planarity` を参照できます。
 
+### DDMの候補選択を調整する
+
+`ThreeFilters("3f2n+ddm", ddm_sigma=1.0, ddm_lambda=1.0, ddm_iterations=1)` が既定です。σは曲率で選んだ初期法線への距離、λは近傍の法線との距離に掛かります。`ddm_iterations` は候補を更新する回数です。λを0にすると曲率で選んだ初期法線が残ります。
+
+公開APIは深度をmに統一します。QVGAの人工シーンをmmに量子化し、同じ深度をmとmmで入力するとDDMの法線は全画素で一致しました。既定のDDMと曲率選択を比べると、法線の成分差のL2ノルムが `1e-7` を超えたのは、雑音付き平面で共通有効75,072画素中0画素、雑音・欠測付き段差で48,972画素中75画素でした。既定値は移植元の設定で、各センサに対する最適値は実測に基づいて選びます。
+
 ## 自分の推定処理を注入する
 
 `Estimator` は `EstimationMethod` の `bind(camera, *, threads)` を構築時に1回呼びます。返した関数にはフレームごとに、m単位のC連続float64深度画像と任意の画素信頼度・ペア重みが渡ります。mmの欠測符号とマスク外はNaNに変換済みです。独自実装では非正値と非有限値も欠測として扱い、入力を読み取り専用として使用します。

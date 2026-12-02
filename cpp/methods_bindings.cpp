@@ -86,7 +86,8 @@ Mode filter_mode(const std::string& mode) {
 
 void three_filters(Array<const float, 2> depth, double fx, double fy, double cx, double cy,
                    const std::string& mode, bool sobel, bool median, int threads,
-                   Array<double, 3> normals, Array<std::uint8_t, 2> status) {
+                   Array<double, 3> normals, Array<std::uint8_t, 2> status,
+                   float ddm_sigma, float ddm_lambda, int ddm_iterations) {
     validate_normal_arrays(depth, normals, status);
     const auto h = depth.shape(0);
     const auto w = depth.shape(1);
@@ -97,6 +98,9 @@ void three_filters(Array<const float, 2> depth, double fx, double fy, double cx,
     }
     options.threads = depth_normals::row_workers(threads, static_cast<int>(h));
     options.mode = filter_mode(mode);
+    options.ddm.sigma = ddm_sigma;
+    options.ddm.lambda = ddm_lambda;
+    options.ddm.iterations = ddm_iterations;
     options.gradient = sobel ? tftn_core::GradientOperator::kSobel3x3
                              : tftn_core::GradientOperator::kFiniteDifference;
     options.aggregation = median ? tftn_core::AggregationMethod::kMedian
@@ -145,5 +149,6 @@ void bind_methods(nb::module_& mod) {
     mod.def("three_filters", &three_filters,
             nb::arg("depth").noconvert(), nb::arg("fx"), nb::arg("fy"), nb::arg("cx"), nb::arg("cy"),
             nb::arg("mode"), nb::arg("sobel"), nb::arg("median"), nb::arg("threads"),
-            nb::arg("normals").noconvert(), nb::arg("status").noconvert());
+            nb::arg("normals").noconvert(), nb::arg("status").noconvert(), nb::arg("ddm_sigma") = 1.0F,
+            nb::arg("ddm_lambda") = 1.0F, nb::arg("ddm_iterations") = 1);
 }

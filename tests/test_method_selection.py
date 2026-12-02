@@ -73,3 +73,20 @@ def test_three_filters_reports_unrepresentable_positive_depth(value):
         estimate(depth, scene.camera, "3f2n")
     depth[2, 3] = -value
     assert not estimate(depth, scene.camera, "3f2n").valid[2, 3]
+
+
+@pytest.mark.parametrize(
+    "kwargs,error",
+    [
+        ({"ddm_sigma": -1}, ValueError),
+        ({"ddm_lambda": np.inf}, ValueError),
+        ({"ddm_iterations": True}, TypeError),
+        ({"ddm_iterations": 0}, ValueError),
+        ({"mode": "3f2n+", "ddm_lambda": 5}, ValueError),
+    ],
+)
+def test_ddm_settings_reject_unsupported_values(kwargs, error):
+    from depth_normals import ThreeFilters
+
+    with pytest.raises(error):
+        ThreeFilters(**{"mode": "3f2n+ddm", **kwargs})
