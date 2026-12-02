@@ -63,3 +63,33 @@ def test_radius_line_is_degenerate_and_small_radius_has_no_support():
     assert (out.status == Status.INSUFFICIENT_SUPPORT).all()
     assert np.isnan(out.planarity).all()
     assert (out.support_count == 1).all()
+
+
+@pytest.mark.parametrize("skew", [-31.0, 0.0, 24.0])
+@pytest.mark.parametrize("radius", [0.24, 1.65])
+def test_projected_rows_retain_all_metric_neighbors(skew, radius):
+    camera = Camera(26.0, 18.0, -2.5, 14.75, skew)
+    rng = np.random.default_rng(751)
+    depth = rng.uniform(0.85, 2.45, size=(15, 23))
+    depth[rng.random(depth.shape) < 0.12] = np.nan
+    normals, counts, planarity = all_points(depth, camera, radius, None)
+    rays = camera.rays(depth.shape)
+    grazing = np.abs(np.sum(normals * rays, axis=-1)) < 1e-9
+    for kernel in ("scalar", "auto"):
+        out = estimate(depth, camera, RadiusPCA(radius, kernel=kernel))
+        np.testing.assert_array_equal(out.support_count, counts)
+        # At exactly grazing incidence the sign of a PCA axis is ambiguous.
+        np.testing.assert_allclose(out.normals[~grazing], normals[~grazing], atol=1e-8)
+        np.testing.assert_allclose(
+            np.abs(np.sum(out.normals[grazing] * normals[grazing], axis=-1)), 1
+        )
+        assert np.all(np.sum(out.normals[out.valid] * rays[out.valid], axis=-1) <= 1e-12)
+        np.testing.assert_allclose(out.planarity, planarity, atol=1e-8)
+
+
+def test_projected_rows_include_closed_ball_boundary():
+    camera = Camera(16, 16, 8, 8)
+    for kernel in ("scalar", "auto"):
+        result = estimate(np.ones((17, 17)), camera, RadiusPCA(5 / 16, kernel=kernel))
+        y, x = np.ogrid[-8:9, -8:9]
+        assert result.support_count[8, 8] == ((x * x + y * y) <= 25).sum()

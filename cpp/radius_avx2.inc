@@ -9,7 +9,7 @@ double reduce4(__m256d data) {
 
 __attribute__((target("avx2")))
 Moments spherical_moments_avx2(const Points& cloud, std::size_t origin, int width,
-                              Interval cols, Interval rows, double radius2, double) {
+                              const Projection& search, double radius2, double) {
     const double cx = cloud.x[origin], cy = cloud.y[origin], cz = cloud.z[origin];
     const auto x0 = _mm256_set1_pd(cx), y0 = _mm256_set1_pd(cy), z0 = _mm256_set1_pd(cz);
     const auto r2 = _mm256_set1_pd(radius2), one = _mm256_set1_pd(1);
@@ -17,7 +17,12 @@ Moments spherical_moments_avx2(const Points& cloud, std::size_t origin, int widt
     auto x = count, y = count, z = count, xx = count, xy = count, xz = count;
     auto yy = count, yz = count, zz = count;
     Moments tail;
-    for (int v = rows.first; v < rows.stop; ++v) {
+    for (int v = search.rows.first; v < search.rows.stop; ++v) {
+        auto cols = search.columns(v);
+        // Expand to complete SIMD groups within this row. The exact 3D test still rejects
+        // every extra lane, and scalar cleanup is needed only at an unaligned image edge.
+        cols.first -= cols.first % 4;
+        cols.stop += std::min((4 - cols.stop % 4) % 4, width - cols.stop);
         const auto base = static_cast<std::size_t>(v) * width;
         int u = cols.first;
         for (; u <= cols.stop - 4; u += 4) {

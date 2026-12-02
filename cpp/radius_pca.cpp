@@ -117,22 +117,38 @@ struct Interval {
     int first, stop;
 };
 
-Interval clipped_projection(int coordinate, int length, double extent) {
-    // Clamp before converting; even a sphere crossing the camera plane is valid input.
-    if (!std::isfinite(extent) || extent >= length) {
-        return {0, length};
+Interval centered_interval(int coordinate, int length, std::int64_t extent) {
+    return {static_cast<int>(std::max<std::int64_t>(0, coordinate - extent)),
+            static_cast<int>(std::min<std::int64_t>(length, coordinate + extent + 1))};
+}
+
+struct Projection {
+    Interval rows, cols;
+    std::int64_t sum_min, sum_max, diff_min, diff_max;
+
+    Interval columns(int row) const {
+        const auto first = std::max<std::int64_t>({cols.first, sum_min - row, diff_min + row});
+        const auto stop = std::min<std::int64_t>({cols.stop, sum_max - row, diff_max + row});
+        if (first >= stop) {
+            return {0, 0};
+        }
+        return {static_cast<int>(first), static_cast<int>(stop)};
     }
-    const int padding = static_cast<int>(std::ceil(extent));
-    return {coordinate - std::min(coordinate, padding),
-            coordinate + std::min(length - coordinate - 1, padding) + 1};
+};
+
+std::int64_t integer_extent(double extent, double slack, std::int64_t limit) {
+    // Add roundoff slack before excluding the next integer pixel. Clamp before conversion.
+    const double bound = extent * (1 + 64 * std::numeric_limits<double>::epsilon()) + slack;
+    return bound < limit ? static_cast<std::int64_t>(bound) : limit;
 }
 
 template <bool Weighted>
 Moments spherical_moments(const Points& cloud, std::size_t origin, int width,
-                          Interval cols, Interval rows, double radius2, double sigma) {
+                          const Projection& search, double radius2, double sigma) {
     const double cx = cloud.x[origin], cy = cloud.y[origin], cz = cloud.z[origin];
     Moments moments;
-    for (int v = rows.first; v < rows.stop; ++v) {
+    for (int v = search.rows.first; v < search.rows.stop; ++v) {
+        const auto cols = search.columns(v);
         const auto base = static_cast<std::size_t>(v) * width;
         for (int u = cols.first; u < cols.stop; ++u) {
             const auto i = base + u;
@@ -170,14 +186,28 @@ void radius_pca(DepthImage<double> image, Camera camera, double radius_m, double
     const int workers = row_workers(threads, image.height);
     const Points cloud = backproject(image, camera, workers);
     // For neighbour q = p + δ, u_q − u_p = (fx δx + skew δy − (u−cx) δz) / q_z.
-    // Cauchy–Schwarz and q_z >= p_z − r bound the projected rectangular search.
+    // This identity also holds for v and for u±v by adding/subtracting the two rows of K.
+    // Cauchy–Schwarz and q_z >= p_z − r give four strips whose intersection encloses the ball.
+    const auto diagonal_size = stride + static_cast<std::size_t>(image.height) - 1;
     std::vector<double> extent_x(image.width), extent_y(image.height);
+    std::vector<double> extent_sum(diagonal_size), extent_diff(diagonal_size);
     for (int u = 0; u < image.width; ++u) {
         extent_x[u] = radius_m * std::hypot(camera.fx, camera.skew, u - camera.cx);
     }
     for (int v = 0; v < image.height; ++v) {
         extent_y[v] = radius_m * std::hypot(camera.fy, v - camera.cy);
     }
+    const auto row_offset = image.height - 1;
+    for (std::size_t k = 0; k < diagonal_size; ++k) {
+        const auto d = static_cast<double>(k);
+        extent_sum[k] = radius_m *
+            std::hypot(camera.fx, camera.skew + camera.fy, d - camera.cx - camera.cy);
+        extent_diff[k] = radius_m *
+            std::hypot(camera.fx, camera.skew - camera.fy, d - row_offset - camera.cx + camera.cy);
+    }
+    const double slack = 64 * std::numeric_limits<double>::epsilon() *
+        (1 + diagonal_size + std::abs(camera.cx) + std::abs(camera.cy) +
+         std::abs(camera.skew / camera.fy) * (image.height + std::abs(camera.cy)));
     auto accumulate = depth_sigma_m > 0 ? spherical_moments<true> : spherical_moments<false>;
     static_cast<void>(scalar);
 #ifdef DEPTH_NORMALS_HAS_AVX2_TARGET
@@ -199,11 +229,17 @@ void radius_pca(DepthImage<double> image, Camera camera, double radius_m, double
                 continue;
             }
             const double nearest = z - radius_m;
-            const auto cols = nearest > 0 ? clipped_projection(u, image.width, extent_x[u] / nearest)
-                                          : Interval{0, image.width};
-            const auto rows = nearest > 0 ? clipped_projection(v, image.height, extent_y[v] / nearest)
-                                          : Interval{0, image.height};
-            const auto moments = accumulate(cloud, i, image.width, cols, rows, radius2, depth_sigma_m);
+            const double inv = nearest > 0 ? 1.0 / nearest : std::numeric_limits<double>::infinity();
+            const auto x = integer_extent(extent_x[u] * inv, slack, image.width);
+            const auto y = integer_extent(extent_y[v] * inv, slack, image.height);
+            const std::int64_t sum = static_cast<std::int64_t>(u) + v;
+            const std::int64_t diff = static_cast<std::int64_t>(u) - v;
+            const auto plus = integer_extent(extent_sum[sum] * inv, slack, diagonal_size);
+            const auto minus = integer_extent(extent_diff[diff + row_offset] * inv, slack, diagonal_size);
+            const Projection search{
+                centered_interval(v, image.height, y), centered_interval(u, image.width, x),
+                sum - plus, sum + plus + 1, diff - minus, diff + minus + 1};
+            const auto moments = accumulate(cloud, i, image.width, search, radius2, depth_sigma_m);
             support[i] = moments.count;
             if (moments.count < 3) {
                 output.invalidate(i, Status::insufficient_support);
