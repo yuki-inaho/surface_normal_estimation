@@ -217,12 +217,11 @@ bool ComputeGradient(ImageView<const float> depth,
     }
   }
 
-  const float horizontal =
-      inverse[0] + 2.0F * inverse[3] + inverse[6] -
-      inverse[2] - 2.0F * inverse[5] - inverse[8];
-  const float vertical =
-      inverse[0] + 2.0F * inverse[1] + inverse[2] -
-      inverse[6] - 2.0F * inverse[7] - inverse[8];
+  // Subtract opposing samples first so an exactly flat patch has zero gradient.
+  const float horizontal = (inverse[0] - inverse[2]) +
+      2.0F * (inverse[3] - inverse[5]) + (inverse[6] - inverse[8]);
+  const float vertical = (inverse[0] - inverse[6]) +
+      2.0F * (inverse[1] - inverse[7]) + (inverse[2] - inverse[8]);
   *nx = static_cast<float>(camera.fx) * horizontal;
   *ny = static_cast<float>(camera.fy) * vertical;
   return std::isfinite(*nx) && std::isfinite(*ny);
@@ -931,7 +930,7 @@ void DdmRefiner::refine(const RefinementContext& context,
           ++edge_count;
         }
 
-        float best_energy = std::numeric_limits<float>::infinity();
+        double best_energy = std::numeric_limits<double>::infinity();
         const Normal3f* best_normal = &anchor_normal;
         int best_dx = 0;
         int best_dy = 0;
@@ -956,8 +955,9 @@ void DdmRefiner::refine(const RefinementContext& context,
           const Normal3f* candidate_normal = &current[cy * width + cx];
           // Eq. (20)-(22): node term sigma*f(q) plus curvature- and
           // continuity-weighted edge term.
-          float energy = options_.sigma *
-                         NormalDistance(anchor_normal, *candidate_normal);
+          // A common positive scale of both weights must preserve the minimizer.
+          double energy = static_cast<double>(options_.sigma) *
+                          NormalDistance(anchor_normal, *candidate_normal);
           if (options_.lambda != 0.0F && center_curvature != 0.0F) {
             float edge_cost = 0.0F;
             for (std::size_t edge = 0; edge < edge_count; ++edge) {
@@ -965,7 +965,7 @@ void DdmRefiner::refine(const RefinementContext& context,
                            NormalDistance(*edge_normals[edge],
                                           *candidate_normal);
             }
-            energy += options_.lambda * center_curvature * edge_cost;
+            energy += static_cast<double>(options_.lambda) * center_curvature * edge_cost;
           }
 
           if (!found || energy < best_energy) {

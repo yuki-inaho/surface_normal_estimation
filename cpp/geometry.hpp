@@ -49,14 +49,17 @@ struct NormalImage {
     }
 
     bool store(std::size_t index, Vector3 vector, Vector3 ray) const noexcept {
-        double norm = std::sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z);
-        if (!(norm > 0.0) || !std::isfinite(norm)) {
-            norm = std::hypot(vector.x, vector.y, vector.z);
+        double norm2 = vector.x * vector.x + vector.y * vector.y + vector.z * vector.z;
+        if (!(norm2 >= std::numeric_limits<double>::min() && std::isfinite(norm2))) {
+            const double peak = std::max({std::abs(vector.x), std::abs(vector.y), std::abs(vector.z)});
+            if (!(peak > 0 && std::isfinite(peak))) {
+                invalidate(index, Status::numerical_failure);
+                return false;
+            }
+            vector = {vector.x / peak, vector.y / peak, vector.z / peak};
+            norm2 = vector.x * vector.x + vector.y * vector.y + vector.z * vector.z;
         }
-        if (!(norm > 0.0) || !std::isfinite(norm)) {
-            invalidate(index, Status::numerical_failure);
-            return false;
-        }
+        const double norm = std::sqrt(norm2);
         const double dot = vector.x * ray.x + vector.y * ray.y + vector.z;
         if (!std::isfinite(dot)) {
             invalidate(index, Status::numerical_failure);

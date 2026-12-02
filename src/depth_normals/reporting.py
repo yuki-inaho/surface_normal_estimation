@@ -21,6 +21,13 @@ from .synthetic import SyntheticScene
 
 EMPTY_COLOR = "#172637"
 ERROR_LIMIT_DEG = 35
+SCENE_TITLES = {
+    "plane": "傾斜平面",
+    "step": "傾斜の異なる二面の段差",
+    "sphere": "球面",
+    "noisy_plane": "雑音付き平面",
+    "noisy_missing_step": "雑音・欠測付き段差",
+}
 
 
 @dataclass(frozen=True)
@@ -143,12 +150,15 @@ def _format(value: float | None, decimals: int = 2) -> str:
 
 
 def metric_table(comparison: Comparison) -> str:
+    return format_metric_table(comparison.metrics)
+
+
+def format_metric_table(metrics: Mapping[str, Mapping[str, Any]]) -> str:
     lines = [
         "| 方式 | 有効 / 観測 | 全域 p50° | 全域 p95° | 境界 有効 / 観測 | 境界 p50° | 内部 p50° | 共通支持 p50° |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
-    for name, raw in comparison.metrics.items():
-        metric: Mapping[str, Any] = raw
+    for name, metric in metrics.items():
         individual, common = metric["individual"], metric["common"]
         boundary = metric["regions"]["boundary"]
         lines.append(

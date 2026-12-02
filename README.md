@@ -16,4 +16,6 @@ print(result.normals.shape)  # (48, 64, 3)
 
 - [モードの選び方と推定処理の差し替え](docs/usage.md)
 - [各アルゴリズムの説明・理論・文献](docs/methods.md)
-- [人工データでの精度評価と速度計測](docs/evaluation.md) · [比較結果をHTMLで見る](reports/index.html) · [実行済みNotebook](notebooks/01_depth_surface_normals.ipynb)
+- [人工5シーンの推定結果・精度表・速度図](reports/README.md) · [評価の再現手順](docs/evaluation.md) · [実行済みNotebook](notebooks/01_depth_surface_normals.ipynb)
+
+[![雑音・欠測付き段差の入力深度、正解法線と評価対象画素](reports/figures/noisy_missing_step_inputs.png)](reports/README.md)
