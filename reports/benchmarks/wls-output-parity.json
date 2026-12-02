@@ -1,0 +1,1365 @@
+{
+  "case_count": 94,
+  "pixel_case_count": 26112000,
+  "baseline_ok_pixel_case_count": 22444120,
+  "reference": {
+    "version": "0.2.1",
+    "native_sha256": "7dc1bb0f0327a36f8fe7becb1569b1e1448014cf1d4b608cccf7b95c753f6c2d",
+    "python_source_sha256": {
+      "__init__.py": "a81ec6131972415521b6fecf550cfc754ed73f543ae39ca96b7cdbd030342085",
+      "_patch.py": "ceba640da7d22a198a2f17bf0e3d1fb4cce3ba7064bf78e35aea0fe7c2703e4d",
+      "api.py": "5c513f8df99180545288d8f3a487b2374ae9260c1d1b27dd74378922327341f2",
+      "demo.py": "6342acb17f166d872943c5b6eaac8946537de948fa57584af186ed06a1e33dc6",
+      "methods.py": "d4dcddc0d0ff914656a625f85ba605e2ba82fad62a97d2bc37ae63af867c2413",
+      "metrics.py": "cf11c6b59850bfacf676991148d914d9914978efe128e006ba0f202de9550a99",
+      "models.py": "9f0837137ef3eed49aea815faa716e15c639ff62f86c254e5b68d81b15c6a065",
+      "presets.py": "dba64518a4f98feddc1558dc293dd59d613629aa23004990e25eadea4b21d8da",
+      "reference.py": "4cf0c5a860e0cde7e6db025ea5fb09bf33abd3758ea4ede30ac4e55dd5e8633a",
+      "reporting.py": "873e375aba0ea3c513ac559ee8811637229329d118fd30059b79ef3196ba18f1",
+      "synthetic.py": "688842cb2751864517da12137d5afb48b03f375c9959c1ddd5d6466a98a24107"
+    },
+    "build": {
+      "native_available": true,
+      "compiler": "GNU 13.3.0",
+      "compiler_id": "GNU",
+      "compiler_version": "13.3.0",
+      "build_type": "Release",
+      "cpp_standard": 17,
+      "core_optimization": "O3 no-fast-math fp-contract=off",
+      "fast_math": false,
+      "wls_fma": "hardware",
+      "radius_pca_unweighted": "avx2",
+      "openmp": true,
+      "openmp_version": 201511,
+      "available_processors": 12,
+      "thread_policy": "per-call; capped by available processors and image rows"
+    },
+    "python": "3.11.14",
+    "numpy": "2.4.6"
+  },
+  "candidate": {
+    "version": "0.3.0",
+    "native_sha256": "d6a50caa1eb99a0cfc10f7792bd4b71d0b689ec5506c9dd07f75f6f909ae4efb",
+    "python_source_sha256": {
+      "__init__.py": "a81ec6131972415521b6fecf550cfc754ed73f543ae39ca96b7cdbd030342085",
+      "_patch.py": "ed781c3fe1422544c7e1d811e9d9fb40da17d0f0fd92b50794cfe0ab99809e81",
+      "api.py": "87c10d1c4f3dce81eaf8a46025db7cec5b3c380626552283be79ddf124b27e30",
+      "demo.py": "6342acb17f166d872943c5b6eaac8946537de948fa57584af186ed06a1e33dc6",
+      "methods.py": "02a2f1cb65ee3f735ea7314767f3e6e2024059cf0fb648ae5c8d99534d2d6348",
+      "metrics.py": "cf11c6b59850bfacf676991148d914d9914978efe128e006ba0f202de9550a99",
+      "models.py": "0e3069b90d7419604884326ae7c2923685d1bd188fa188bf4717b78a73fef576",
+      "presets.py": "dba64518a4f98feddc1558dc293dd59d613629aa23004990e25eadea4b21d8da",
+      "reference.py": "c718ba8fba9e86006064985e912fc6db1d2addd47e02b3ca0295e431021d5754",
+      "reporting.py": "873e375aba0ea3c513ac559ee8811637229329d118fd30059b79ef3196ba18f1",
+      "synthetic.py": "688842cb2751864517da12137d5afb48b03f375c9959c1ddd5d6466a98a24107"
+    },
+    "build": {
+      "native_available": true,
+      "compiler": "GNU 13.3.0",
+      "compiler_id": "GNU",
+      "compiler_version": "13.3.0",
+      "build_type": "Release",
+      "cpp_standard": 17,
+      "core_optimization": "O3 no-fast-math fp-contract=off WLS:no-math-errno",
+      "fast_math": false,
+      "wls_fma": "hardware",
+      "radius_pca_unweighted": "avx2",
+      "openmp": true,
+      "openmp_version": 201511,
+      "available_processors": 12,
+      "thread_policy": "per-call; capped by available processors and image rows"
+    },
+    "python": "3.11.14",
+    "numpy": "2.4.6"
+  },
+  "inputs": {
+    "vga_camera": {
+      "fx": 640.0,
+      "fy": 640.0,
+      "cx": 319.5,
+      "cy": 239.5,
+      "skew": 0.0
+    },
+    "qvga_camera": {
+      "fx": 320.0,
+      "fy": 320.0,
+      "cx": 159.5,
+      "cy": 119.5,
+      "skew": 0.0
+    },
+    "arrays": {
+      "plane": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8"
+      },
+      "step": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "cf0a259053f2d2593813813bd03993f2213509d1c971b7d2224130c6d9193fea"
+      },
+      "sphere": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "c3b687a1c753fa3eb02c84102a0061885a171ab9a04be2bfff663ac92aa87019"
+      },
+      "noisy_plane": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "29ec105adf7716adce14131686b3bdcb87a738423ada19d1b5c8cb2612e950f3"
+      },
+      "noisy_missing_step": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63"
+      },
+      "qvga_holes": {
+        "shape": [
+          240,
+          320
+        ],
+        "sha256": "a5725da2957a809199c32fb822ee67dc74e0cd35b7aca1785c4f663176a52f36"
+      },
+      "vga_mm": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "35cc755d5daf4a72af43be52c86cee32bab922e001ef020c45cf1eae256a102d"
+      },
+      "confidence": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "5ab987130fb5cffc07daf604833a773ceea832ebc85b91b8f01eef029d24e841"
+      },
+      "mask": {
+        "shape": [
+          480,
+          640
+        ],
+        "sha256": "76da103f8daeee93de256526f2f43909dc0774150b4cf81c2984699fd08a8f9c"
+      }
+    },
+    "cases": [
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "plane",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "step",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "sphere",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "vga_mm",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 1,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 12,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 1,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": 2.0
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "qvga_holes",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "direct",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 3,
+          "spatial_sigma": null,
+          "range_sigma": 0.01
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 3,
+          "spatial_sigma": 1.5,
+          "path_sigma": 0.025
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": [
+          "confidence"
+        ]
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": [
+          "mask"
+        ]
+      },
+      {
+        "scene": "noisy_plane",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": [
+          "mask",
+          "confidence"
+        ]
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 3,
+          "spatial_sigma": null,
+          "range_sigma": 0.01
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 3,
+          "spatial_sigma": 1.5,
+          "path_sigma": 0.025
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": []
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": [
+          "confidence"
+        ]
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": [
+          "mask"
+        ]
+      },
+      {
+        "scene": "noisy_missing_step",
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5
+        },
+        "threads": 4,
+        "kernel": "optimized",
+        "extras": [
+          "mask",
+          "confidence"
+        ]
+      }
+    ]
+  },
+  "metric": "Case indices are zero based. OK uses baseline status == 0. Per-case scale ratio is max absolute finite difference divided by max absolute finite reference for that channel on OK pixels (denominator 1 when zero). All-finite, nonfinite and tolerance counts also cover invalid-status pixels.",
+  "tolerances": {
+    "test": "abs(error) <= atol + rtol * abs(reference)",
+    "normal_float64": [
+      1e-08,
+      0.0
+    ],
+    "normal_float32": [
+      4e-08,
+      0.0
+    ],
+    "residual_rms": [
+      1e-10,
+      1e-07
+    ],
+    "other_diagnostics": [
+      1e-11,
+      1e-11
+    ]
+  },
+  "results": {
+    "full_float64": {
+      "status_mismatches": 0,
+      "status_mismatch_cases": [],
+      "channels": {
+        "normal_x": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 8.776313009661862e-14,
+          "max_abs_ok": 8.776313009661862e-14,
+          "max_abs_ok_case": 24,
+          "max_case_scale_ratio_ok": 8.776380582158697e-14,
+          "worst_ratio_case": 24,
+          "worst_ratio_max_abs": 8.776313009661862e-14,
+          "worst_ratio_baseline_scale": 0.9999923006419102
+        },
+        "normal_y": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 1.7098822358008192e-13,
+          "max_abs_ok": 1.7098822358008192e-13,
+          "max_abs_ok_case": 24,
+          "max_case_scale_ratio_ok": 3.317970898030066e-13,
+          "worst_ratio_case": 42,
+          "worst_ratio_max_abs": 6.319944567678704e-14,
+          "worst_ratio_baseline_scale": 0.19047619047626244
+        },
+        "normal_z": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 1.078026556911027e-13,
+          "max_abs_ok": 1.078026556911027e-13,
+          "max_abs_ok_case": 60,
+          "max_case_scale_ratio_ok": 1.078026556911027e-13,
+          "worst_ratio_case": 60,
+          "worst_ratio_max_abs": 1.078026556911027e-13,
+          "worst_ratio_baseline_scale": 1.0
+        },
+        "gradient_u": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 9.367506770274758e-17,
+          "max_abs_ok": 9.367506770274758e-17,
+          "max_abs_ok_case": 72,
+          "max_case_scale_ratio_ok": 1.5429348056421075e-15,
+          "worst_ratio_case": 86,
+          "worst_ratio_max_abs": 5.963111948670274e-19,
+          "worst_ratio_baseline_scale": 0.00038647854250644547
+        },
+        "gradient_v": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 9.46237446036724e-17,
+          "max_abs_ok": 9.46237446036724e-17,
+          "max_abs_ok_case": 60,
+          "max_case_scale_ratio_ok": 3.7026631760625715e-13,
+          "worst_ratio_case": 42,
+          "worst_ratio_max_abs": 3.935653886122381e-17,
+          "worst_ratio_baseline_scale": 0.0001062925170068419
+        },
+        "inverse_depth": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 1.1102230246251565e-16,
+          "max_abs_ok": 1.1102230246251565e-16,
+          "max_abs_ok_case": 14,
+          "max_case_scale_ratio_ok": 2.0577952990648286e-16,
+          "worst_ratio_case": 16,
+          "worst_ratio_max_abs": 1.1102230246251565e-16,
+          "worst_ratio_baseline_scale": 0.5395206341124896
+        },
+        "condition": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 8.881784197001252e-15,
+          "max_abs_ok": 8.881784197001252e-15,
+          "max_abs_ok_case": 90,
+          "max_case_scale_ratio_ok": 1.1713532932511289e-15,
+          "worst_ratio_case": 87,
+          "worst_ratio_max_abs": 4.440892098500626e-15,
+          "worst_ratio_baseline_scale": 3.791249082652755
+        },
+        "effective_samples": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 0.0,
+          "max_abs_ok": 0.0,
+          "max_abs_ok_case": 0,
+          "max_case_scale_ratio_ok": 0.0,
+          "worst_ratio_case": 0,
+          "worst_ratio_max_abs": 0.0,
+          "worst_ratio_baseline_scale": 9.0
+        },
+        "residual_rms": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 5.598506002425774e-13,
+          "max_abs_ok": 5.598506002425774e-13,
+          "max_abs_ok_case": 48,
+          "max_case_scale_ratio_ok": 0.00037436115174969753,
+          "worst_ratio_case": 11,
+          "worst_ratio_max_abs": 2.1194241841067263e-20,
+          "worst_ratio_baseline_scale": 5.66144263153619e-17
+        },
+        "weight_sum": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 0.0,
+          "max_abs_ok": 0.0,
+          "max_abs_ok_case": 0,
+          "max_case_scale_ratio_ok": 0.0,
+          "worst_ratio_case": 0,
+          "worst_ratio_max_abs": 0.0,
+          "worst_ratio_baseline_scale": 9.0
+        }
+      }
+    },
+    "compact_float32": {
+      "status_mismatches": 0,
+      "status_mismatch_cases": [],
+      "channels": {
+        "normal_x": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 2.9802189605021567e-08,
+          "max_abs_ok": 2.9802189605021567e-08,
+          "max_abs_ok_case": 60,
+          "max_case_scale_ratio_ok": 5.519599297254722e-08,
+          "worst_ratio_case": 20,
+          "worst_ratio_max_abs": 2.9736401563340564e-08,
+          "worst_ratio_baseline_scale": 0.5387420347366616
+        },
+        "normal_y": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 2.9801895395920042e-08,
+          "max_abs_ok": 2.9801895395920042e-08,
+          "max_abs_ok_case": 50,
+          "max_case_scale_ratio_ok": 5.468049351979914e-08,
+          "worst_ratio_case": 16,
+          "worst_ratio_max_abs": 7.295841264465253e-09,
+          "worst_ratio_baseline_scale": 0.13342676327205272
+        },
+        "normal_z": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 2.980231905702624e-08,
+          "max_abs_ok": 2.980231905702624e-08,
+          "max_abs_ok_case": 87,
+          "max_case_scale_ratio_ok": 3.005233121793897e-08,
+          "worst_ratio_case": 76,
+          "worst_ratio_max_abs": 2.980217084225245e-08,
+          "worst_ratio_baseline_scale": 0.9916758412559625
+        }
+      }
+    },
+    "compact_float64": {
+      "status_mismatches": 0,
+      "status_mismatch_cases": [],
+      "channels": {
+        "normal_x": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 4.723998969780041e-14,
+          "max_abs_ok": 4.723998969780041e-14,
+          "max_abs_ok_case": 24,
+          "max_case_scale_ratio_ok": 4.7240353418197666e-14,
+          "worst_ratio_case": 24,
+          "worst_ratio_max_abs": 4.723998969780041e-14,
+          "worst_ratio_baseline_scale": 0.9999923006419102
+        },
+        "normal_y": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 1.0326461907794737e-13,
+          "max_abs_ok": 1.0326461907794737e-13,
+          "max_abs_ok_case": 24,
+          "max_case_scale_ratio_ok": 3.317970898030066e-13,
+          "worst_ratio_case": 42,
+          "worst_ratio_max_abs": 6.319944567678704e-14,
+          "worst_ratio_baseline_scale": 0.19047619047626244
+        },
+        "normal_z": {
+          "nan_mismatches": 0,
+          "positive_inf_mismatches": 0,
+          "negative_inf_mismatches": 0,
+          "finite_values_outside_tolerance": 0,
+          "max_abs_all_finite": 5.617728504603292e-14,
+          "max_abs_ok": 5.617728504603292e-14,
+          "max_abs_ok_case": 24,
+          "max_case_scale_ratio_ok": 5.6177290522258e-14,
+          "worst_ratio_case": 24,
+          "worst_ratio_max_abs": 5.617728504603292e-14,
+          "worst_ratio_baseline_scale": 0.9999999025188822
+        }
+      }
+    }
+  },
+  "passed": true
+}
