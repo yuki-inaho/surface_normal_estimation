@@ -54,11 +54,13 @@ struct Output {
     // With normal_channels, only the normal is stored and the diagnostics that
     // do not decide the status (effective samples, exact small residuals) are skipped.
     std::size_t channels = diagnostic_channels;
+    float* normals_float32 = nullptr;  // Alternative to values for compact normal output.
 };
 
 // Python-independent entry point; safe to call while the GIL is released.
 // All allocations occur before entering the OpenMP work loop.
-void compute(const Input& input, const Options& options, Output output);
+struct Workspace;
+void compute(const Input& input, const Options& options, Output output, Workspace* workspace = nullptr);
 
 bool openmp_enabled() noexcept;
 int openmp_version() noexcept;

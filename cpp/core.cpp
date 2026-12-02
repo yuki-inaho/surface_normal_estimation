@@ -1,4 +1,5 @@
 #include "core.hpp"
+#include "workspace.hpp"
 
 #include <algorithm>
 #include <array>
@@ -33,29 +34,6 @@ namespace {
 constexpr double infinity = std::numeric_limits<double>::infinity();
 constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 constexpr double roundoff = 128 * std::numeric_limits<double>::epsilon();
-
-// Per-frame buffers whose every read element is written first. Default
-// initialization avoids a serial memset of the whole image before OpenMP.
-template <class T>
-struct UninitializedAllocator {
-    using value_type = T;
-    UninitializedAllocator() noexcept = default;
-    template <class U>
-    UninitializedAllocator(const UninitializedAllocator<U>&) noexcept {}
-    T* allocate(std::size_t n) { return std::allocator<T>{}.allocate(n); }
-    void deallocate(T* p, std::size_t n) noexcept { std::allocator<T>{}.deallocate(p, n); }
-    template <class U>
-    void construct(U* p) noexcept { ::new (static_cast<void*>(p)) U; }
-    template <class U, class... Args>
-    void construct(U* p, Args&&... args) { ::new (static_cast<void*>(p)) U(std::forward<Args>(args)...); }
-    template <class U>
-    bool operator==(const UninitializedAllocator<U>&) const noexcept { return true; }
-    template <class U>
-    bool operator!=(const UninitializedAllocator<U>&) const noexcept { return false; }
-};
-
-template <class T>
-using FrameBuffer = std::vector<T, UninitializedAllocator<T>>;
 
 // A reciprocal that is used only when it is exactly representable as a
 // finite scale; subnormal denominators keep the division.
@@ -250,12 +228,11 @@ struct Worker {
 };
 
 struct Context {
-    Input input;  // input.rho may point into inverse_depth below.
+    Input input;  // input.rho may refer to the leased inverse-depth buffer.
     const Options& options;
     const double sqrt_tau, path_scale;
     std::vector<Offset> offsets;
-    FrameBuffer<std::uint8_t> valid;
-    FrameBuffer<double> inverse_depth;
+    std::uint8_t* valid = nullptr;
     std::vector<double> horizontal_cost;
     std::vector<double> vertical_cost;
     std::vector<std::size_t> invalid_prefix;
@@ -274,7 +251,6 @@ struct Context {
     Context(const Input& input_value, const Options& options_value)
         : input(input_value), options(options_value), sqrt_tau(std::sqrt(options.path_tau)),
           path_scale(options.path_sigma * sqrt_tau) {}
-    // A move keeps the inverse_depth storage that input.rho refers to; a copy would not.
     Context(const Context&) = delete;
     Context& operator=(const Context&) = delete;
     Context(Context&&) noexcept = default;
@@ -470,6 +446,54 @@ bool validate_moments(const Moments& moments, double* destination, Output output
     return true;
 }
 
+// Evaluate the calibrated unit normal with power-safe component scaling.
+PATCHNORMALS_INLINE bool store_normal(const Options& options, std::int64_t u, std::int64_t v,
+                                      double gu, double gv, double fitted_rho,
+                                      double* destination, Output output, std::size_t pixel) {
+    if (!(fitted_rho > 0)) {
+        set_status(output, pixel, Status::nonpositive_fit);
+        return false;
+    }
+    const double mx = options.fx * gu;
+    const double my = std::fma(options.skew, gu, options.fy * gv);
+    const double mz = std::fma(options.cx - static_cast<double>(u), gu,
+        std::fma(options.cy - static_cast<double>(v), gv, fitted_rho));
+    if (!(std::isfinite(mx) && std::isfinite(my) && std::isfinite(mz))) {
+        set_status(output, pixel, Status::numerical_failure);
+        return false;
+    }
+    const double normal_scale = std::max({std::abs(mx), std::abs(my), std::abs(mz)});
+    if (!(normal_scale > 0)) {
+        set_status(output, pixel, Status::numerical_failure);
+        return false;
+    }
+    const double inverse_normal_scale = reciprocal_or_zero(normal_scale);
+    const double sx = scaled(mx, normal_scale, inverse_normal_scale);
+    const double sy = scaled(my, normal_scale, inverse_normal_scale);
+    const double sz = scaled(mz, normal_scale, inverse_normal_scale);
+    // One component has magnitude one after this scaling, up to one rounding,
+    // so the sum cannot overflow and the magnitude is close to [1, sqrt(3)].
+    const double inverse_magnitude = 1 / std::sqrt(sx * sx + sy * sy + sz * sz);
+    destination[0] = -sx * inverse_magnitude;
+    destination[1] = -sy * inverse_magnitude;
+    destination[2] = -sz * inverse_magnitude;
+    set_status(output, pixel, Status::ok);
+    return true;
+}
+
+PATCHNORMALS_INLINE double solve_plane(const Moments& moments, const Centered& centered,
+                                       const Geometry& geometry, double inverse_weight,
+                                       double& local_u, double& local_v) noexcept {
+    const double bx = scaled(centered.xt, geometry.scale, geometry.inverse_scale);
+    const double by = scaled(centered.yt, geometry.scale, geometry.inverse_scale);
+    local_u = scaled(std::fma(geometry.d, bx, -geometry.b * by),
+                                  geometry.determinant, geometry.inverse_determinant);
+    local_v = scaled(std::fma(geometry.a, by, -geometry.b * bx),
+                                  geometry.determinant, geometry.inverse_determinant);
+    return scaled(moments.target - local_u * moments.x - local_v * moments.y,
+                                    moments.weight, inverse_weight);
+}
+
 template <class Recompute>
 void finish_fit(const Context& context, const Moments& moments, const Centered& centered,
                 const Geometry& geometry, std::int64_t u, std::int64_t v, double* destination,
@@ -482,14 +506,8 @@ void finish_fit(const Context& context, const Moments& moments, const Centered& 
         return;
     }
     const double inverse_weight = reciprocal_or_zero(moments.weight);
-    const double bx = scaled(centered.xt, geometry.scale, geometry.inverse_scale);
-    const double by = scaled(centered.yt, geometry.scale, geometry.inverse_scale);
-    const double local_u = scaled(std::fma(geometry.d, bx, -geometry.b * by),
-                                  geometry.determinant, geometry.inverse_determinant);
-    const double local_v = scaled(std::fma(geometry.a, by, -geometry.b * bx),
-                                  geometry.determinant, geometry.inverse_determinant);
-    const double intercept = scaled(moments.target - local_u * moments.x - local_v * moments.y,
-                                    moments.weight, inverse_weight);
+    double local_u, local_v;
+    const double intercept = solve_plane(moments, centered, geometry, inverse_weight, local_u, local_v);
     const double gu = local_u + slope_u, gv = local_v + slope_v;
     const double fitted_rho = origin + intercept;
     if (!(std::isfinite(gu) && std::isfinite(gv) && std::isfinite(fitted_rho))) {
@@ -516,37 +534,10 @@ void finish_fit(const Context& context, const Moments& moments, const Centered& 
         return;
     }
     destination[8] = rms;
-    if (!(fitted_rho > 0)) {
-        set_status(output, pixel, Status::nonpositive_fit);
-        return;
-    }
-    const double mx = context.options.fx * gu;
-    const double my = std::fma(context.options.skew, gu, context.options.fy * gv);
-    const double mz = std::fma(context.options.cx - static_cast<double>(u), gu,
-        std::fma(context.options.cy - static_cast<double>(v), gv, fitted_rho));
-    if (!(std::isfinite(mx) && std::isfinite(my) && std::isfinite(mz))) {
-        set_status(output, pixel, Status::numerical_failure);
-        return;
-    }
-    const double normal_scale = std::max({std::abs(mx), std::abs(my), std::abs(mz)});
-    if (!(normal_scale > 0)) {
-        set_status(output, pixel, Status::numerical_failure);
-        return;
-    }
-    const double inverse_normal_scale = reciprocal_or_zero(normal_scale);
-    const double sx = scaled(mx, normal_scale, inverse_normal_scale);
-    const double sy = scaled(my, normal_scale, inverse_normal_scale);
-    const double sz = scaled(mz, normal_scale, inverse_normal_scale);
-    // One component has magnitude one after this scaling, up to one rounding,
-    // so the sum cannot overflow and the magnitude is close to [1, sqrt(3)].
-    const double inverse_magnitude = 1 / std::sqrt(sx * sx + sy * sy + sz * sz);
-    destination[0] = -sx * inverse_magnitude;
-    destination[1] = -sy * inverse_magnitude;
-    destination[2] = -sz * inverse_magnitude;
+    if (!store_normal(context.options, u, v, gu, gv, fitted_rho, destination, output, pixel)) return;
     destination[3] = gu;
     destination[4] = gv;
     destination[5] = fitted_rho;
-    set_status(output, pixel, Status::ok);
 }
 // Writes all diagnostic channels to destination and the status to output.
 void process_pixel_into(const Context& context, Worker& worker, std::int64_t u, std::int64_t v,
@@ -688,7 +679,11 @@ PATCHNORMALS_INLINE void with_destination(Output output, std::size_t pixel, Comp
     } else {
         double values[diagnostic_channels];
         compute(values);
-        std::copy_n(values, normal_channels, output.values + pixel * normal_channels);
+        if (output.normals_float32) {
+            std::copy_n(values, normal_channels, output.normals_float32 + pixel * normal_channels);
+        } else {
+            std::copy_n(values, normal_channels, output.values + pixel * normal_channels);
+        }
     }
 }
 
@@ -707,45 +702,63 @@ void validate_weight(double weight, const char* name) {
     }
 }
 
-Context prepare(const Input& input, const Options& options, int thread_count) {
-    Context context(input, options);
-    const auto pixels = input.height * input.width;
-    context.valid.resize(pixels);
-    if (input.input_is_depth) {
-        context.inverse_depth.resize(pixels);
-        context.input.rho = context.inverse_depth.data();
-    }
+template <bool Detrend>
+bool prepare_image(Context& context, const Input& input, [[maybe_unused]] int threads,
+                   Workspace& workspace, Rectangle& rect) {
+    const auto pixels = input.width * input.height;
+    context.valid = workspace.valid.acquire(pixels);
+    double* inverse_depth = input.input_is_depth ? workspace.inverse_depth.acquire(pixels) : nullptr;
+    if (inverse_depth) context.input.rho = inverse_depth;
+    if constexpr (Detrend) rect.targets = workspace.targets.acquire(pixels);
     int all_valid = 1, all_confidence_one = 1, invalid_confidence = 0;
-    double min_rho = infinity, max_rho = 0;
+    double min_rho = infinity, max_rho = 0, peak = 0;
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(thread_count) if(thread_count > 1) reduction(&:all_valid,all_confidence_one) reduction(|:invalid_confidence) reduction(min:min_rho) reduction(max:max_rho)
+#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1) reduction(&:all_valid,all_confidence_one) reduction(|:invalid_confidence) reduction(min:min_rho) reduction(max:max_rho,peak)
 #endif
-    for (std::int64_t i = 0; i < static_cast<std::int64_t>(pixels); ++i) {
-        const double value = input.rho[i];
-        bool valid = (!input.valid || input.valid[i] != 0) && value > 0 && std::isfinite(value);
-        if (input.input_is_depth) {
-            const double inverse = valid ? 1 / value : 0;
-            valid = valid && inverse > 0 && std::isfinite(inverse);
-            context.inverse_depth[i] = valid ? inverse : 0;
-        }
-        if (valid) {
-            min_rho = std::min(min_rho, context.input.rho[i]);
-            max_rho = std::max(max_rho, context.input.rho[i]);
-        }
-        context.valid[i] = static_cast<std::uint8_t>(valid);
-        all_valid &= valid;
-        if (input.confidence) {
-            const double weight = input.confidence[i];
-            invalid_confidence |= !(std::isfinite(weight) && weight >= 0);
-            all_confidence_one &= weight == 1;
+    for (std::int64_t v = 0; v < static_cast<std::int64_t>(input.height); ++v) {
+        const double y_part = (static_cast<double>(v) - rect.base_v) * rect.slope_v;
+        for (std::size_t u = 0; u < input.width; ++u) {
+            const auto i = v * input.width + u;
+            const double rho = observed_inverse_depth(input, i);
+            const bool valid = rho > 0;
+            if (inverse_depth) inverse_depth[i] = rho;
+            context.valid[i] = static_cast<std::uint8_t>(valid);
+            all_valid &= valid;
+            if (valid) {
+                min_rho = std::min(min_rho, rho);
+                max_rho = std::max(max_rho, rho);
+                if constexpr (Detrend) {
+                    const double delta = (rho - rect.anchor) - y_part -
+                        (static_cast<double>(u) - rect.base_u) * rect.slope_u;
+                    rect.targets[i] = delta;
+                    peak = std::max(peak, std::abs(delta));
+                }
+            }
+            if (input.confidence) {
+                const double weight = input.confidence[i];
+                invalid_confidence |= !(std::isfinite(weight) && weight >= 0);
+                all_confidence_one &= weight == 1;
+            }
         }
     }
-    // Only pay for a representative local origin when subtraction could lose
-    // more than half the significant bits of a supported inverse depth.
-    context.extreme_depth_range = min_rho < max_rho * std::sqrt(std::numeric_limits<double>::epsilon());
     if (invalid_confidence) {
         throw std::invalid_argument("confidence must contain finite nonnegative values");
     }
+    context.all_valid = all_valid != 0;
+    context.extreme_depth_range = min_rho < max_rho * std::sqrt(std::numeric_limits<double>::epsilon());
+    if constexpr (Detrend) {
+        rect.peak = peak;
+        if (min_rho < rect.anchor / 16 || max_rho > 16 * rect.anchor || !all_confidence_one) {
+            rect.radius = 0;
+        }
+    }
+    return all_confidence_one != 0;
+}
+
+Context prepare(const Input& input, const Options& options, int thread_count,
+                Workspace& workspace, Rectangle& rectangle) {
+    Context context(input, options);
+    const auto pixels = input.height * input.width;
     context.offsets.reserve(input.support_size);
     double center_spatial = 0;
     double maximum_spatial = 0;
@@ -784,14 +797,20 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
             validate_weight(input.pair_weights[i], "pair_weights must be finite and nonnegative");
         }
     }
-    if (all_confidence_one && input.pair_weights == nullptr && center_spatial > 0 &&
+    if (input.pair_weights == nullptr && center_spatial > 0 &&
         center_spatial == maximum_spatial) {
         context.known_center_maximum = center_spatial;
     }
+    rectangle = rectangular_support(context);
+    const bool detrend = rectangle.radius > 0 && prepare_trend(rectangle, input);
+    if (!detrend) rectangle.radius = 0;
+    const bool all_confidence_one = detrend
+        ? prepare_image<true>(context, input, thread_count, workspace, rectangle)
+        : prepare_image<false>(context, input, thread_count, workspace, rectangle);
+    if (!all_confidence_one) context.known_center_maximum = 0;
     context.fixed_geometry = options.kernel == Kernel::optimized &&
                              all_confidence_one && input.pair_weights == nullptr &&
                              options.range_sigma == 0 && options.path_sigma == 0;
-    context.all_valid = all_valid != 0;
     if (context.fixed_geometry) {
         for (const auto& offset : context.offsets) {
             if (offset.spatial > 0) {
@@ -866,15 +885,23 @@ std::size_t patch_extent(std::size_t image_extent, std::int64_t radius) noexcept
 
 }  // namespace
 
-static void compute_impl(const Input& input, const Options& options, Output output) {
+static void compute_impl(const Input& input, const Options& options, Output output, Workspace& workspace) {
     // The public binding checks dimensions, scalar options, and address products.
     // Clamp per-call parallelism without changing any OpenMP global settings.
     const int thread_count = std::min({options.threads, available_processors(),
         static_cast<int>(std::min<std::size_t>(input.height, std::numeric_limits<int>::max()))});
-    auto context = prepare(input, options, thread_count);
-    const auto rectangle = rectangular_support(context, thread_count);
+    Rectangle rectangle;
+    auto context = prepare(input, options, thread_count, workspace, rectangle);
     if (rectangle.radius > 0) {
-        if (rectangle.uniform) {
+        // For complete uniform windows all geometric moments depend only on
+        // the clipped pixel extents. Only three depth sums need to move.
+        if (rectangle.uniform && context.all_valid && output.channels == normal_channels &&
+            rectangle.radius <= 16 &&
+            input.width > 2 * static_cast<std::size_t>(rectangle.radius) &&
+            input.height > 2 * static_cast<std::size_t>(rectangle.radius) &&
+            options.min_eigen_ratio < 0.1) {
+            process_rectangle<true, true>(context, rectangle, thread_count, output);
+        } else if (rectangle.uniform) {
             process_rectangle<true>(context, rectangle, thread_count, output);
         } else {
             process_rectangle<false>(context, rectangle, thread_count, output);
@@ -913,12 +940,12 @@ static void compute_impl(const Input& input, const Options& options, Output outp
 }
 
 #ifdef PATCHNORMALS_FMA_VARIANT
-void compute_fma(const Input& input, const Options& options, Output output) {
-    compute_impl(input, options, output);
+void compute_fma(const Input& input, const Options& options, Output output, Workspace& workspace) {
+    compute_impl(input, options, output, workspace);
 }
 #else
 #ifdef PATCHNORMALS_DISPATCH_FMA
-void compute_fma(const Input&, const Options&, Output);
+void compute_fma(const Input&, const Options&, Output, Workspace&);
 #endif
 
 bool hardware_fma_enabled() noexcept {
@@ -929,14 +956,19 @@ bool hardware_fma_enabled() noexcept {
 #endif
 }
 
-void compute(const Input& input, const Options& options, Output output) {
+void compute(const Input& input, const Options& options, Output output, Workspace* retained) {
+    // Concurrent calls on the same estimator use private scratch while its cache is busy.
+    Workspace local;
+    std::unique_lock<std::mutex> lease;
+    if (retained) lease = std::unique_lock<std::mutex>(retained->mutex, std::try_to_lock);
+    Workspace& workspace = lease.owns_lock() ? *retained : local;
 #ifdef PATCHNORMALS_DISPATCH_FMA
     if (hardware_fma_enabled()) {
-        compute_fma(input, options, output);
+        compute_fma(input, options, output, workspace);
         return;
     }
 #endif
-    compute_impl(input, options, output);
+    compute_impl(input, options, output, workspace);
 }
 
 bool openmp_enabled() noexcept {

@@ -82,37 +82,42 @@ struct ColumnSums {
 // Adds (or removes) one row of row sums at vertical offset dy to every column.
 // Each column performs the same operations in the same order as a scalar
 // accumulation; only independent columns are processed together.
-template <bool Remove>
+template <bool Remove, bool DenseNormals>
 void add_rows(ColumnSums* PATCHNORMALS_RESTRICT m, const RowColumns* PATCHNORMALS_RESTRICT row,
               std::int64_t columns, double dy, double weight) noexcept {
     const double mass = Remove ? -weight : weight;
     const double mass_weight = mass * weight;
     for (std::int64_t c = 0; c < columns; ++c) {
-        const double n = mass * row->weight[c];
-        const double x = mass * row->x[c];
         const double t = mass * row->t[c];
-        if (Remove) m->count[c] -= row->count[c];
-        else m->count[c] += row->count[c];
-        m->weight[c] += n;
-        m->weight2[c] += mass_weight * row->weight2[c];
-        m->x[c] += x;
-        m->y[c] += n * dy;
-        m->xx[c] += mass * row->xx[c];
-        m->xy[c] += x * dy;
-        m->yy[c] += n * dy * dy;
+        if constexpr (!DenseNormals) {
+            const double n = mass * row->weight[c];
+            const double x = mass * row->x[c];
+            if (Remove) m->count[c] -= row->count[c];
+            else m->count[c] += row->count[c];
+            m->weight[c] += n;
+            m->weight2[c] += mass_weight * row->weight2[c];
+            m->x[c] += x;
+            m->y[c] += n * dy;
+            m->xx[c] += mass * row->xx[c];
+            m->xy[c] += x * dy;
+            m->yy[c] += n * dy * dy;
+            m->tt[c] += mass * row->tt[c];
+        }
         m->target[c] += t;
         m->xt[c] += mass * row->xt[c];
         m->yt[c] += t * dy;
-        m->tt[c] += mass * row->tt[c];
     }
 }
 
+template <bool DenseNormals>
 void move_down(ColumnSums* PATCHNORMALS_RESTRICT m, std::int64_t columns) noexcept {
     for (std::int64_t c = 0; c < columns; ++c) {
-        m->yy[c] += m->weight[c] - 2 * m->y[c];
-        m->xy[c] -= m->x[c];
         m->yt[c] -= m->target[c];
-        m->y[c] -= m->weight[c];
+        if constexpr (!DenseNormals) {
+            m->yy[c] += m->weight[c] - 2 * m->y[c];
+            m->xy[c] -= m->x[c];
+            m->y[c] -= m->weight[c];
+        }
     }
 }
 
@@ -120,13 +125,14 @@ struct Rectangle {
     std::int64_t radius = 0;
     double peak = 0;
     double slope_u = 0, slope_v = 0;
+    std::size_t base_u = 0, base_v = 0;
+    double anchor = 0;
     std::vector<double> x, y;
-    FrameBuffer<double> targets;  // Written for valid pixels only, and only read there.
+    double* targets = nullptr;  // Written for valid pixels only, and only read there.
     bool uniform = true;
 };
 
-Rectangle rectangular_support(const Context& context, [[maybe_unused]] int threads) {
-    const auto& input = context.input;
+Rectangle rectangular_support(const Context& context) {
     const auto& options = context.options;
     const auto r = context.maximum_u;
     if (options.kernel != Kernel::optimized || context.known_center_maximum != 1 ||
@@ -156,64 +162,44 @@ Rectangle rectangular_support(const Context& context, [[maybe_unused]] int threa
             return {};
         }
     }
-    const auto first = std::find(context.valid.begin(), context.valid.end(), 1);
-    if (first == context.valid.end()) {
-        return {};
-    }
-    const auto anchor = input.rho[first - context.valid.begin()];
-    // Extreme inverse-depth scales use stable local statistics from the general kernel.
-    if (anchor < 1e-100 || anchor > 1e100) {
-        return {};
-    }
-    const auto base = static_cast<std::size_t>(first - context.valid.begin());
-    const auto base_u = base % input.width, base_v = base / input.width;
-    for (auto u = input.width - 1; u > base_u; --u) {
-        const auto i = base_v * input.width + u;
-        if (context.valid[i]) {
-            rect.slope_u = (input.rho[i] - anchor) / (u - base_u);
-            break;
-        }
-    }
-    for (auto v = input.height - 1; v > base_v; --v) {
-        const auto i = v * input.width + base_u;
-        if (context.valid[i]) {
-            rect.slope_v = (input.rho[i] - anchor) / (v - base_v);
-            break;
-        }
-    }
-    // Subtracting one global affine term does not change the WLS residual or support.
-    // On a plane this keeps the squared target sums close to the sensor's rounding scale.
-    // Restore its two slopes only after the regression over the detrended values.
-    rect.targets.resize(context.valid.size());
-    std::vector<double> row_peaks(input.height);
-#ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1)
-#endif
-    for (std::int64_t v = 0; v < static_cast<std::int64_t>(input.height); ++v) {
-        double peak = 0;
-        const double y_part = (static_cast<double>(v) - base_v) * rect.slope_v;
-        for (std::size_t u = 0; u < input.width; ++u) {
-            const auto i = v * input.width + u;
-            if (!context.valid[i]) {
-                continue;
-            }
-            const double rho = input.rho[i];
-            if (rho < anchor / 16 || rho > 16 * anchor) {
-                peak = infinity;
-                break;
-            }
-            const double delta = (rho - anchor) - y_part - (static_cast<double>(u) - base_u) * rect.slope_u;
-            rect.targets[i] = delta;
-            peak = std::max(peak, std::abs(delta));
-        }
-        row_peaks[v] = peak;
-    }
-    rect.peak = *std::max_element(row_peaks.begin(), row_peaks.end());
-    if (!std::isfinite(rect.peak)) return {};
     return rect;
 }
 
-template <bool Uniform>
+inline double observed_inverse_depth(const Input& input, std::size_t i) {
+    const double value = input.rho[i];
+    if ((input.valid && !input.valid[i]) || !(value > 0 && std::isfinite(value))) return 0;
+    const double rho = input.input_is_depth ? 1 / value : value;
+    return std::isfinite(rho) ? rho : 0;
+}
+
+// Pick the same first valid anchor and the furthest valid samples in its
+// row and column as the detrending pass. Reading them ahead of time allows
+// inverse-depth conversion and detrending to share a single image sweep.
+bool prepare_trend(Rectangle& rect, const Input& input) {
+    const auto pixels = input.width * input.height;
+    std::size_t first = 0;
+    while (first < pixels && (rect.anchor = observed_inverse_depth(input, first)) == 0) ++first;
+    if (first == pixels || rect.anchor < 1e-100 || rect.anchor > 1e100) return false;
+    rect.base_u = first % input.width;
+    rect.base_v = first / input.width;
+    for (auto u = input.width - 1; u > rect.base_u; --u) {
+        const double rho = observed_inverse_depth(input, rect.base_v * input.width + u);
+        if (rho > 0) {
+            rect.slope_u = (rho - rect.anchor) / (u - rect.base_u);
+            break;
+        }
+    }
+    for (auto v = input.height - 1; v > rect.base_v; --v) {
+        const double rho = observed_inverse_depth(input, v * input.width + rect.base_u);
+        if (rho > 0) {
+            rect.slope_v = (rho - rect.anchor) / (v - rect.base_v);
+            break;
+        }
+    }
+    return true;
+}
+
+template <bool Uniform, bool DenseNormals>
 void horizontal_moments(const Context& context, const Rectangle& rect, std::int64_t v,
                         std::int64_t first, std::int64_t stop, RowColumns& horizontal) {
     const auto& image = context.input;
@@ -223,7 +209,11 @@ void horizontal_moments(const Context& context, const Rectangle& rect, std::int6
     RowMoments rolling{};
     const auto add = [&](RowMoments& row, std::int64_t u, std::int64_t dx, bool remove = false) {
         const auto i = base + u;
-        if (context.valid[i]) {
+        if constexpr (DenseNormals) {
+            const double t = remove ? -rect.targets[i] : rect.targets[i];
+            row.t += t;
+            row.xt += dx * t;
+        } else if (context.valid[i]) {
             const auto w_x = Uniform ? 1 : rect.x[dx + r];
             row.add(static_cast<double>(dx), rect.targets[i], w_x, remove);
         }
@@ -235,11 +225,17 @@ void horizontal_moments(const Context& context, const Rectangle& rect, std::int6
     }
     for (std::int64_t u = first; u < stop; ++u) {
         if constexpr (Uniform) {
-            horizontal.store(u - first, rolling);
+            if constexpr (DenseNormals) {
+                horizontal.t[u - first] = rolling.t;
+                horizontal.xt[u - first] = rolling.xt;
+            } else {
+                horizontal.store(u - first, rolling);
+            }
             if (u >= r) {
                 add(rolling, u - r, -r, true);
             }
-            rolling.move_right();
+            if constexpr (DenseNormals) rolling.xt -= rolling.t;
+            else rolling.move_right();
             if (u + r + 1 < w) {
                 add(rolling, u + r + 1, r);
             }
@@ -293,7 +289,91 @@ double rectangular_residual(const Context& context, std::int64_t u, std::int64_t
     return squared;
 }
 
-template <bool Uniform>
+// The clipped supports have just (2r+1) possible shapes on either axis.
+// Raw integer coordinate moments are exact for the small radii dispatched
+// here. Use the same centering and scaled solve as the diagnostic path.
+struct UniformFit {
+    Moments moments;
+    Geometry geometry;
+    double inverse_weight, mean_x, mean_y;
+};
+
+std::int64_t clipped_shape(std::int64_t p, std::int64_t extent, std::int64_t radius) {
+    return std::min(p, radius) + std::max<std::int64_t>(0, p + radius + 1 - extent);
+}
+
+struct AxisMoments { double count, sum, squares; };
+
+AxisMoments axis_moments(std::int64_t shape, std::int64_t r) {
+    const auto lo = -std::min(shape, r);
+    const auto hi = std::min(r, 2 * r - shape);
+    const auto square_sum = [](std::int64_t n) { return n * (n + 1) * (2 * n + 1) / 6; };
+    const double n = static_cast<double>(hi - lo + 1);
+    return {n, n * (hi + lo) / 2, static_cast<double>(square_sum(-lo) + square_sum(hi))};
+}
+
+std::vector<UniformFit> uniform_fits(const Context& context, std::int64_t r) {
+    const auto side = 2 * r + 1;
+    std::vector<UniformFit> fits(side * side);
+    for (std::int64_t y = 0; y < side; ++y) {
+        const auto ay = axis_moments(y, r);
+        for (std::int64_t x = 0; x < side; ++x) {
+            const auto ax = axis_moments(x, r);
+            auto& fit = fits[y * side + x];
+            auto& m = fit.moments;
+            m.weight = ax.count * ay.count;
+            m.x = ax.sum * ay.count;
+            m.y = ax.count * ay.sum;
+            m.xx = ax.squares * ay.count;
+            m.xy = ax.sum * ay.sum;
+            m.yy = ax.count * ay.squares;
+            fit.inverse_weight = 1 / m.weight;
+            fit.mean_x = m.x * fit.inverse_weight;
+            fit.mean_y = m.y * fit.inverse_weight;
+            fit.geometry = (x == r && y == r) ? context.fixed_matrix :
+                analyze_geometry(center_moments(m, fit.inverse_weight), context.options.min_eigen_ratio);
+        }
+    }
+    return fits;
+}
+
+// For an unclipped uniform window the coordinate means and cross term
+// vanish. The fitted centre is the average positive inverse depth. When
+// intrinsics are bounded, the scaled normal is finite without lane-wise
+// failure branches. Keep the scalar solve's operation order for parity.
+template <class T>
+void dense_interior_row(const Context& context, const Rectangle& rect, const UniformFit& fit,
+                        const ColumnSums& sums, std::int64_t first, std::int64_t v,
+                        int begin, int end, T* PATCHNORMALS_RESTRICT out) {
+    const auto base = image_index(context.input, first, v);
+    const auto& options = context.options;
+    const auto& g = fit.geometry;
+    const auto* rho = context.input.rho + base;
+    const auto* detrended = rect.targets + base;
+    const auto cy = options.cy - v;
+    const auto first_u = static_cast<double>(first);
+#ifdef _OPENMP
+#pragma omp simd simdlen(4)
+#endif
+    for (auto c = begin; c < end; ++c) {
+        const double gu = (g.d * (sums.xt[c] * g.inverse_scale)) * g.inverse_determinant + rect.slope_u;
+        const double gv = (g.a * (sums.yt[c] * g.inverse_scale)) * g.inverse_determinant + rect.slope_v;
+        const double intercept = std::fma(-fit.moments.weight, detrended[c], sums.target[c]) * fit.inverse_weight;
+        const double mx = options.fx * gu;
+        const double my = std::fma(options.skew, gu, options.fy * gv);
+        const double mz = std::fma(options.cx - (first_u + c), gu, std::fma(cy, gv, rho[c] + intercept));
+        const double inv_scale = 1 / std::max(std::max(std::abs(mx), std::abs(my)), std::abs(mz));
+        const double x = mx * inv_scale, y = my * inv_scale, z = mz * inv_scale;
+        const double inv_length = 1 / std::sqrt(x * x + y * y + z * z);
+        out[3 * c] = static_cast<T>(-x * inv_length);
+        out[3 * c + 1] = static_cast<T>(-y * inv_length);
+        out[3 * c + 2] = static_cast<T>(-z * inv_length);
+    }
+}
+
+#include "compact_rectangle.inc"
+
+template <bool Uniform, bool DenseNormals = false>
 void process_rectangle(const Context& context, const Rectangle& rect,
                         [[maybe_unused]] int threads, Output output) {
     const auto& image = context.input;
@@ -308,6 +388,14 @@ void process_rectangle(const Context& context, const Rectangle& rect,
     const auto columns = (w + tile_width - 1) / tile_width;
     const auto tiles = columns * ((h + tile_height - 1) / tile_height);
     const auto workers = static_cast<int>(std::min<std::int64_t>(threads, tiles));
+    // Rectangle selection already bounds inverse depth to [1e-102, 1e102].
+    // These camera bounds leave ample exponent range for the calibrated
+    // components and for the inverse of their largest absolute value.
+    const auto& camera = context.options;
+    const bool bounded_camera = camera.fx > 1e-20 && camera.fy > 1e-20 &&
+        std::max({camera.fx, camera.fy, std::abs(camera.skew), std::abs(camera.cx), std::abs(camera.cy)}) < 1e20;
+    std::vector<UniformFit> fits;
+    if constexpr (DenseNormals) fits = uniform_fits(context, r);
     const auto ring_rows = std::min(h, 2 * r + 1);
     // Allocate before entering OpenMP. Each worker retains only the rows in
     // its current stencil and reuses the same ring for all of its tiles.
@@ -328,18 +416,22 @@ void process_rectangle(const Context& context, const Rectangle& rect,
         ring += omp_get_thread_num() * ring_rows;
 #endif
         const auto row = [&](std::int64_t y) -> RowColumns& { return ring[y % ring_rows]; };
+        std::int64_t shapes[tile_width];
+        if constexpr (DenseNormals) {
+            for (auto u = first; u < stop; ++u) shapes[u - first] = clipped_shape(u, w, r);
+        }
         ColumnSums sums;
         sums.clear(span);
         Worker general;
         const auto accumulate = [&](std::int64_t y, std::int64_t dy, double weight, bool remove = false) {
             if (remove) {
-                add_rows<true>(&sums, &row(y), span, static_cast<double>(dy), weight);
+                add_rows<true, DenseNormals>(&sums, &row(y), span, static_cast<double>(dy), weight);
             } else {
-                add_rows<false>(&sums, &row(y), span, static_cast<double>(dy), weight);
+                add_rows<false, DenseNormals>(&sums, &row(y), span, static_cast<double>(dy), weight);
             }
         };
         for (auto y = std::max<std::int64_t>(0, top - r); y <= std::min(h - 1, top + r); ++y) {
-            horizontal_moments<Uniform>(context, rect, y, first, stop, row(y));
+            horizontal_moments<Uniform, DenseNormals>(context, rect, y, first, stop, row(y));
             if constexpr (Uniform) accumulate(y, y - top, 1);
         }
         for (auto v = top; v < bottom; ++v) {
@@ -347,10 +439,10 @@ void process_rectangle(const Context& context, const Rectangle& rect,
                 // Consume the outgoing row before the incoming row reuses its slot.
                 if constexpr (Uniform) {
                     if (v > r) accumulate(v - r - 1, -r, 1, true);
-                    move_down(&sums, span);
+                    move_down<DenseNormals>(&sums, span);
                 }
                 if (v + r < h) {
-                    horizontal_moments<Uniform>(context, rect, v + r, first, stop, row(v + r));
+                    horizontal_moments<Uniform, DenseNormals>(context, rect, v + r, first, stop, row(v + r));
                     if constexpr (Uniform) accumulate(v + r, r, 1);
                 }
             }
@@ -360,7 +452,50 @@ void process_rectangle(const Context& context, const Rectangle& rect,
                     accumulate(y, y - v, rect.y[y - v + r]);
                 }
             }
-            for (auto u = first; u < stop; ++u) {
+            if constexpr (DenseNormals) {
+                const auto* fit_row = fits.data() + clipped_shape(v, h, r) * (2 * r + 1);
+                const auto left = std::max(first, r), right = std::min(stop, w - r);
+                const bool vector_interior = bounded_camera && v >= r && v < h - r && left < right;
+                if (vector_interior) {
+                    const auto pixel = image_index(image, first, v);
+                    const auto run = [&](auto* dst) {
+                        dense_interior_row(context, rect, fit_row[r], sums, first, v,
+                                           left - first, right - first, dst + normal_channels * pixel);
+                    };
+                    if (output.normals_float32) run(output.normals_float32);
+                    else run(output.values);
+                    std::fill(output.status + pixel + left - first, output.status + pixel + right - first,
+                              static_cast<std::uint8_t>(Status::ok));
+                }
+                for (auto u = first; u < stop; ++u) {
+                    if (vector_interior && u == left) {
+                        u = right;
+                        if (u == stop) break;
+                    }
+                    const auto c = u - first;
+                    const auto& fit = fit_row[shapes[c]];
+                    const auto pixel = image_index(image, u, v);
+                    auto moments = fit.moments;
+                    const double t = sums.target[c];
+                    moments.target = std::fma(-moments.weight, rect.targets[pixel], t);
+                    Centered centered;
+                    centered.xt = std::fma(-fit.mean_x, t, sums.xt[c]);
+                    centered.yt = std::fma(-fit.mean_y, t, sums.yt[c]);
+                    double local_u, local_v;
+                    const double intercept = solve_plane(moments, centered, fit.geometry,
+                                                         fit.inverse_weight, local_u, local_v);
+                    const double rho = image.rho[pixel] + intercept;
+                    // With n >= r+1 points on both axes the eigenvalue ratio
+                    // exceeds 1/4; bounded rectangular targets keep RMS finite.
+                    with_destination(output, pixel, [&](double* destination) {
+                        std::fill_n(destination, normal_channels, nan);
+                        store_normal(context.options, u, v, local_u + rect.slope_u,
+                                     local_v + rect.slope_v, rho, destination, output, pixel);
+                    });
+                }
+                continue;
+            }
+            const auto write_pixel = [&](std::int64_t u) {
                 const auto sum = sums.at(u - first);
                 const auto pixel = image_index(image, u, v);
                 with_destination(output, pixel, [&](double* destination) {
@@ -391,7 +526,20 @@ void process_rectangle(const Context& context, const Rectangle& rect,
                             return rectangular_residual<Uniform>(context, u, v, rect, intercept, gu, gv, complete);
                         });
                 });
+            };
+            if constexpr (Uniform && !DenseNormals) {
+                if (r <= 12 && output.channels == normal_channels && context.options.min_eigen_ratio < 0.02) {
+                    if (output.normals_float32) {
+                        compact_uniform_row(context, rect, sums, first, stop, v, write_pixel, output,
+                                            output.normals_float32);
+                    } else {
+                        compact_uniform_row(context, rect, sums, first, stop, v, write_pixel, output,
+                                            output.values);
+                    }
+                    continue;
+                }
             }
+            for (auto u = first; u < stop; ++u) write_pixel(u);
         }
     }
 }

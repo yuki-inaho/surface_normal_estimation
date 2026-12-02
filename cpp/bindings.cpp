@@ -1,4 +1,5 @@
 #include "core.hpp"
+#include "workspace.hpp"
 #include "geometry.hpp"
 #include "ndarray.hpp"
 
@@ -29,7 +30,8 @@ void compute(
     double fx, double fy, double cx, double cy, double skew,
     double range_sigma, double path_sigma, double path_tau, double min_eigen_ratio,
     int threads, const std::string& kernel,
-    Array<double, 3> out, Array<std::uint8_t, 2> status, bool input_is_depth) {
+    nb::ndarray<nb::ndim<3>, nb::c_contig, nb::device::cpu> out, Array<std::uint8_t, 2> status, bool input_is_depth,
+    patchnormals::Workspace* workspace) {
     const auto height = rho.shape(0);
     const auto width = rho.shape(1);
     if (height == 0 || width == 0) {
@@ -39,6 +41,17 @@ void compute(
     const auto channels = out.shape(2);
     if (channels != patchnormals::diagnostic_channels && channels != patchnormals::normal_channels) {
         throw std::invalid_argument("out must have 10 diagnostic channels or 3 normal channels");
+    }
+    const bool single_precision = out.dtype() == nb::dtype<float>();
+    if (!single_precision && out.dtype() != nb::dtype<double>()) {
+        throw nb::type_error("out dtype must be float32 or float64");
+    }
+    if (single_precision && channels != patchnormals::normal_channels) {
+        throw std::invalid_argument("diagnostic output requires float64");
+    }
+    const auto alignment = single_precision ? alignof(float) : alignof(double);
+    if (reinterpret_cast<std::uintptr_t>(out.data()) % alignment != 0) {
+        throw std::invalid_argument("out must have aligned storage");
     }
     const auto output_count = checked_product(pixels, channels, "output");
     const bool no_confidence = confidence.shape(0) == 0 && confidence.shape(1) == 0;
@@ -90,7 +103,7 @@ void compute(
 
     // Output conversion is disabled below. Reject aliasing that would overwrite
     // inputs during a released-GIL or multi-threaded invocation.
-    const auto out_range = memory_range(out.data(), output_count, sizeof(double));
+    const auto out_range = memory_range(out.data(), output_count, out.itemsize());
     const auto status_range = memory_range(status.data(), pixels, sizeof(std::uint8_t));
     const std::vector<MemoryRange> inputs = {
         memory_range(rho.data(), pixels, sizeof(double)),
@@ -114,10 +127,12 @@ void compute(
         height, width, support_size, input_is_depth};
     const patchnormals::Options options{
         fx, fy, cx, cy, skew, range_sigma, path_sigma, path_tau, min_eigen_ratio, threads, selected};
-    const patchnormals::Output output{out.data(), status.data(), channels};
+    const patchnormals::Output output{
+        single_precision ? nullptr : static_cast<double*>(out.data()), status.data(), channels,
+        single_precision ? static_cast<float*>(out.data()) : nullptr};
     {
         nb::gil_scoped_release release;
-        patchnormals::compute(input, options, output);
+        patchnormals::compute(input, options, output, workspace);
     }
 }
 
@@ -126,6 +141,7 @@ void compute(
 void bind_methods(nb::module_& mod);
 
 NB_MODULE(_native, module) {
+    nb::class_<patchnormals::Workspace>(module, "Workspace").def(nb::init<>());
     bind_methods(module);
     module.doc() = "Validated C++17 kernels for weighted inverse-depth plane regression.";
     module.def("compute", &compute,
@@ -135,7 +151,8 @@ NB_MODULE(_native, module) {
         nb::arg("fx"), nb::arg("fy"), nb::arg("cx"), nb::arg("cy"), nb::arg("skew"),
         nb::arg("range_sigma"), nb::arg("path_sigma"), nb::arg("path_tau"),
         nb::arg("min_eigen_ratio"), nb::arg("threads"), nb::arg("kernel"),
-        nb::arg("out").noconvert(), nb::arg("status").noconvert(), nb::arg("input_is_depth") = false);
+        nb::arg("out").noconvert(), nb::arg("status").noconvert(), nb::arg("input_is_depth") = false,
+        nb::arg("workspace").none() = nb::none());
     module.def("build_info", [] {
         nb::dict result;
         result["compiler"] = std::string(PATCHNORMALS_COMPILER_ID) + " " + PATCHNORMALS_COMPILER_VERSION;

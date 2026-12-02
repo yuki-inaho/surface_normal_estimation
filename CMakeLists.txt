@@ -35,7 +35,10 @@ if(MSVC)
 else()
   target_compile_options(depth_normals_core PRIVATE
     -O3 -fno-fast-math -ffp-contract=off -Wall -Wextra -Wpedantic)
-  set(PATCHNORMALS_CORE_OPTIMIZATION "O3;no-fast-math;fp-contract=off")
+  # WLS reports domain errors through pixel status and never inspects errno.
+  # Permit packed sqrt while retaining IEEE values and explicit FMA semantics.
+  set_source_files_properties(cpp/core.cpp PROPERTIES COMPILE_OPTIONS -fno-math-errno)
+  set(PATCHNORMALS_CORE_OPTIMIZATION "O3;no-fast-math;fp-contract=off;WLS:no-math-errno")
 endif()
 if(OpenMP_CXX_FOUND AND PATCHNORMALS_ENABLE_OPENMP)
   target_link_libraries(depth_normals_core PUBLIC OpenMP::OpenMP_CXX)
