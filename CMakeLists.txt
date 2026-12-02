@@ -41,6 +41,25 @@ if(OpenMP_CXX_FOUND AND PATCHNORMALS_ENABLE_OPENMP)
   target_link_libraries(depth_normals_core PUBLIC OpenMP::OpenMP_CXX)
 endif()
 
+# Compile the same WLS source twice on x86. The portable entry tests CPU support
+# once per image, keeping calls to std::fma in the inner loop fused on either path.
+option(PATCHNORMALS_ENABLE_FMA "Build the runtime-selected x86 WLS FMA kernel" ON)
+if(PATCHNORMALS_ENABLE_FMA AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$"
+   AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64|i[3-6]86)$")
+  add_library(depth_normals_wls_fma OBJECT cpp/core.cpp)
+  target_compile_features(depth_normals_wls_fma PRIVATE cxx_std_17)
+  set_target_properties(depth_normals_wls_fma PROPERTIES POSITION_INDEPENDENT_CODE ON
+    CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+  target_compile_options(depth_normals_wls_fma PRIVATE
+    $<TARGET_PROPERTY:depth_normals_core,COMPILE_OPTIONS> -mfma)
+  target_compile_definitions(depth_normals_wls_fma PRIVATE PATCHNORMALS_FMA_VARIANT)
+  target_compile_definitions(depth_normals_core PRIVATE PATCHNORMALS_DISPATCH_FMA)
+  if(OpenMP_CXX_FOUND AND PATCHNORMALS_ENABLE_OPENMP)
+    target_link_libraries(depth_normals_wls_fma PRIVATE OpenMP::OpenMP_CXX)
+  endif()
+  target_sources(depth_normals_core PRIVATE $<TARGET_OBJECTS:depth_normals_wls_fma>)
+endif()
+
 nanobind_add_module(_native NB_STATIC cpp/bindings.cpp cpp/methods_bindings.cpp)
 target_link_libraries(_native PRIVATE depth_normals_core)
 target_compile_features(_native PRIVATE cxx_std_17)

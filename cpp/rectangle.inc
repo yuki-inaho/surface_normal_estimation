@@ -61,7 +61,7 @@ struct Rectangle {
     bool uniform = true;
 };
 
-Rectangle rectangular_support(const Context& context) {
+Rectangle rectangular_support(const Context& context, [[maybe_unused]] int threads) {
     const auto& input = context.input;
     const auto& options = context.options;
     const auto r = context.maximum_u;
@@ -121,7 +121,12 @@ Rectangle rectangular_support(const Context& context) {
     // On a plane this keeps the squared target sums close to the sensor's rounding scale.
     // Restore its two slopes only after the regression over the detrended values.
     rect.targets.resize(context.valid.size());
-    for (std::size_t v = 0; v < input.height; ++v) {
+    std::vector<double> row_peaks(input.height);
+#ifdef _OPENMP
+#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1)
+#endif
+    for (std::int64_t v = 0; v < static_cast<std::int64_t>(input.height); ++v) {
+        double peak = 0;
         const double y_part = (static_cast<double>(v) - base_v) * rect.slope_v;
         for (std::size_t u = 0; u < input.width; ++u) {
             const auto i = v * input.width + u;
@@ -130,63 +135,58 @@ Rectangle rectangular_support(const Context& context) {
             }
             const double rho = input.rho[i];
             if (rho < anchor / 16 || rho > 16 * anchor) {
-                return {};
+                peak = infinity;
+                break;
             }
             const double delta = (rho - anchor) - y_part - (static_cast<double>(u) - base_u) * rect.slope_u;
             rect.targets[i] = delta;
-            rect.peak = std::max(rect.peak, std::abs(delta));
+            peak = std::max(peak, std::abs(delta));
         }
+        row_peaks[v] = peak;
     }
+    rect.peak = *std::max_element(row_peaks.begin(), row_peaks.end());
+    if (!std::isfinite(rect.peak)) return {};
     return rect;
 }
 
 template <bool Uniform>
-std::unique_ptr<RowMoments[]> horizontal_moments(const Context& context, const Rectangle& rect,
-                                           [[maybe_unused]] int threads) {
+void horizontal_moments(const Context& context, const Rectangle& rect, std::int64_t v,
+                        std::int64_t first, std::int64_t stop, RowMoments* horizontal) {
     const auto& image = context.input;
-    const auto h = static_cast<std::int64_t>(image.height);
     const auto w = static_cast<std::int64_t>(image.width);
     const auto r = rect.radius;
-    // Each slot is fully assigned by its owning row before the vertical pass.
-    auto horizontal = std::unique_ptr<RowMoments[]>(new RowMoments[image.width * image.height]);
-#ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1)
-#endif
-    for (std::int64_t v = 0; v < h; ++v) {
-        const auto base = v * w;
-        RowMoments rolling{};
-        const auto add = [&](RowMoments& row, std::int64_t u, std::int64_t dx, bool remove = false) {
-            const auto i = base + u;
-            if (context.valid[i]) {
-                const auto w_x = Uniform ? 1 : rect.x[dx + r];
-                row.add(static_cast<double>(dx), rect.targets[i], w_x, remove);
-            }
-        };
-        if constexpr (Uniform) {
-            for (std::int64_t x = 0; x <= std::min(r, w - 1); ++x) {
-                add(rolling, x, x);
-            }
+    const auto base = v * w;
+    RowMoments rolling{};
+    const auto add = [&](RowMoments& row, std::int64_t u, std::int64_t dx, bool remove = false) {
+        const auto i = base + u;
+        if (context.valid[i]) {
+            const auto w_x = Uniform ? 1 : rect.x[dx + r];
+            row.add(static_cast<double>(dx), rect.targets[i], w_x, remove);
         }
-        for (std::int64_t u = 0; u < w; ++u) {
-            if constexpr (Uniform) {
-                horizontal[base + u] = rolling;
-                if (u >= r) {
-                    add(rolling, u - r, -r, true);
-                }
-                rolling.move_right();
-                if (u + r + 1 < w) {
-                    add(rolling, u + r + 1, r);
-                }
-            } else {
-                RowMoments row{};
-                for (auto x = std::max<std::int64_t>(0, u - r); x < std::min(w, u + r + 1); ++x) {
-                    add(row, x, x - u);
-                }
-                horizontal[base + u] = row;
-            }
+    };
+    if constexpr (Uniform) {
+        for (auto x = std::max<std::int64_t>(0, first - r); x <= std::min(first + r, w - 1); ++x) {
+            add(rolling, x, x - first);
         }
     }
-    return horizontal;
+    for (std::int64_t u = first; u < stop; ++u) {
+        if constexpr (Uniform) {
+            horizontal[u - first] = rolling;
+            if (u >= r) {
+                add(rolling, u - r, -r, true);
+            }
+            rolling.move_right();
+            if (u + r + 1 < w) {
+                add(rolling, u + r + 1, r);
+            }
+        } else {
+            RowMoments row{};
+            for (auto x = std::max<std::int64_t>(0, u - r); x < std::min(w, u + r + 1); ++x) {
+                add(row, x, x - u);
+            }
+            horizontal[u - first] = row;
+        }
+    }
 }
 
 template <bool Uniform>
@@ -236,36 +236,66 @@ void process_rectangle(const Context& context, const Rectangle& rect,
     const auto w = static_cast<std::int64_t>(image.width);
     const auto h = static_cast<std::int64_t>(image.height);
     const auto r = rect.radius;
-    const auto horizontal = horizontal_moments<Uniform>(context, rect, threads);
     // Inverse-depth squared sums can lose small residuals after subtracting large terms.
     // Bound roundoff over both sweeps, then recompute RMS from local samples when needed.
     const double residual_bound = 16 * std::numeric_limits<double>::epsilon() *
                                   (w + h) * rect.peak * rect.peak;
-    constexpr std::int64_t tile = 32;
+    constexpr std::int64_t tile_width = 128;
+    const auto tile_height = std::max<std::int64_t>(48, 2 * r + 1);
+    const auto columns = (w + tile_width - 1) / tile_width;
+    const auto tiles = columns * ((h + tile_height - 1) / tile_height);
+    const auto workers = static_cast<int>(std::min<std::int64_t>(threads, tiles));
+    const auto ring_width = std::min(w, tile_width);
+    const auto ring_rows = std::min(h, 2 * r + 1);
+    // Allocate before entering OpenMP. Each worker retains only the rows in
+    // its current stencil and reuses the same ring for all of its tiles.
+    const auto ring_size = ring_width * ring_rows;
+    auto scratch = std::unique_ptr<RowMoments[]>(new RowMoments[workers * ring_size]);
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1)
+#pragma omp parallel for schedule(static) num_threads(workers) if(workers > 1)
 #endif
-    for (std::int64_t first = 0; first < w; first += tile) {
-        std::array<Moments, tile> sums{};
+    for (std::int64_t tile = 0; tile < tiles; ++tile) {
+        const auto first = (tile % columns) * tile_width;
+        const auto stop = std::min(w, first + tile_width);
+        const auto top = (tile / columns) * tile_height;
+        const auto bottom = std::min(h, top + tile_height);
+        RowMoments* ring = scratch.get();
+#ifdef _OPENMP
+        ring += omp_get_thread_num() * ring_size;
+#endif
+        const auto row = [&](std::int64_t y) { return ring + (y % ring_rows) * ring_width; };
+        std::array<Moments, tile_width> sums{};
         Worker general;
-        const auto stop = std::min(w, first + tile);
-        if constexpr (Uniform) {
-            for (std::int64_t y = 0; y <= std::min(h - 1, r); ++y) {
-                for (auto u = first; u < stop; ++u) {
-                    add_row(sums[u - first], horizontal[y * w + u], static_cast<double>(y), 1);
+        const auto accumulate = [&](std::int64_t y, std::int64_t dy, double weight, bool remove = false) {
+            const auto* source = row(y);
+            for (auto x = 0; x < stop - first; ++x) {
+                add_row(sums[x], source[x], static_cast<double>(dy), weight, remove);
+            }
+        };
+        for (auto y = std::max<std::int64_t>(0, top - r); y <= std::min(h - 1, top + r); ++y) {
+            horizontal_moments<Uniform>(context, rect, y, first, stop, row(y));
+            if constexpr (Uniform) accumulate(y, y - top, 1);
+        }
+        for (auto v = top; v < bottom; ++v) {
+            if (v > top) {
+                // Consume the outgoing row before the incoming row reuses its slot.
+                if constexpr (Uniform) {
+                    if (v > r) accumulate(v - r - 1, -r, 1, true);
+                    for (auto x = 0; x < stop - first; ++x) move_down(sums[x]);
+                }
+                if (v + r < h) {
+                    horizontal_moments<Uniform>(context, rect, v + r, first, stop, row(v + r));
+                    if constexpr (Uniform) accumulate(v + r, r, 1);
                 }
             }
-        }
-        for (std::int64_t v = 0; v < h; ++v) {
-            for (auto u = first; u < stop; ++u) {
-                auto& sum = sums[u - first];
-                if constexpr (!Uniform) {
-                    sum = {};
-                    for (auto y = std::max<std::int64_t>(0, v - r); y < std::min(h, v + r + 1); ++y) {
-                        const auto dy = y - v;
-                        add_row(sum, horizontal[y * w + u], static_cast<double>(dy), rect.y[dy + r]);
-                    }
+            if constexpr (!Uniform) {
+                std::fill_n(sums.begin(), stop - first, Moments{});
+                for (auto y = std::max<std::int64_t>(0, v - r); y < std::min(h, v + r + 1); ++y) {
+                    accumulate(y, y - v, rect.y[y - v + r]);
                 }
+            }
+            for (auto u = first; u < stop; ++u) {
+                const auto& sum = sums[u - first];
                 const auto pixel = image_index(image, u, v);
                 auto* destination = output.values + 10 * pixel;
                 std::fill_n(destination, 10, nan);
@@ -290,15 +320,6 @@ void process_rectangle(const Context& context, const Rectangle& rect,
                                     return rectangular_residual<Uniform>(context, u, v, rect, intercept, gu, gv, complete);
                                 });
                         }
-                    }
-                }
-                if constexpr (Uniform) {
-                    if (v >= r) {
-                        add_row(sum, horizontal[(v - r) * w + u], static_cast<double>(-r), 1, true);
-                    }
-                    move_down(sum);
-                    if (v + r + 1 < h) {
-                        add_row(sum, horizontal[(v + r + 1) * w + u], static_cast<double>(r), 1);
                     }
                 }
             }

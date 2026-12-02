@@ -118,24 +118,13 @@ class NormalEstimator:
         z = _real_array(depth, "depth")
         if z.ndim != 2 or any(n == 0 for n in z.shape):
             raise ValueError("depth must have a nonempty 2-D shape")
-        valid = np.isfinite(z) & (z > 0)
+        supplied_mask = None
         if mask is not None:
             supplied_mask = np.asarray(mask)
             if supplied_mask.dtype.kind != "b":
                 raise TypeError("mask must have bool dtype")
             if supplied_mask.shape != z.shape:
                 raise ValueError("mask shape must match depth")
-            valid &= supplied_mask
-        rho = np.zeros(z.shape, dtype=np.float64)
-        with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-            np.divide(1.0, z, out=rho, where=valid)
-        valid &= np.isfinite(rho) & (rho > 0)
-        rho[~valid] = 0.0
-        confidence_array = (
-            np.ones(z.shape, dtype=np.float64)
-            if confidence is None
-            else _normalized_weights(confidence, z.shape, "confidence")
-        )
         pair_array = (
             np.empty((0, 0, 0), dtype=np.float64)
             if pair_weights is None
@@ -155,13 +144,35 @@ class NormalEstimator:
                     "native extension is not installed; build the package or use backend='numpy'"
                 ) from error
             compute = _native.compute
+            values = z
+            valid = (
+                np.empty((0, 0), dtype=np.uint8)
+                if supplied_mask is None
+                else np.ascontiguousarray(supplied_mask, dtype=np.uint8)
+            )
         else:
             from .reference import compute
+
+            valid = np.isfinite(z) & (z > 0)
+            if supplied_mask is not None:
+                valid &= supplied_mask
+            values = np.zeros(z.shape, dtype=np.float64)
+            with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+                np.divide(1.0, z, out=values, where=valid)
+            valid &= np.isfinite(values) & (values > 0)
+            values[~valid] = 0.0
+
+        if confidence is not None:
+            confidence_array = _normalized_weights(confidence, z.shape, "confidence")
+        elif self.backend == "native":
+            confidence_array = np.empty((0, 0), dtype=np.float64)
+        else:
+            confidence_array = np.ones(z.shape, dtype=np.float64)
         c, cfg = self.camera, self.config
         compute(
-            rho,
+            values,
             confidence_array,
-            valid.astype(np.uint8),
+            valid,
             self.offsets,
             self.spatial_weights,
             pair_array,
@@ -178,6 +189,7 @@ class NormalEstimator:
             self.kernel,
             output,
             status,
+            **({"input_is_depth": True} if self.backend == "native" else {}),
         )
         return NormalResult.from_arrays(output, status)
 
@@ -214,5 +226,5 @@ def build_info() -> dict[str, object]:
     try:
         from . import _native
     except ImportError:
-        return {"native_available": False}
+        return {"native_available": False, "openmp": False}
     return {"native_available": True, **_native.build_info()}

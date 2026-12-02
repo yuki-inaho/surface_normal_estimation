@@ -18,15 +18,16 @@ enum class Kernel { direct, optimized };
 
 // Non-owning arrays. The binding validates their layout and extents before entry.
 struct Input {
-    const double* rho;
-    const double* confidence;
-    const std::uint8_t* valid;
+    const double* rho; // Source depth if input_is_depth is set, otherwise inverse depth.
+    const double* confidence; // nullptr denotes unit confidence.
+    const std::uint8_t* valid; // nullptr denotes unrestricted input.
     const std::int32_t* offsets;
     const double* spatial_weights;
     const double* pair_weights;  // nullptr means no per-pixel pair weights.
     std::size_t height;
     std::size_t width;
     std::size_t support_size;
+    bool input_is_depth;
 };
 
 struct Options {
@@ -55,5 +56,6 @@ void compute(const Input& input, const Options& options, Output output);
 bool openmp_enabled() noexcept;
 int openmp_version() noexcept;
 int available_processors() noexcept;
+bool hardware_fma_enabled() noexcept;
 
 }  // namespace patchnormals

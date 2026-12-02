@@ -129,3 +129,28 @@ def test_native_build_information_is_observed_not_assumed():
     info = native.build_info()
     assert isinstance(info, dict)
     assert "compiler" in info and "openmp" in info
+
+
+@pytest.mark.parametrize("restrict_mask", [False, True])
+def test_native_depth_preparation_matches_explicit_inverse_and_unit_confidence(restrict_mask):
+    arguments = _native_arguments()
+    depth = np.array(
+        [[0.0, np.nan, np.inf, -1.0], [1.0, 0.5, 2.0, 3.0], [np.nextafter(0.0, 1.0), 1.0, 0.5, 2.0]]
+    )
+    mask = np.ones(depth.shape, dtype=np.uint8)
+    if restrict_mask:
+        mask[1, 2] = 0
+    with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+        inverse = 1 / depth
+    valid = (mask != 0) & np.isfinite(inverse) & (inverse > 0) & (depth > 0)
+    arguments[:3] = [np.where(valid, inverse, 0), np.ones(depth.shape), valid.astype(np.uint8)]
+    native.compute(*arguments)
+    diagnostics, status = (array.copy() for array in arguments[-2:])
+    arguments[:3] = [
+        depth,
+        np.empty((0, 0)),
+        mask if restrict_mask else np.empty((0, 0), dtype=np.uint8),
+    ]
+    native.compute(*arguments, input_is_depth=True)
+    np.testing.assert_array_equal(arguments[-1], status)
+    np.testing.assert_array_equal(arguments[-2], diagnostics)

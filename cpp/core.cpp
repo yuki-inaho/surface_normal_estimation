@@ -191,10 +191,11 @@ struct Worker {
 };
 
 struct Context {
-    const Input& input;
+    Input input;
     const Options& options;
     std::vector<Offset> offsets;
     std::vector<std::uint8_t> valid;
+    std::vector<double> inverse_depth;
     std::vector<double> horizontal_cost;
     std::vector<double> vertical_cost;
     std::vector<std::size_t> invalid_prefix;
@@ -306,7 +307,7 @@ bool for_each_observation(const Context& context, const Worker& worker, const Bo
         if (!context.valid[q]) {
             continue;
         }
-        double weight = offset.spatial * input.confidence[q];
+        double weight = input.confidence ? offset.spatial * input.confidence[q] : offset.spatial;
         const double target = input.rho[q] - center_rho;
         if (context.options.range_sigma > 0) {
             const double difference = target / context.options.range_sigma;
@@ -591,14 +592,32 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
     Context context(input, options);
     const auto pixels = input.height * input.width;
     context.valid.resize(pixels);
-    bool all_valid = true;
-    bool all_confidence_one = true;
-    for (std::size_t i = 0; i < pixels; ++i) {
-        validate_weight(input.confidence[i], "confidence must contain finite nonnegative values");
-        const bool valid = input.valid[i] != 0 && std::isfinite(input.rho[i]) && input.rho[i] > 0;
+    if (input.input_is_depth) {
+        context.inverse_depth.resize(pixels);
+        context.input.rho = context.inverse_depth.data();
+    }
+    int all_valid = 1, all_confidence_one = 1, invalid_confidence = 0;
+#ifdef _OPENMP
+#pragma omp parallel for schedule(static) num_threads(thread_count) if(thread_count > 1) reduction(&:all_valid,all_confidence_one) reduction(|:invalid_confidence)
+#endif
+    for (std::int64_t i = 0; i < static_cast<std::int64_t>(pixels); ++i) {
+        const double value = input.rho[i];
+        bool valid = (!input.valid || input.valid[i] != 0) && value > 0 && std::isfinite(value);
+        if (input.input_is_depth) {
+            const double inverse = valid ? 1 / value : 0;
+            valid = valid && inverse > 0 && std::isfinite(inverse);
+            context.inverse_depth[i] = valid ? inverse : 0;
+        }
         context.valid[i] = static_cast<std::uint8_t>(valid);
-        all_valid = all_valid && valid;
-        all_confidence_one = all_confidence_one && input.confidence[i] == 1;
+        all_valid &= valid;
+        if (input.confidence) {
+            const double weight = input.confidence[i];
+            invalid_confidence |= !(std::isfinite(weight) && weight >= 0);
+            all_confidence_one &= weight == 1;
+        }
+    }
+    if (invalid_confidence) {
+        throw std::invalid_argument("confidence must contain finite nonnegative values");
     }
     context.offsets.reserve(input.support_size);
     double center_spatial = 0;
@@ -691,10 +710,10 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
                     continue;
                 }
                 if (u + 1 < input.width && context.valid[p + 1]) {
-                    context.horizontal_cost[p] = edge_cost(input.rho[p], input.rho[p + 1], options.path_sigma);
+                    context.horizontal_cost[p] = edge_cost(context.input.rho[p], context.input.rho[p + 1], options.path_sigma);
                 }
                 if (static_cast<std::size_t>(v) + 1 < input.height && context.valid[p + input.width]) {
-                    context.vertical_cost[p] = edge_cost(input.rho[p], input.rho[p + input.width], options.path_sigma);
+                    context.vertical_cost[p] = edge_cost(context.input.rho[p], context.input.rho[p + input.width], options.path_sigma);
                 }
             }
         }
@@ -712,13 +731,13 @@ std::size_t patch_extent(std::size_t image_extent, std::int64_t radius) noexcept
 
 }  // namespace
 
-void compute(const Input& input, const Options& options, Output output) {
+static void compute_impl(const Input& input, const Options& options, Output output) {
     // The public binding checks dimensions, scalar options, and address products.
     // Clamp per-call parallelism without changing any OpenMP global settings.
     const int thread_count = std::min({options.threads, available_processors(),
         static_cast<int>(std::min<std::size_t>(input.height, std::numeric_limits<int>::max()))});
     const auto context = prepare(input, options, thread_count);
-    const auto rectangle = rectangular_support(context);
+    const auto rectangle = rectangular_support(context, thread_count);
     if (rectangle.radius > 0) {
         if (rectangle.uniform) {
             process_rectangle<true>(context, rectangle, thread_count, output);
@@ -757,6 +776,33 @@ void compute(const Input& input, const Options& options, Output output) {
 #endif
 }
 
+#ifdef PATCHNORMALS_FMA_VARIANT
+void compute_fma(const Input& input, const Options& options, Output output) {
+    compute_impl(input, options, output);
+}
+#else
+#ifdef PATCHNORMALS_DISPATCH_FMA
+void compute_fma(const Input&, const Options&, Output);
+#endif
+
+bool hardware_fma_enabled() noexcept {
+#ifdef PATCHNORMALS_DISPATCH_FMA
+    return __builtin_cpu_supports("avx") && __builtin_cpu_supports("fma");
+#else
+    return false;
+#endif
+}
+
+void compute(const Input& input, const Options& options, Output output) {
+#ifdef PATCHNORMALS_DISPATCH_FMA
+    if (hardware_fma_enabled()) {
+        compute_fma(input, options, output);
+        return;
+    }
+#endif
+    compute_impl(input, options, output);
+}
+
 bool openmp_enabled() noexcept {
 #ifdef _OPENMP
     return true;
@@ -781,4 +827,5 @@ int available_processors() noexcept {
 #endif
 }
 
+#endif  // PATCHNORMALS_FMA_VARIANT
 }  // namespace patchnormals

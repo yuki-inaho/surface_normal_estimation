@@ -29,7 +29,7 @@ void compute(
     double fx, double fy, double cx, double cy, double skew,
     double range_sigma, double path_sigma, double path_tau, double min_eigen_ratio,
     int threads, const std::string& kernel,
-    Array<double, 3> out, Array<std::uint8_t, 2> status) {
+    Array<double, 3> out, Array<std::uint8_t, 2> status, bool input_is_depth) {
     const auto height = rho.shape(0);
     const auto width = rho.shape(1);
     if (height == 0 || width == 0) {
@@ -37,8 +37,10 @@ void compute(
     }
     const auto pixels = checked_product(height, width, "image");
     const auto output_count = checked_product(pixels, std::size_t{10}, "output");
-    if (confidence.shape(0) != height || confidence.shape(1) != width ||
-        valid.shape(0) != height || valid.shape(1) != width) {
+    const bool no_confidence = confidence.shape(0) == 0 && confidence.shape(1) == 0;
+    const bool no_mask = valid.shape(0) == 0 && valid.shape(1) == 0;
+    if ((!no_confidence && (confidence.shape(0) != height || confidence.shape(1) != width)) ||
+        (!no_mask && (valid.shape(0) != height || valid.shape(1) != width))) {
         throw std::invalid_argument("confidence and valid must match rho.shape");
     }
     if (offsets.shape(1) != 2) {
@@ -88,8 +90,8 @@ void compute(
     const auto status_range = memory_range(status.data(), pixels, sizeof(std::uint8_t));
     const std::vector<MemoryRange> inputs = {
         memory_range(rho.data(), pixels, sizeof(double)),
-        memory_range(confidence.data(), pixels, sizeof(double)),
-        memory_range(valid.data(), pixels, sizeof(std::uint8_t)),
+        memory_range(confidence.data(), no_confidence ? 0 : pixels, sizeof(double)),
+        memory_range(valid.data(), no_mask ? 0 : pixels, sizeof(std::uint8_t)),
         memory_range(offsets.data(), support_size * 2, sizeof(std::int32_t)),
         memory_range(spatial_weights.data(), support_size, sizeof(double)),
         memory_range(pair_weights.data(), pair_count, sizeof(double)),
@@ -103,8 +105,9 @@ void compute(
         }
     }
     const patchnormals::Input input{
-        rho.data(), confidence.data(), valid.data(), offsets.data(), spatial_weights.data(),
-        no_pair_weights ? nullptr : pair_weights.data(), height, width, support_size};
+        rho.data(), no_confidence ? nullptr : confidence.data(), no_mask ? nullptr : valid.data(),
+        offsets.data(), spatial_weights.data(), no_pair_weights ? nullptr : pair_weights.data(),
+        height, width, support_size, input_is_depth};
     const patchnormals::Options options{
         fx, fy, cx, cy, skew, range_sigma, path_sigma, path_tau, min_eigen_ratio, threads, selected};
     const patchnormals::Output output{out.data(), status.data()};
@@ -128,7 +131,7 @@ NB_MODULE(_native, module) {
         nb::arg("fx"), nb::arg("fy"), nb::arg("cx"), nb::arg("cy"), nb::arg("skew"),
         nb::arg("range_sigma"), nb::arg("path_sigma"), nb::arg("path_tau"),
         nb::arg("min_eigen_ratio"), nb::arg("threads"), nb::arg("kernel"),
-        nb::arg("out").noconvert(), nb::arg("status").noconvert());
+        nb::arg("out").noconvert(), nb::arg("status").noconvert(), nb::arg("input_is_depth") = false);
     module.def("build_info", [] {
         nb::dict result;
         result["compiler"] = std::string(PATCHNORMALS_COMPILER_ID) + " " + PATCHNORMALS_COMPILER_VERSION;
@@ -138,6 +141,7 @@ NB_MODULE(_native, module) {
         result["cpp_standard"] = 17;
         result["core_optimization"] = PATCHNORMALS_CORE_OPTIMIZATION;
         result["fast_math"] = false;
+        result["wls_fma"] = patchnormals::hardware_fma_enabled() ? "hardware" : "portable";
         result["radius_pca_unweighted"] = depth_normals::radius_avx2_available() ? "avx2" : "scalar";
         result["openmp"] = patchnormals::openmp_enabled();
         result["openmp_version"] = patchnormals::openmp_version();
