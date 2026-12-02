@@ -1,0 +1,1550 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont[ItalicFont={Noto Serif CJK JP},ItalicFeatures={FakeSlant=0.15}]{Noto Serif CJK JP}
+\setsansfont{Noto Sans CJK JP}
+\XeTeXlinebreaklocale "ja"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage[a4paper,top=24mm,bottom=24mm,left=23mm,right=23mm,headheight=15pt]{geometry}
+\usepackage{booktabs,longtable,array,enumitem}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr,hyperref,needspace}
+\definecolor{navy}{HTML}{143B57}
+\definecolor{teal}{HTML}{117C83}
+\definecolor{pale}{HTML}{EEF5F7}
+\definecolor{muted}{HTML}{53636D}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=teal,citecolor=teal,
+ pdftitle={不連続性を考慮した重み付きパッチ表面法線推定},
+ pdfauthor={技術検討資料},pdfsubject={SDA-SNE、D2NT、3F2N+の検討と一般化}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small 重み付きパッチ表面法線推定}
+\fancyhead[R]{\sffamily\small 理論・導出・検証}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\contentsname}{目次}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{図}
+\renewcommand{\refname}{参考資料}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.35em}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlist{itemsep=0.25em,topsep=0.4em,leftmargin=1.8em}
+\numberwithin{equation}{section}
+\theoremstyle{definition}
+\newtheorem{proposition}{命題}[section]
+\newtheorem{definition}[proposition]{定義}
+\newtheorem{remark}[proposition]{注意}
+\BeforeBeginEnvironment{proposition}{\Needspace{8\baselineskip}}
+\renewcommand{\proofname}{証明}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\boldsymbol{\delta}}
+\newcommand{\gvec}{\boldsymbol{g}}
+\newcommand{\nn}{\boldsymbol{n}}
+\newcommand{\mm}{\boldsymbol{m}}
+\newcommand{\xx}{\boldsymbol{X}}
+\newcommand{\rr}{\boldsymbol{r}}
+\newcommand{\bb}{\boldsymbol{b}}
+\newcommand{\bet}{\boldsymbol{\beta}}
+\newcommand{\ee}{\boldsymbol{e}}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\argmin}{\mathop{\rm arg\,min}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\invalid}{\mathrm{invalid}}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+{\sffamily\color{teal}\large 数理アルゴリズム検討資料}\par
+\vspace{12mm}
+{\sffamily\bfseries\color{navy}\LARGE
+不連続性を考慮した\\[3mm]
+重み付きパッチ表面法線推定}\par
+\vspace{7mm}
+{\large SDA-SNE・D2NT・3F2N+の確認と、\\
+任意近傍・位置／深度重みへの拡張}\par
+\vspace{12mm}
+\noindent\colorbox{pale}{\parbox{\dimexpr\textwidth-2\fboxsep}{
+\textbf{本資料の中心となる構成}\\[2mm]
+各近傍画素の重みを明示し、逆深度の切片と二方向の傾きを同時に推定します。
+自由な切片を厳密に消去することで、一般の非対称な重みでも
+$2\times2$の連立方程式に帰着します。
+不連続性への配慮は重みの設計に、法線への変換はカメラ幾何に分けて定義します。
+}}
+\vspace{8mm}
+\noindent
+$5\times5$は具体例です。半径、支持領域の形、位置重み、深度重み、
+信頼度、経路費用、多項式次数を固定せずに記述します。
+一意性、平面の厳密再現、退化時の扱い、計算量の成立条件を示します。
+\par
+\vspace{5mm}
+\noindent
+添付原稿は批判的に点検し、採用できる導出を修正して統合しました。
+原著の紹介、本資料で導出する命題、有限の数値検証を区別します。
+既存手法に対する精度・処理速度の優位性や研究上の新規性は、
+本資料だけでは実証していません。
+\vfill
+\noindent{\sffamily 2026年12月1日 \quad 第1版}\par
+\noindent{\small 想定読者：微分、行列、最小二乗法の基礎を理解されている方。\\
+目的：本文から重みの設定、勾配・法線の計算、成立条件の判定を再現できること。}
+\end{titlepage}
+\tableofcontents
+\clearpage
+
+\section{目的と既存研究との対応}\label{sec:scope}
+
+求めたい量は、深度画像の各有効画素に対応する三次元表面の単位法線です。
+周囲の多数の画素を使うと雑音を平均化できますが、
+物体境界をまたぐ画素まで同じ平面として扱うと、勾配に大きな誤差が入ります。
+そこで、\textbf{どの画素をどれだけ信頼するか}と、
+\textbf{その画素から何を最適化して微分を求めるか}を、別々に定めます。
+
+本資料ではまず一般の非負重みに対する回帰を定義し、その後で重みを
+位置、深度差、予備推定の残差、経路費用から構成します。
+この順序により、特定の重み関数を変更しても、回帰の意味と法線変換を保てます。
+基本方式は一回の重み計算と一回の回帰で完了します。
+
+\subsection{確認した論文}
+
+ご提示の結合されたURLを分解すると、2312.07964v1と2304.12031が含まれます。
+表\ref{tab:papers}のとおり、題名として指定されたSDA-SNEは別の論文です。
+本資料は3本のv1本文を確認しています。
+
+\begin{table}[htbp]
+\centering\small
+\caption{原論文と今回の接続点}\label{tab:papers}
+\begin{tabular}{@{}p{28mm}p{36mm}p{88mm}@{}}
+\toprule
+論文 & 識別子 & 原著で扱う要素と本資料での接続\\
+\midrule
+SDA-SNE \cite{sda} & 2208.08667v1 &
+隣接状態の反復更新で支持範囲を広げ、深度勾配を改善します。
+経路の不連続性を考慮する考え方を参照します。\\
+D2NT \cite{d2nt} & 2304.12031v1 &
+深度微分から法線への直接変換と、前後差分の適応的な加重平均を扱います。
+後者は中心固定回帰の特例として接続できます。\\
+3F2N+ \cite{f2nplus} & 2312.07964v1 &
+逆深度勾配を使う3F2Nに、曲率・相関による不連続性の識別を加えます。
+逆深度表現と重み設計の着眼点を参照します。\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SDA-SNEの各状態遷移の候補は$3\times3$内の自己と8近傍ですが、
+前の反復の勾配を伝播するため、実効的な参照範囲は反復で拡大します。
+原著の「維持・平行・直交・対角」は4種類の更新であり、
+4方向だけの固定差分という意味ではありません
+\cite[式(4)--(8), (15), (21)]{sda}。
+D2NTも方向重みの計算で近傍の二階差分を参照します。
+したがって、今回の差分は単に「従来にない遠方画素を使うこと」ではなく、
+\textbf{広い二次元近傍の支持と重みを明示し、多数点を一つの目的関数で回帰すること}です。
+
+\subsection{拡張と呼ぶ範囲}
+
+本資料の回帰は、既存方式の勾配推定部分を置き換えられる構成です。
+第\ref{sec:dp}節の動的計画法は、定義した経路集合に対して厳密に解ける
+新しい重み生成法です。SDA-SNEの状態依存の更新式や
+再帰多項式補間を、そのまま同じ計算結果で再現するものではありません。
+3F2N+の法線の後処理も、回帰の特殊例として包含するとは主張しません。
+
+添付原稿\cite{draft}からは、逆深度の平面性、
+固定対称重みの回帰、分離可能なフィルタという核を採用しました。
+微分係数、法線の符号、中心固定への置換、退化処理、
+境界・雑音の保証、計算量の主張は修正しています。
+具体的な批判と反例は付録\ref{app:review}にまとめます。
+
+\section{入力、対象表面、記法}\label{sec:notation}
+
+\subsection{深度の意味と有効画素}
+
+画像の画素集合を$\Omega\subset\mathbb{Z}^2$とし、
+画素を$p=(u_p,v_p)$で表します。$u$は右、$v$は下へ増加します。
+入力$z_p$はカメラの\textbf{光軸方向の距離}で、長さの単位はメートルです。
+光線方向の距離を返す装置の値とは区別します。
+欠損、非有限値、$z_p\leq0$は有効集合$V\subseteq\Omega$から除き、
+有効画素についてのみ逆深度
+\begin{equation}
+ \rho_p=\frac{1}{z_p}\quad [\mathrm{m}^{-1}]
+ \label{eq:rho}
+\end{equation}
+を計算します。浮動小数点で逆数が非有限になる場合も無効とします。
+無効値に先に逆数や差分を施してから重み0を掛ける操作は用いません。
+$0\cdot\mathrm{NaN}$では有効な和を作れないためです。
+基本方式は中心$p\in V$だけを対象とし、中心無効時は法線を無効とします。
+穴の補間は別の推定課題です。
+
+半径$r\geq1$の正方形近傍の例を
+\begin{equation}
+ \mathcal P_p=\{q\in\Omega:\norm{q-p}_\infty\leq r\},\qquad
+ \dd_{pq}=(i_{pq},j_{pq})\trans=(u_q-u_p,v_q-v_p)\trans
+ \label{eq:patch}
+\end{equation}
+とします。基本の回帰は任意の有限集合$\mathcal P_p$にも適用でき、
+非正方形、間引き、不規則配置も許します。
+画像端では$\Omega$との共通部分を使い、画像外の値を架空に複製しません。
+
+\subsection{法線が定義できる範囲}
+
+幾何学的な導出では、中心が属する可視表面を局所的な正の関数
+$z(u,v)$で表せ、必要な階数まで微分可能であると仮定します。
+深度が跳ぶ点や二つの面が接する稜線では、単一の古典的な微分が存在しない場合があります。
+その場合の目標は、\textbf{中心が属する側の表面の片側法線}です。
+どちら側にも一意に属さない画素や混合観測は、この仮定だけでは解決しません。
+重みから正しい側が必ず判定できるという仮定も置きません。
+
+\begin{longtable}{@{}p{26mm}p{71mm}p{55mm}@{}}
+\caption{主要記法。特記しない限り文書全体で共通です}\label{tab:notation}\\
+\toprule 記号 & 意味・型 & 単位・条件・初出\\ \midrule
+\endfirsthead
+\toprule 記号 & 意味・型 & 単位・条件・初出\\ \midrule
+\endhead
+$p,q,\dd_{pq}$ & 中心画素、近傍画素、二次元の相対位置 & 座標は画素単位。式\eqref{eq:patch}\\
+$z_p,\rho_p$ & 光軸深度とその逆数、正の実数 & $\mathrm m,\mathrm m^{-1}$。式\eqref{eq:rho}\\
+$K,\rr_p$ & 内部行列、第三成分が1の光線ベクトル & 校正済み。式\eqref{eq:camera}\\
+$w_{pq}$ & 各回帰で固定する非負の有限重み & 重み全体の共通倍率は任意。第\ref{sec:wls}節\\
+$M_p,N$ & 幾何学的候補数$|\mathcal P_p|$、画像の画素数 & 計数。無効な位置も候補数に含みます\\
+$y_q$ & 回帰するスカラー値。基本は$\rho_q$ & 基本は$\mathrm m^{-1}$。第\ref{sec:wls}節\\
+$\beta_{0p},\gvec_p$ & 回帰した中心値と二方向の傾き & $\mathrm m^{-1},\mathrm m^{-1}/\mathrm{pixel}$\\
+$S_0,S_1,S_2$ & 重み付き位置の0、1、2次モーメント & 中心$p$を固定した局所記号\\
+$T_0,T_1$ & 値と位置・値の積のモーメント & 式\eqref{eq:moments}\\
+$C,\bb$ & 切片消去後の$2\times2$行列と右辺 & 式\eqref{eq:schur}\\
+$\mm_p,\widehat{\nn}_p$ & 未正規化法線、カメラ向き単位法線 & $\mathrm m^{-1}$、無次元。式\eqref{eq:fitnormal}\\
+$c(a,b),D_p(q)$ & 辺費用と中心からの最小経路費用 & 無次元・非負。第\ref{sec:dp}節\\
+$d,L$ & 回帰多項式の次数、基底の次元 & 第\ref{sec:general}節だけで使用\\
+\bottomrule
+\end{longtable}
+
+\section{深度・逆深度から法線への幾何学的導出}\label{sec:geometry}
+
+\subsection{カメラモデルと平面の逆深度}
+
+歪み補正済みのピンホールカメラを考えます。
+画素軸の非直交性を表す内部行列の成分$s$も許して
+\begin{equation}
+ K=\begin{pmatrix}f_x&s&c_x\\0&f_y&c_y\\0&0&1\end{pmatrix},
+ \quad f_x,f_y>0,\quad
+ \overline p=(u_p,v_p,1)\trans,\quad
+ \rr_p=K^{-1}\overline p,\quad
+ \xx_p=z_p\rr_p=\frac{\rr_p}{\rho_p}
+ \label{eq:camera}
+\end{equation}
+とします。$f_x,f_y,s,c_x,c_y$は画素座標に対応する校正量です。
+通常は$s=0$です。
+
+三次元平面を$\boldsymbol{a}\trans\xx+b=0$とします。
+$b\ne0$かつ正の有限深度で観測できる部分では
+\begin{equation}
+ \rho(u,v)=-\frac{1}{b}\boldsymbol{a}\trans K^{-1}
+                 (u,v,1)\trans
+ \label{eq:plane-affine}
+\end{equation}
+となり、逆深度は画像座標の厳密な一次式です。
+これは平面で成り立つ恒等式であり、
+一般の曲面について逆深度が一次式になるとは述べていません。
+$b=0$の平面はカメラ中心を通り、正の深度を持つ開いた画像領域を通常の深度関数として表せません。
+
+\subsection{微分からの導出と符号}
+
+滑らかな$\rho$について、$\rho_u=\partial\rho/\partial u$、
+$\rho_v=\partial\rho/\partial v$を用い、
+\begin{equation}
+ \mm_\rho=
+ K\trans
+ \begin{pmatrix}\rho_u\\\rho_v\\\rho-u\rho_u-v\rho_v\end{pmatrix}
+ \label{eq:m-rho}
+\end{equation}
+と定めます。
+$\rr_u=K^{-1}(1,0,0)\trans$、
+$\rr_v=K^{-1}(0,1,0)\trans$なので、
+\begin{equation}
+ \mm_\rho\trans\rr=\rho,\qquad
+ \mm_\rho\trans\rr_u=\rho_u,\qquad
+ \xx_u=\frac{\rr_u}{\rho}-\frac{\rr\,\rho_u}{\rho^2}
+ \label{eq:tangent}
+\end{equation}
+です。これらから$\mm_\rho\trans\xx_u=0$が従い、
+$v$方向も同様です。したがって式\eqref{eq:m-rho}は法線方向を表します。
+$\rho>0$なら$\mm_\rho\ne0$です。
+
+本資料では、法線をカメラへ向ける規約
+\begin{equation}
+ \nn=-\frac{\mm_\rho}{\norm{\mm_\rho}_2},
+ \qquad \nn\trans\rr<0
+ \label{eq:orientation}
+\end{equation}
+を採用します。前面に平行な面では$\nn=(0,0,-1)\trans$です。
+無向法線と有向法線を混同しないため、評価時にもこの規約を揃えます。
+
+$s=0$の場合、式\eqref{eq:m-rho}は
+\begin{equation}
+ \mm_\rho=
+ \begin{pmatrix}
+ f_x\rho_u\\f_y\rho_v\\
+ \rho-(u-c_x)\rho_u-(v-c_y)\rho_v
+ \end{pmatrix}
+ \label{eq:mrho-zero-skew}
+\end{equation}
+です。$s\ne0$では第二成分が$s\rho_u+f_y\rho_v$になります。
+
+\subsection{深度微分との厳密な関係}
+
+連鎖律$\rho_u=-z_u/z^2,\rho_v=-z_v/z^2$から、
+\begin{equation}
+ \mm_z=K\trans\begin{pmatrix}-z_u\\-z_v\\z+u z_u+v z_v\end{pmatrix},
+ \qquad \mm_\rho=\frac{\mm_z}{z^2}
+ \label{eq:depth-normal}
+\end{equation}
+を得ます。$s=0$の場合、この向きの$\mm_z$はD2NTの式(9)と一致します
+\cite{d2nt}。全成分を逆符号で書く流儀もありますが、
+その場合は正規化後にも符号反転が残ります。
+
+式\eqref{eq:depth-normal}は\textbf{同じ滑らかな表面の厳密微分}についての同値性です。
+広い近傍で$z$を一次回帰することと、$1/z$を一次回帰することは、
+一般には同じ推定器ではありません。透視投影された三次元平面に対して
+厳密な一次モデルとなるのは式\eqref{eq:plane-affine}の逆深度です。
+
+\section{任意の重み付き近傍を一つの回帰で扱う}\label{sec:wls}
+
+\subsection{自由切片付きの目的関数}
+
+中心$p$を固定し、$q\in\mathcal P_p\cap V$の値$y_q$を扱います。
+基本方式では$y_q=\rho_q$です。
+非負重み$w_{pq}$は有限で、今回の回帰を解く間は固定します。
+深度から重みを作る場合でも、同じ最小化の中で未知の係数へ依存させません。
+重み0の項は和から除きます。
+
+局所モデルの切片を$\beta_0$、傾きを
+$\gvec=(g_u,g_v)\trans$として
+\begin{equation}
+ \widehat\bet_p=
+ \argmin_{\bet=(\beta_0,g_u,g_v)\trans}
+ \frac12\sum_q w_{pq}
+       \bigl[y_q-\beta_0-\gvec\trans\dd_{pq}\bigr]^2
+ \label{eq:wls}
+\end{equation}
+を定義します。切片は中心の\textbf{推定値}であり、生の$y_p$に固定しません。
+一般の非対称重みでは、切片と傾きが互いに影響するためです。
+以下の$S_0,S_1,S_2,T_0,T_1,C,\bb$では、中心$p$の添字を省略します。
+
+必要な和は次の9個の独立なスカラー成分です。
+\begin{equation}
+\begin{aligned}
+ S_0&=\sum_q w_{pq},&
+ S_1&=\sum_q w_{pq}\dd_{pq}\in\R^2,&
+ S_2&=\sum_q w_{pq}\dd_{pq}\dd_{pq}\trans\in\R^{2\times2},\\
+ T_0&=\sum_q w_{pq}y_q,&
+ T_1&=\sum_q w_{pq}\dd_{pq}y_q\in\R^2.
+\end{aligned}
+\label{eq:moments}
+\end{equation}
+$S_2$は対称なので3成分です。個数は$1+2+3+1+2=9$です。
+式\eqref{eq:wls}を$\beta_0,\gvec$で微分すると
+\begin{equation}
+ \begin{pmatrix} S_0&S_1\trans\\ S_1&S_2\end{pmatrix}
+ \begin{pmatrix}\beta_0\\\gvec\end{pmatrix}
+ =
+ \begin{pmatrix}T_0\\T_1\end{pmatrix}
+ \label{eq:normal-equations}
+\end{equation}
+を得ます。
+
+\subsection{切片を固定せず、厳密に2×2へ縮約する}
+
+$S_0>0$なら第一行から
+$\beta_0=(T_0-S_1\trans\gvec)/S_0$です。
+これを第二行へ代入して
+\begin{equation}
+ C=S_2-\frac{S_1S_1\trans}{S_0},\qquad
+ \bb=T_1-\frac{S_1T_0}{S_0},\qquad
+ C\widehat\gvec=\bb,\qquad
+ \widehat\beta_0=\frac{T_0}{S_0}
+                    -\widehat\gvec\trans\frac{S_1}{S_0}
+ \label{eq:schur}
+\end{equation}
+となります。この操作はSchur補、すなわち一部の未知数の代数的な消去です。
+目的関数は変更していません。
+
+重み付き位置平均$\boldsymbol\mu=S_1/S_0$、
+値平均$\overline y=T_0/S_0$を使えば
+\begin{equation}
+ C=\sum_q w_{pq}(\dd_{pq}-\boldsymbol\mu)
+                    (\dd_{pq}-\boldsymbol\mu)\trans,\qquad
+ \bb=\sum_q w_{pq}(\dd_{pq}-\boldsymbol\mu)(y_q-\overline y)
+ \label{eq:centered}
+\end{equation}
+です。つまり、位置と値をそれぞれ重み付き平均から測った回帰になっています。
+非対称重み、画像端、片側だけの有効画素にも同じ式を使えます。
+
+$C=\left(\begin{smallmatrix}A&B\\B&D\end{smallmatrix}\right)$、
+$\bb=(b_u,b_v)\trans$、$\Delta=AD-B^2>0$なら
+\begin{equation}
+ \widehat g_u=\frac{Db_u-Bb_v}{\Delta},\qquad
+ \widehat g_v=\frac{Ab_v-Bb_u}{\Delta}
+ \label{eq:closed}
+\end{equation}
+です。数値計算では、条件が良いと確認したうえでこの式、
+または$2\times2$のCholesky分解を使えます。
+式\eqref{eq:closed}の分母だけに小定数を足す操作は、式\eqref{eq:wls}の解ではありません。
+
+\begin{proposition}[存在と一意性]\label{prop:rank}
+$S_0>0$の下で、式\eqref{eq:wls}の解が一意であること、
+$C$が正定値であること、正重みの位置集合が一本の直線に含まれないことは同値です。
+\end{proposition}
+\begin{proof}
+任意の$\boldsymbol t\in\R^2$に対し、
+$\boldsymbol t\trans C\boldsymbol t
+=\sum_qw_{pq}\{\boldsymbol t\trans(\dd_{pq}-\boldsymbol\mu)\}^2$です。
+この値が非零の$\boldsymbol t$について0となるのは、
+全正重み点が法線$\boldsymbol t$を持つ一本の直線上にある場合に限ります。
+さらに式\eqref{eq:normal-equations}の行列の正定値性は、
+$S_0>0$とそのSchur補$C$の正定値性に同値です。
+\end{proof}
+
+したがって、点の個数が3以上であるだけでは不十分です。
+片側の支持でも非共線なら一意ですが、横一列しか残らなければ二方向の勾配は決まりません。
+
+\subsection{任意の重みから適応的な微分係数を得る}
+
+回帰を画像の微分フィルタとして読み直すと、各観測に掛かる
+二成分の係数は
+\begin{equation}
+ \boldsymbol\ell_{pq}
+   =w_{pq}C^{-1}(\dd_{pq}-\boldsymbol\mu),\qquad
+ \widehat{\gvec}_p=\sum_q\boldsymbol\ell_{pq}y_q
+ \label{eq:adaptive-kernel}
+\end{equation}
+です。係数$\boldsymbol\ell$は、回帰の重み$w\geq0$とは異なり、
+正負両方の成分を持ちます。
+式\eqref{eq:centered}から
+\begin{equation}
+ \sum_q\boldsymbol\ell_{pq}=0,\qquad
+ \sum_q\boldsymbol\ell_{pq}\dd_{pq}\trans=I_2
+ \label{eq:kernel-moments}
+\end{equation}
+を得ます。第一式は定数を微分すると0になる条件、
+第二式はどの方向の一次関数も正しい勾配になる条件です。
+非対称な重みでも、この正規化が回帰を通じて自動的に満たされます。
+
+中心値の係数も
+$\ell^0_{pq}=w_{pq}/S_0-\boldsymbol\mu\trans\boldsymbol\ell_{pq}$
+と書け、$\widehat\beta_0=\sum_q\ell^0_{pq}y_q$、
+$\sum_q\ell^0_{pq}=1$、
+$\sum_q\ell^0_{pq}\dd_{pq}=0$となります。
+これらは重みを固定した一回の回帰の係数です。
+観測ごとに重みを作り直す方式全体は、観測に対する固定線形フィルタではありません。
+
+\subsection{回帰した平面と法線を整合させる}
+
+逆深度回帰の結果が$\widehat\beta_{0p}>0$なら、
+\begin{equation}
+\begin{aligned}
+ \widehat\mm_p&=
+ K\trans
+ \begin{pmatrix}
+ \widehat g_{up}\\\widehat g_{vp}\\
+ \widehat\beta_{0p}-u_p\widehat g_{up}-v_p\widehat g_{vp}
+ \end{pmatrix},&
+ \widehat{\nn}_p&=-\frac{\widehat\mm_p}{\norm{\widehat\mm_p}_2}.
+\end{aligned}
+\label{eq:fitnormal}
+\end{equation}
+回帰面$\widehat\rho(q)=\widehat\beta_{0p}+\widehat\gvec_p\trans(q-p)$の
+正深度部分を$\widehat\xx_q=\rr_q/\widehat\rho(q)$とおくと、
+\begin{equation}
+ \widehat\mm_p\trans\widehat\xx_q=1,\qquad
+ \widehat\mm_p\trans\rr_p=\widehat\beta_{0p}>0
+ \label{eq:fitted-plane}
+\end{equation}
+です。式\eqref{eq:fitnormal}は、この同じ三次元平面の法線になっています。
+中心値だけを生の$\rho_p$へ戻すと、一般には別の平面方向となります。
+
+法線だけを返すには中心の推定値が正であることを確認します。
+近傍全体の再構成面も出力する場合には、使用する全位置で
+$\widehat\rho(q)>0$を追加確認します。
+無効時に無理に小さな正値へ置き換えず、推定の失敗として返すのが基本の定義です。
+
+\begin{proposition}[一次関数と三次元平面の厳密再現]\label{prop:reproduce}
+正重み点で$y_q=\beta_0^\star+(\gvec^\star)\trans\dd_{pq}$が成り立ち、
+命題\ref{prop:rank}の条件を満たすとき、
+$\widehat\beta_0=\beta_0^\star,\widehat\gvec=\gvec^\star$です。
+特に、無雑音の同一三次元平面の逆深度であれば、
+式\eqref{eq:fitnormal}は正しい向きの単位法線を返します。
+\end{proposition}
+\begin{proof}
+真の係数で残差はすべて0となり、非負の目的関数の最小値0を達成します。
+一意性により他の解はありません。三次元平面については
+式\eqref{eq:plane-affine}と式\eqref{eq:fitted-plane}を適用します。
+\end{proof}
+
+この命題は対称重みを要求しません。
+重みが観測から作られていても、与えられた無雑音データで階数条件を満たせば成立します。
+ただし、雑音下での統計的不偏性や、異なる面の画素が混ざった場合の正確さを保証する命題ではありません。
+
+\section{位置・深度・信頼度に基づく重み}\label{sec:weights}
+
+\subsection{一般形と各要素の役割}
+
+第\ref{sec:wls}節に必要なのは有限の非負重みだけです。
+一つの具体的な構成として、有効な$q$に対し
+\begin{equation}
+ w_{pq}=a_q\,
+ \kappa_s(\dd_{pq})\,
+ \kappa_r\!\left(\frac{\zeta_q-\zeta_p}{\sigma_r}\right)\,
+ \kappa_e\!\left(\frac{e_{pq}}{\sigma_e}\right)\,
+ A_p(q)
+ \label{eq:weight-product}
+\end{equation}
+を使えます。$a_q\geq0$はセンサー等の信頼度、
+$\zeta$は重み作成用の値で、$z$でも$\rho$でも構いません。
+$\sigma_r>0$は$\zeta$と同じ単位です。
+位置関数$\kappa_s$、値差関数$\kappa_r$、残差関数$\kappa_e$は非負で有限とします。
+ある要素を使わない場合は、その関数を恒等的に1とします。
+$A_p(q)\in[0,1]$は第\ref{sec:dp}節の経路による係数で、使わなければ1です。
+無効な$q$には$w_{pq}=0$を割り当て、値を評価しません。
+
+例えばガウス型の位置・値差重みは
+\begin{equation}
+ \kappa_s(\dd)=\exp\left(-\frac12\dd\trans\Sigma_s^{-1}\dd\right),
+ \quad \Sigma_s\succ0,\qquad
+ \kappa_r(t)=\exp(-t^2/2)
+ \label{eq:gaussian}
+\end{equation}
+です。$\Sigma_s$の単位は画素の二乗です。
+楕円形の広がりや縦横で異なる半径も表せます。
+これは位置・深度の両方を使う具体例であって、
+一般論をガウス重みに限定するものではありません。
+
+\subsection{傾斜面を深度境界と取り違えないための残差}
+
+中心との単純な深度差は、傾斜した同一平面でも大きくなります。
+逆深度差も同様であり、小さすぎる$\sigma_r$は必要な画素を弱めます。
+これを緩和する一つの方法が、予備推定の平面からの残差
+\begin{equation}
+ e_{pq}=y_q-\widetilde\beta_{0p}
+                 -\widetilde{\gvec}_p\trans\dd_{pq}
+ \label{eq:pilot-residual}
+\end{equation}
+を使うことです。$\sigma_e>0$は$y$と同じ単位です。
+予備推定$(\widetilde\beta_{0p},\widetilde{\gvec}_p)$は、
+前段の小近傍回帰等で求めた後に固定します。
+無雑音の平面で予備推定が正しければ、残差は傾斜に関係なく0です。
+
+ただし、予備推定自身が境界をまたいで誤る可能性はあります。
+予備推定を使う方式は、その取得法と失敗時の扱いまで指定して初めて一つの算法となります。
+第\ref{sec:algorithm}節の基本手順は予備推定を必須とせず、
+この項を1にすることで循環を避けています。
+
+\subsection{数値の一斉倍率と深度単位}
+
+全重みを同じ正数で掛けても、式\eqref{eq:wls}の解は変わりません。
+したがって最大重みを1にするなどの正規化を、桁あふれの回避に使えます。
+深度の単位を変更したときは、値差や残差の尺度も同じ比率で変えます。
+逆深度回帰では$z\mapsto c z$に対して$y\mapsto y/c$となり、
+重みが不変なら$\widehat\mm\mapsto\widehat\mm/c$で単位法線は不変です。
+メートルとミリメートルで同じ数値の$\sigma_r$を使うと、この不変性は失われます。
+
+\subsection{重みは微分係数ではない}
+
+$w_{pq}$は各観測の適合誤差の重要度です。
+最終的な微分は式\eqref{eq:schur}から求めます。
+重み付き平均画像を作ってその微分を取る演算は、
+重み自体の空間変化も含む別の演算です。
+特に適応重みの場合、平滑化後の差分と局所回帰の傾きを同一視しません。
+
+\section{不連続性を考慮した経路重みと動的計画法}\label{sec:dp}
+
+\subsection{経路を使う理由と原著との違い}
+
+中心と離れた画素の値が近くても、間に別の面が挟まっている場合があります。
+中心・近傍の二点だけを見る重みは、この途中の変化を評価しません。
+そこで隣接画素間の費用を積算し、中心から連続して到達しやすい画素を重くします。
+SDA-SNEの経路を用いる着眼点\cite{sda}を参照しつつ、
+以下では\textbf{経路集合と固定費用を新たに定義}します。
+そのため、何を最小化しているかを明確に証明できます。
+
+\subsection{非負の辺費用}
+
+画像の上下左右の隣接画素$a,b\in V$に対して、例えば
+\begin{equation}
+ c(a,b)=
+ \left[
+ \frac{
+ y_b-y_a-\frac12(\widetilde{\gvec}_a+\widetilde{\gvec}_b)\trans(b-a)
+ }{\sigma_{\rm edge}}
+ \right]^2,\qquad \sigma_{\rm edge}>0
+ \label{eq:edge-cost}
+\end{equation}
+とします。$\sigma_{\rm edge}$は$y$と同じ単位です。
+予備勾配を使わないときは全画素で$\widetilde{\gvec}=0$と定め、
+単純な隣接値差の二乗費用となります。
+予備勾配を使う場合は両端で有効なものを先に用意し、経路計算中は固定します。
+無効画素を通る辺は使いません。
+
+式\eqref{eq:edge-cost}は一例です。
+曲率指標、予測残差、外部の境界情報も、定義済みの有限な非負費用として
+同じ経路算法へ接続できます。原著のPD量をそのまま再現する式ではありません。
+辺費用が中心$p$に依存しない場合、画像全体で前計算して共有できます。
+
+\subsection{外向きの単調経路を定義する}
+
+ここでは式\eqref{eq:patch}の正方形を用います。
+中心からの変位$\dd=(i,j)$に対して
+\begin{equation}
+\begin{split}
+ \operatorname{Pred}_p(q)=&
+ \{q-\operatorname{sgn}(i)\ee_u:\ i\ne0\}\\
+ &{}\cup\{q-\operatorname{sgn}(j)\ee_v:\ j\ne0\},
+ \quad \ee_u=(1,0)\trans,\quad\ee_v=(0,1)\trans
+\end{split}
+\label{eq:predecessors}
+\end{equation}
+を定義し、近傍内の有効画素だけを残します。
+各前駆点では$|i|+|j|$が1小さくなります。
+これに従う有向辺から作られるグラフには閉路がありません。
+中心から$q$へ到達する経路の集合を$\Pi_p(q)$とします。
+経路は一画素ずつ外へ進み、各座標を中心へ戻す移動は許しません。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=12mm,y=-12mm,>=Stealth]
+ \foreach \i in {-2,-1,0,1,2}{
+  \foreach \j in {-2,-1,0,1,2}{
+   \ifnum\i<2
+    \ifnum\i<0
+     \draw[->,muted!55,shorten >=3pt,shorten <=3pt] ({\i+1},\j)--(\i,\j);
+    \else
+     \draw[->,muted!55,shorten >=3pt,shorten <=3pt] (\i,\j)--({\i+1},\j);
+    \fi
+   \fi
+   \ifnum\j<2
+    \ifnum\j<0
+     \draw[->,muted!55,shorten >=3pt,shorten <=3pt] (\i,{\j+1})--(\i,\j);
+    \else
+     \draw[->,muted!55,shorten >=3pt,shorten <=3pt] (\i,\j)--(\i,{\j+1});
+    \fi
+   \fi
+   \fill[navy] (\i,\j) circle (1.4pt);
+  }
+ }
+ \draw[very thick,->,teal,shorten >=3pt] (0,0)--(0,1);
+ \draw[very thick,->,teal,shorten >=3pt] (0,1)--(1,1);
+ \draw[very thick,->,teal,shorten >=3pt] (1,1)--(1,2);
+ \draw[very thick,->,teal,shorten >=3pt] (1,2)--(2,2);
+ \fill[teal] (0,0) circle (3pt);
+ \node[fill=white,inner sep=1pt,above left] at (0,0) {$p$};
+ \node[right] at (2,2) {$q=(2,2)+p$};
+ \draw[red!70!black,dashed,thick] (0.5,-2.4)--(0.5,2.4);
+ \node[anchor=west] at (3,-1.7) {\small 矢印：許される辺};
+ \node[anchor=west,text=teal] at (3,-0.7) {\small 太線：経路の一例};
+ \node[anchor=west,text=red!70!black] at (3,0.3) {\small 破線：境界の例};
+ \node[anchor=west] at (3,1.3) {\small $u$は右、$v$は下};
+\end{tikzpicture}
+\caption{半径2の近傍に定めた有向グラフ。各矢印で中心からの
+$\ell_1$距離が1増えます。破線の右側へ行く経路は必ず破線を横切ります。
+破線をまたぐ辺に高い費用が与えられたとき、右側の経路重みが小さくなります。}
+\label{fig:dp}
+\end{figure}
+
+\subsection{漸化式、初期条件、最適性}
+
+空の経路の費用を0として
+\begin{equation}
+\begin{aligned}
+ D_p(p)&=0,\\
+ D_p(q)&=\min_{a\in\operatorname{Pred}_p(q)}
+            \{D_p(a)+c(a,q)\},\qquad q\ne p,\\
+ A_p(q)&=\begin{cases}
+ \exp[-D_p(q)/\tau_D],&D_p(q)<\infty,\\
+ 0,&D_p(q)=\infty,
+ \end{cases}\qquad \tau_D>0
+\end{aligned}
+\label{eq:dp}
+\end{equation}
+と定義します。前駆集合が空、またはすべて到達不能なら最小値は$\infty$です。
+$|i|+|j|=0,1,\ldots,2r$の順に評価します。
+同じ費用の経路が複数あっても$D_p(q)$と重みは一意です。
+経路そのものを表示する場合だけ、例えば座標の辞書順で同点を処理します。
+
+\begin{proposition}[限定した経路集合に対する厳密最小化]\label{prop:dp}
+辺費用が固定されているとき、式\eqref{eq:dp}は有限回で終了し、
+\[
+ D_p(q)=\min_{\pi\in\Pi_p(q)}\sum_{(a,b)\in\pi}c(a,b)
+\]
+を返します。経路がなければ$\infty$です。
+\end{proposition}
+\begin{proof}
+距離0では中心だけであり成立します。
+距離$k>0$の任意の経路は、距離$k-1$の前駆点$a$までの経路と最後の辺$(a,q)$に分かれます。
+帰納法の仮定により、各$a$までの最良値は既に計算されています。
+その値に最後の費用を加え、全前駆点から最小を取れば最良の全経路になります。
+層数は$2r+1$で有限です。
+\end{proof}
+
+この命題は、非単調な迂回経路を含む全経路、SDA-SNEの元の状態空間、
+あるいは法線の角度誤差そのものの大域最小性を述べていません。
+欠損を迂回するために一度中心へ戻る必要がある経路も含みません。
+そのような経路を許す設計なら、経路集合と算法を変更する必要があります。
+
+\subsection{境界抑制について保証できること}
+
+すべての$\pi\in\Pi_p(q)$が、少なくとも一つ費用$\gamma_{\rm cut}>0$以上の辺を通るなら、
+非負費用より$D_p(q)\geq\gamma_{\rm cut}$です。したがって
+\begin{equation}
+ A_p(q)\leq \exp(-\gamma_{\rm cut}/\tau_D)
+ \label{eq:barrier}
+\end{equation}
+となります。これが条件付きの境界抑制保証です。
+深度境界が自動的にこの費用条件を満たすとは限りません。
+小さい正の重みも完全な棄却ではなく、異なる面の影響を残します。
+
+完全に棄却する定義が必要なら、指定した$\eta_A\in(0,1)$に対して
+$A_p(q)<\eta_A$の画素を重み0にできます。
+ただし、その後に階数条件を必ず再確認します。
+「境界を抑制すること」と「二方向の勾配を同定できるだけの点を残すこと」は、別の条件です。
+
+\section{5×5の具体例と既存差分への接続}\label{sec:special}
+
+\subsection{固定・対称・分離可能という三つの条件}
+
+固定された位置重み$w(i,j)$で、欠損のない完全な近傍を考えます。
+各座標の反転に対して
+\begin{equation}
+ w(-i,j)=w(i,j),\qquad w(i,-j)=w(i,j)
+ \label{eq:symmetry}
+\end{equation}
+なら、$S_1=0$、$S_{2,uv}=0$です。
+このとき自由切片回帰は
+\begin{equation}
+ \widehat\beta_0=\frac{\sum w y}{\sum w},\qquad
+ \widehat g_u=\frac{\sum iwy}{\sum i^2w},\qquad
+ \widehat g_v=\frac{\sum jwy}{\sum j^2w}
+ \label{eq:symmetric-fit}
+\end{equation}
+となります。中心反転$w(-i,-j)=w(i,j)$だけでは、
+$\sum ijw=0$まで保証されないことに注意してください。
+
+さらに、$w(i,j)=b_i b_j$、$b_{-i}=b_i\geq0$と積に分離できるなら、
+\begin{equation}
+ B_0=\sum_{k=-r}^r b_k,\quad B_2=\sum_{k=-r}^r k^2b_k,\qquad
+ k_0(k)=\frac{b_k}{B_0},\quad k_1(k)=\frac{k b_k}{B_2}
+ \label{eq:separable-kernels}
+\end{equation}
+を用いて
+\begin{equation}
+\begin{aligned}
+ \widehat\beta_0(p)&=\sum_{i,j}k_0(i)k_0(j)y_{p+(i,j)},\\
+ \widehat g_u(p)&=\sum_{i,j}k_1(i)k_0(j)y_{p+(i,j)},\\
+ \widehat g_v(p)&=\sum_{i,j}k_0(i)k_1(j)y_{p+(i,j)}
+\end{aligned}
+\label{eq:separable}
+\end{equation}
+です。$B_0,B_2>0$を仮定します。
+格子配置であること、反転対称であること、積に分離できることは別の条件です。
+深度に依存する重みや欠損では一般に成立しません。
+
+式\eqref{eq:separable}は$+$の相対位置で定義した相関演算です。
+通常の畳み込み演算として実行する場合は、係数の反転に伴う
+微分の符号を合わせる必要があります。
+
+\subsection{二項重みの正しい係数と手計算}\label{subsec:binomial}
+
+$r=2$、$b=(1,4,6,4,1)$とすると
+\begin{equation}
+ B_0=16,\qquad B_2=4+4+0+4+4=16,\qquad
+ k_0=\frac{(1,4,6,4,1)}{16},\quad
+ k_1=\frac{(-2,-4,0,4,2)}{16}.
+ \label{eq:binomial}
+\end{equation}
+この微分係数は$\sum k_1(k)=0$、$\sum k\,k_1(k)=1$を満たします。
+添付原稿の分母20では後者が$0.8$となり、一次関数の傾きを再現できません。
+
+具体的に$\rho_{p+(i,j)}=1+0.001i-0.002j\ [\mathrm m^{-1}]$を用います。
+近傍の逆深度はすべて正です。
+未正規化の積重み$w=b_i b_j$では
+\begin{equation}
+ S_0=256,\quad S_1=0,\quad S_2=\diag(256,256),\quad
+ T_0=256,\quad T_1=(0.256,-0.512)\trans.
+ \label{eq:example-moments}
+\end{equation}
+よって$\widehat\beta_0=1$、
+$\widehat\gvec=(0.001,-0.002)\trans$です。
+$f_x=f_y=500$、$s=0$、中心が主点なら
+\begin{equation}
+ \widehat\mm=(0.5,-1,1)\trans,\qquad
+ \widehat{\nn}=(-1/3,\ 2/3,\ -2/3)\trans.
+ \label{eq:example-normal}
+\end{equation}
+回帰係数、カメラ係数、正規化までを同じ例で追えます。
+
+\subsection{対称ペア差分は平均なら同じ回帰になる}
+
+左右対称な重みでは、$i=1,\ldots,r$について
+\begin{equation}
+ h_u(i,j)=\frac{y_{p+(i,j)}-y_{p+(-i,j)}}{2i},\qquad
+ \omega_{ij}=2i^2w(i,j)
+ \label{eq:pair}
+\end{equation}
+とおくと、式\eqref{eq:symmetric-fit}の水平勾配は
+$\widehat g_u=\sum_{i>0,j}\omega_{ij}h_u(i,j)/\sum_{i>0,j}\omega_{ij}$です。
+分子を左右にまとめれば示せる代数的な恒等式で、
+値が滑らかかどうかに依存しません。
+ただし平均を中央値へ変更すると、式\eqref{eq:wls}とは異なる推定器になります。
+全ペアが境界を横切る場合、中央値でも正しい片側勾配を回復できません
+（付録\ref{app:review}）。
+
+\subsection{中心固定回帰とD2NTの方向差分}\label{subsec:anchored}
+
+中心値を厳密に信頼する別のモデルとして、
+\begin{equation}
+ \widehat\gvec_{\rm fixed}=
+ \argmin_{\gvec}\frac12\sum_q w_{pq}
+       \bigl[(y_q-y_p)-\gvec\trans\dd_{pq}\bigr]^2
+ \label{eq:anchored}
+\end{equation}
+を定義できます。正規方程式は
+$S_2\gvec=T_1-S_1y_p$です。
+これは自由切片回帰のSchur補とは異なります。
+連続的に接続したければ、式\eqref{eq:wls}に
+$\lambda_0(\beta_0-y_p)^2/2$を加え、
+$\lambda_0=0$を自由切片、$\lambda_0\to\infty$を中心固定とします。
+
+四隣接点だけを使い、左右の重みを$\lambda_-,\lambda_+\geq0$、
+$\lambda_-+\lambda_+=1$とすると
+\begin{equation}
+ \widehat g_u=
+ \lambda_-(y_p-y_{p-\ee_u})+
+ \lambda_+(y_{p+\ee_u}-y_p)
+ \label{eq:dag}
+\end{equation}
+となります。縦方向も同様です。
+$y=z$として、隣接位置の平滑さからD2NTの方向重みを与えれば、
+勾配フィルタ部分に対応します\cite[式(10)--(13)]{d2nt}。
+等重みなら中央差分$(-1,0,1)/2$、
+どちらかの重みが1なら片側差分です。
+この特例の一致は、D2NTの法線後処理全体まで含む主張ではありません。
+
+\section{誤差、雑音、退化についての保証と限界}\label{sec:limits}
+
+\subsection{曲面を一次モデルで近似するときの誤差}
+
+同一表面上の二回連続微分可能な関数$y(u,v)$の無雑音標本を考え、
+$y_p^\star=y(p)$、$\gvec^\star=\nabla y(p)$として
+$y_q=y_p^\star+(\gvec^\star)\trans\dd_{pq}+R_q$とします。
+式\eqref{eq:centered}から、重みを固定したときの誤差は正確に
+\begin{equation}
+ \widehat\gvec-\gvec^\star
+ =C^{-1}\sum_q w_{pq}(\dd_{pq}-\boldsymbol\mu)R_q
+ \label{eq:remainder-error}
+\end{equation}
+です。近傍までの線分上でHessianの作用素ノルムが$H_y$以下なら
+$|R_q|\leq H_y\norm{\dd_{pq}}_2^2/2$なので
+\begin{equation}
+ \norm{\widehat\gvec-\gvec^\star}_2
+ \leq
+ \frac{H_y}{2\lambda_{\min}(C)}
+ \sum_qw_{pq}\norm{\dd_{pq}-\boldsymbol\mu}_2
+                   \norm{\dd_{pq}}_2^2.
+ \label{eq:bias-bound}
+\end{equation}
+異なる表面をまたぐ近傍には、この滑らかさの仮定を適用できません。
+近傍を広げると観測数は増えますが、曲率によるモデル誤差も増え得ます。
+半径を大きくするだけで一貫して精度が上がる、という保証はありません。
+
+別の面からの混入も、式\eqref{eq:remainder-error}の$R_q$にその逸脱を入れて評価できます。
+該当重みが小さければ寄与は抑えられますが、
+$C$がほぼ特異なら小さな寄与でも増幅されます。
+これが重みの設計と階数・条件数の確認を分離できない理由です。
+
+\subsection{統計的不偏性を主張できる条件}
+
+各行を$\phi_q\trans=(1,i_{pq},j_{pq})$とする行列$\Phi$、
+$W=\diag(w_{pq})$を定めます。
+モデル$\boldsymbol y=\Phi\bet^\star+\boldsymbol\varepsilon$、
+固定された$W$、$\E[\boldsymbol\varepsilon]=0$、
+$\Cov(\boldsymbol\varepsilon)=\Sigma_\varepsilon$、
+および命題\ref{prop:rank}の可逆性条件の下では
+\begin{equation}
+\begin{aligned}
+ \E[\widehat\bet]&=\bet^\star,\\
+ \Cov(\widehat\bet)&=
+ (\Phi\trans W\Phi)^{-1}
+ \Phi\trans W\Sigma_\varepsilon W\Phi
+ (\Phi\trans W\Phi)^{-1}.
+\end{aligned}
+\label{eq:covariance}
+\end{equation}
+これは$\widehat\bet$が観測の線形関数であることから従います。
+逆深度から作る適応重みは通常、観測誤差と独立ではありません。
+「重みを一回の計算中に固定する」という代数的条件だけでは、
+この確率的な不偏性の仮定を満たしません。
+
+さらに、深度の零平均雑音を逆数へ変換すると平均も変わります。
+$z=z^\star+\varepsilon_z$、
+$\E[\varepsilon_z]=0$、
+$|\varepsilon_z|\leq c z^\star$（ある$c<1$）の小雑音を考えると、
+Taylor展開から
+\begin{equation}
+ \E[\rho]\simeq\frac1{z^\star}
+                   +\frac{\Var(\varepsilon_z)}{(z^\star)^3},
+ \qquad
+ \Var(\rho)\simeq\frac{\Var(\varepsilon_z)}{(z^\star)^4}
+ \label{eq:inverse-noise}
+\end{equation}
+です。近似は高次項を省いています。
+このため、三次元平面の厳密再現性と、深度雑音下の統計的不偏性は別です。
+既知の雑音分散を使うなら、逆深度の逆分散に相当する因子は近似的に
+$(z^\star)^4/\Var(\varepsilon_z)$です。
+空間重み等も掛ける場合、一般には純粋な最尤推定とは異なる目的関数になります。
+
+中心固定の差分$y_q-y_p$では、元の観測誤差が独立でも、
+異なる$q,q'$の誤差が共通の中心誤差を含みます。
+例えば$q\ne q'$かつ$q,q'\ne p$なら、差分誤差の共分散は$\Var(\varepsilon_p)$です。
+中心を固定すれば雑音の影響が消える、という解釈はできません。
+
+\subsection{法線への誤差伝播}
+
+式\eqref{eq:fitnormal}は$\mm=B_p\bet$という線形写像で、
+\begin{equation}
+ B_p=K\trans
+ \begin{pmatrix}0&1&0\\0&0&1\\1&-u_p&-v_p\end{pmatrix}.
+ \label{eq:B}
+\end{equation}
+真の$\mm^\star\ne0$と推定$\widehat\mm\ne0$について
+\begin{equation}
+ \norm{\widehat{\nn}-\nn^\star}_2
+ \leq\frac{2\norm{B_p(\widehat\bet-\bet^\star)}_2}
+             {\norm{\mm^\star}_2}
+ \label{eq:normal-error}
+\end{equation}
+が成り立ちます。これは正規化ベクトルの差へ三角不等式を適用して得られます。
+係数誤差の同じ大きさが、どのカメラ・位置でも同じ角度誤差になるわけではありません。
+単位法線間の角度を$\theta\in[0,\pi]$とすれば、
+$\norm{\widehat{\nn}-\nn^\star}_2=2\sin(\theta/2)$です。
+
+\subsection{数値的な退化と正則化}
+
+理論的な条件は$C\succ0$ですが、浮動小数点ではさらに条件の良さを確認します。
+例えば$C/S_0$の固有値を$\lambda_1\geq\lambda_2$とし、
+$\lambda_1>0$と$\lambda_2/\lambda_1>\eta_C>0$を要求します。
+これは重み全体の倍率に依存しません。
+広い近傍では$\dd/r$のような無次元の位置で解き、最後に傾きを$r$で割ると桁を揃えられます。
+大きな数の差で$C$を作ると桁落ちが起きる場合は、
+式\eqref{eq:centered}を二段階で集計します。
+
+階数不足のときに法線が必要でも、擬似逆が返す最小ノルム解は
+不足した方向の観測情報を回復しません。
+基本方式では無効を返します。
+正則化するなら、例えば目的関数に$\lambda\norm{\gvec}_2^2/2$を加え、
+$(C+\lambda I)\gvec=\bb$を解く別の推定器として定義します。
+$\lambda>0$では通常、一次関数の厳密再現を失います。
+$\Delta+\epsilon$への置換はこれとも異なります。
+
+\section{計算効率を保てる範囲}\label{sec:complexity}
+
+\subsection{一般の適応重み：近傍を一度ずつ集計する}
+
+画像画素数を$N$、中心ごとの候補数を$M_p$、
+$M=\max_p M_p$とします。
+正方形では$M\leq(2r+1)^2$です。
+各重みが定数時間で計算できるとき、
+9成分の集計は$O(M_p)$、$2\times2$の求解と法線変換は$O(1)$です。
+第\ref{sec:dp}節の各頂点には前駆が高々二つなので、
+経路計算も$O(M_p)$です。全体では
+\begin{equation}
+ O\!\left(N+\sum_p M_p\right)=O(Nr^2)
+ \label{eq:complexity}
+\end{equation}
+となります。$r=2$固定なら$N$に対して線形ですが、
+半径にも依存しない$O(1)$の画素処理とは異なります。
+
+上下左右の費用を画像全体で共有できれば、その前計算は$O(N)$です。
+一中心ずつ処理する場合の作業用記憶は$O(M)$で、
+入力、出力、費用画像を合わせて$O(N+M)$です。
+全中心の全近傍・重み・経路値を同時保存する実装では$O(NM)$となります。
+中心ごとの独立性は並列化に利用できますが、
+並列化しただけで実測速度や実時間動作が保証されるわけではありません。
+
+\subsection{固定分離重み：共有する一次元処理}
+
+式\eqref{eq:separable}では、まず水平方向の平滑化と微分の二つの中間画像を作り、
+そこへ縦方向の平滑化・微分を適用します。
+三出力を共有計算すると、例えば長さ$2r+1$の一次元処理を計5回使えます。
+したがって$O(Nr)$です。
+$r=2$では単純な数え方で約25回の積和／画素となり、
+三出力をそれぞれ25点で評価する約75回より少なくなります。
+境界処理、重み生成、法線の正規化等はこの数え方に含めていません。
+
+この固定処理をそのまま使えるのは、完全な支持と所定の固定重みが保たれる範囲です。
+欠損や画像端では一般式へ戻すか、欠損を含むモーメントを適切に計算します。
+単なるゼロ埋めや鏡映で埋めた値は追加の観測仮定であり、元の回帰との厳密同値を失います。
+
+\subsection{積分画像で半径に依存しない計算ができる条件}
+
+積分画像は、ある画像の長方形内の和を四隅の値から取り出す前計算です。
+重みが
+$w_{pq}=a_q\,\mathbf1_{\{q\in\mathcal R_p\}}$
+という長方形窓と中心に依存しない画素信頼度の積なら、
+\begin{equation}
+ a,\quad au,\quad av,\quad au^2,\quad auv,\quad av^2,\quad
+ ay,\quad auy,\quad avy
+ \label{eq:integral-fields}
+\end{equation}
+の9画像を前計算できます。
+無効画素はこれらの画像の作成時点で0にします。
+座標$u,v$は画像全体の座標です。
+矩形和から例えば
+$S_{1,u}=\sum au-u_pS_0$、
+$S_{2,uu}=\sum au^2-2u_p\sum au+u_p^2S_0$、
+$T_{1,u}=\sum auy-u_pT_0$と変換すれば、
+任意の矩形幅で式\eqref{eq:moments}を得られます。
+前計算$O(N)$、一画素の矩形問い合わせ$O(1)$です。
+
+欠損なし・一様重みなら位置だけのモーメントを解析的に求められるため、
+値に関係する3画像だけで済む場合もあります。
+しかし、一般の欠損や任意の深度依存重みにこの簡略化を移してはいけません。
+$w_{pq}$が$y_p$や$D_p(q)$に依存すると、
+式\eqref{eq:integral-fields}のような中心に依存しない9画像へ通常は帰着できません。
+
+ガウス型重みを有限個の矩形重みの和で近似する場合、
+矩形数を$J$として問い合わせは$O(J)$です。
+これは近似した重みについての計算です。
+ガウス重みそのものとの一致や誤差は別途評価する必要があります。
+固定幅のボックス処理を数回かけた結果が、
+各画素で任意に変わる幅の重み付き回帰をそのまま表すわけでもありません。
+
+\begin{table}[htbp]
+\centering\small
+\caption{高速化とその成立条件。次数は基本の一次回帰です}\label{tab:cost}
+\begin{tabular}{@{}p{34mm}p{31mm}p{87mm}@{}}
+\toprule 構成 & 全画像の計算量 & 条件・失われる性質\\ \midrule
+任意の適応重み & $O(Nr^2)$ &
+一画素あたり9成分を集計。非対称・欠損に対応できます。\\
+単調経路重みを追加 & $O(Nr^2)$ &
+各頂点の前駆は高々2。許可した経路集合に限る厳密解です。\\
+固定の分離重み & $O(Nr)$ &
+完全支持と固定された積重み。適応重み全般を含みません。\\
+矩形・固定画素重み & $O(N)$ &
+積分画像の前計算を含みます。一般の深度依存重みには使えません。\\
+有限矩形による近似 & $O(JN)$ &
+$J$固定で半径に依存しない問い合わせ。近似対象を明示します。\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{三次元平面当てはめとの公平な比較}
+
+本方式は三次元点の配列を作らずに回帰を完結できますが、
+一般重みでは位置・値のモーメント計算を行います。
+「モーメントの集計を完全に排除した」わけではありません。
+三次元の重み付き直交距離による平面当てはめも、
+固定サイズの共分散行列を使えば近傍数に線形で、前計算や画像構造を利用できます。
+
+また、逆深度方向の残差を最小化する本方式と、
+三次元の直交距離を最小化する方式は異なる観測誤差モデルです。
+同じ平面を無雑音で再現できても、雑音下で同じ解にはなりません。
+具体的に、回帰平面を$\mm\trans\xx=1$とし、
+その予測逆深度を$\widehat\rho_q$と書くと、観測点$\xx_q=z_q\rr_q$の
+平面への符号付き直交距離は
+\begin{equation}
+ d^\perp_q=\frac{\mm\trans\xx_q-1}{\norm{\mm}_2}
+          =\frac{z_q(\widehat\rho_q-\rho_q)}{\norm{\mm}_2}.
+ \label{eq:orthogonal-residual}
+\end{equation}
+したがって距離の二乗には$z_q^2$と、
+未知の平面係数に依存する$\norm{\mm}_2^{-2}$が入ります。
+固定重みの逆深度回帰との違いは、単なる法線の表記の違いではありません。
+定数時間の求解部分が小さいことは実装上の利点ですが、
+精度・速度の優位性は同じ入力、装置、境界処理、並列化条件で測定する必要があります。
+
+\section{一般性を保つための拡張と明示的な制約}\label{sec:general}
+
+\subsection{任意次数の局所多項式}
+
+曲面で一次近似が足りない場合は、整数$d\geq1$に対して非負整数の多重添字
+$\alpha=(\alpha_u,\alpha_v)$、$|\alpha|=\alpha_u+\alpha_v\leq d$を使い、
+\begin{equation}
+ \phi_\alpha(\dd)=
+ \frac{i^{\alpha_u}j^{\alpha_v}}{\alpha_u!\alpha_v!},
+ \qquad L=\frac{(d+1)(d+2)}2
+ \label{eq:polynomial-basis}
+\end{equation}
+と定めます。$\alpha$を一定順序で並べた長さ$L$の基底ベクトルを
+$\boldsymbol\phi(\dd)$とし、
+\begin{equation}
+ \widehat\bet=
+ \argmin_{\bet\in\R^L}\frac12
+  \sum_qw_{pq}
+   [y_q-\boldsymbol\phi(\dd_{pq})\trans\bet]^2
+ \label{eq:polynomial-wls}
+\end{equation}
+を解きます。定数係数$\beta_{(0,0)}$が中心値、
+$\beta_{(1,0)},\beta_{(0,1)}$が中心での一次微分です。
+例えば$d=2$の基底は$(1,i,j,i^2/2,ij,j^2/2)$で、
+対応係数は値、一次微分、二次微分を表します。
+
+一意性の条件は、正重みを持つ設計行列が列階数$L$を持つことです。
+候補数$M_p\geq L$は必要ですが、それだけでは十分ではありません。
+無雑音でモデル空間に属する多項式は、命題\ref{prop:reproduce}と同じ
+零残差と一意性の議論で厳密に再現されます。
+高次化は曲面への表現力を増やしますが、必要な支持と数値条件を厳しくします。
+一般のモーメント構築は$O(M_pL^2)$、密行列の求解は$O(L^3)$です。
+次数を固定しないまま「常に$2\times2$」とはいえません。
+
+\subsection{逆深度以外の回帰変数}
+
+正の深度区間上で可逆かつ微分可能、
+$\varphi'(z)\ne0$の変換$y=\varphi(z)$を選べます。
+回帰した中心値が$\varphi$の値域内にある場合、
+\begin{equation}
+ \widehat z_0=\varphi^{-1}(\widehat\beta_0),\qquad
+ (\widehat z_u,\widehat z_v)
+       =(\widehat g_u,\widehat g_v)/\varphi'(\widehat z_0)
+ \label{eq:general-transform}
+\end{equation}
+として式\eqref{eq:depth-normal}を使います。
+$\varphi(z)=z$、$1/z$、$\log(z/z_{\rm ref})$などが例です。
+$z_{\rm ref}>0$は対数の引数を無次元にする基準長さです。
+この構成は回帰変数の選択を固定しませんが、
+任意の三次元平面を一律に厳密に一次再現する性質は、
+逆深度およびその可逆な一次変換に特有です。
+実際、$F(\rho)=\varphi(1/\rho)$とおくと、
+任意の一次式$\rho=a u+c$を$F$で変換しても一次式であるためには、
+対象区間で$F$自体が一次式でなければなりません。
+したがって$\varphi(z)=A/z+B$（$A\ne0$）という形になります。
+特定の正面平面だけなら、他の変換でも定数として再現できます。
+
+\subsection{距離画像と一般の校正済み光線}
+
+ピンホールカメラで光線に沿う距離$\ell_p=\norm{\xx_p}_2$が入力なら、
+式\eqref{eq:camera}より
+$z_p=\ell_p/\norm{\rr_p}_2$へ変換してから基本式を使います。
+距離画像の$\ell$をそのまま光軸深度$z$の式へ入れてはいけません。
+
+さらに一般の中心投影カメラでも、
+既知で微分可能な光線場$\rr(u,v)$と正の尺度$t(u,v)$で
+$\xx=t\rr$と表せれば、
+\begin{equation}
+ \xx_u=t_u\rr+t\rr_u,\qquad
+ \xx_v=t_v\rr+t\rr_v,\qquad
+ \nn\ \parallel\ \xx_u\times\xx_v
+ \label{eq:ray-general}
+\end{equation}
+を使えます。外積が非零で、光線と法線の内積が非零である範囲で向きを揃えます。
+回帰は$t$または可逆変換した値に適用できますが、
+逆深度が画像座標の一次関数になる性質は一般の光線場には自動的に移りません。
+非中心投影や遮蔽の混合まで、ピンホールモデルの保証に含めるものではありません。
+
+\subsection{保った一般性と、保っていないもの}
+
+\begin{table}[htbp]
+\centering\small
+\caption{一般性の範囲}\label{tab:generality}
+\begin{tabular}{@{}p{43mm}p{109mm}@{}}
+\toprule 論点 & 本資料での扱い\\ \midrule
+近傍の大きさ・形 &
+基本回帰は任意の有限支持。$5\times5$は例です。
+提示したDPは単調グラフとして定義できる支持に限定します。\\
+重み &
+任意の有限非負重み。対称性・ガウス性・深度だけへの依存は要求しません。\\
+モデル次数・値の変換 &
+任意の固定次数と可逆変換へ拡張できます。
+計算量、階数、再現性の条件は変わります。\\
+元の算法との関係 &
+D2NTの方向差分は明示した特例で一致します。
+SDA-SNEのDP/RPIや3F2N+の後処理全体の包含は主張しません。\\
+無雑音・雑音下の性質 &
+同一平面の厳密再現を証明します。任意雑音に対する不偏性や精度優位は主張しません。\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{再現可能な基本手順と出力規約}\label{sec:algorithm}
+
+多数の選択肢から一つの完全に定義された方式を取り出すため、
+以下を基本構成とします。これは実装の提示ではなく、
+入力から出力までの数学的な処理順です。
+
+\paragraph{入力}
+有限な画像、光軸深度$z$、内部行列$K$、
+整数$r\geq1$、正定値$\Sigma_s$、
+正の$\sigma_r,\sigma_{\rm edge},\tau_D$、
+条件判定の閾値$\eta_C\in(0,1)$を与えます。
+基本変数と重み用変数は$y=\zeta=\rho$、
+信頼度$a_q=1$、残差関数$\kappa_e=1$、
+予備勾配$\widetilde{\gvec}=0$とします。
+位置と値差の重みは式\eqref{eq:gaussian}です。
+パラメータの数値は入力の距離単位と雑音水準に依存するため、
+普遍的な最適値とは定めません。
+
+\begin{enumerate}
+ \item $V$を確定し、有効画素だけで$\rho=1/z$を計算します。
+ 有効な上下左右の辺に式\eqref{eq:edge-cost}の費用を計算します。
+ \item 各中心$p\in V$について、画像内に切り詰めた近傍$\mathcal P_p$を作ります。
+ $p\notin V$なら$\invalid$を返します。
+ \item 式\eqref{eq:predecessors}の前駆を用い、
+ $|i|+|j|$の昇順で式\eqref{eq:dp}を一回評価します。
+ \item 式\eqref{eq:weight-product}で各重みを求めます。
+ 重み0や到達不能の観測は除きます。
+ 必要なら全重みを同じ正数で正規化します。
+ \item 式\eqref{eq:moments}の9成分を集計し、$S_0>0$を確認します。
+ $C$が正定値で、固有値比が$\eta_C$を超えることを確認します。
+ 満たさなければ$\invalid$を返します。
+ \item 式\eqref{eq:schur}を解き、$\widehat\beta_0>0$と有限性を確認します。
+ 条件を満たせば式\eqref{eq:fitnormal}で法線を返します。
+\end{enumerate}
+
+\paragraph{出力}
+有効性のフラグ、カメラ向き単位法線、
+必要なら$\widehat\beta_0,\widehat\gvec$を返します。
+無効理由は「中心深度無効」「正重みなし」「階数不足／条件不良」
+「非正の推定逆深度」などを区別できます。
+品質の参考値として、重み付き残差の二乗平均平方根
+\begin{equation}
+ e_{\rm rms}=
+ \sqrt{\frac{\sum_qw_{pq}
+ (y_q-\widehat\beta_0-\widehat\gvec\trans\dd_{pq})^2}{S_0}},
+ \qquad
+ N_{\rm eff}=\frac{(\sum_qw_{pq})^2}{\sum_qw_{pq}^2}
+ \label{eq:quality}
+\end{equation}
+を返せます。$N_{\rm eff}$は重みの偏りを示す数であり、
+相関雑音やデータ依存重みがある場合の独立標本数や校正された確率ではありません。
+
+この基本方式は外側の反復を必要とせず、有限な近傍を一度ずつ処理して終了します。
+予備平面を更新し直す反復方式へ変える場合は、
+更新時点、反復上限、失敗時の規約を別途固定します。
+各回の最小二乗が解けることだけから、
+重みも更新する全体算法の収束や大域最適性は導けません。
+
+\section{検証結果と、まだ実証していないこと}\label{sec:verification}
+
+\subsection{独立した有限数値検証}
+
+本資料のモーメント式を、別の表現である設計行列の
+特異値分解に基づく最小二乗解と比較しました。
+また、法線を三次元へ逆投影した点群から独立に求め、
+経路の動的計画法を経路全列挙と照合しました。
+乱数種は20261201、倍精度浮動小数点、
+NumPy 2.3.5を使用しました。
+表\ref{tab:verification}は今回実行して得た結果です。
+
+\begin{longtable}{@{}p{41mm}p{65mm}p{46mm}@{}}
+\caption{式と数値計算の照合。原著手法との性能比較ではありません}\label{tab:verification}\\
+\toprule 対象 & 入力・独立な比較 & 結果\\ \midrule
+\endfirsthead
+\toprule 対象 & 入力・独立な比較 & 結果\\ \midrule
+\endhead
+自由切片の縮約 &
+5×5、非対称正重み、任意観測、500例。
+9成分の式と設計行列の直接最小二乗を比較 &
+係数の最大絶対差\newline
+\mbox{$5.67\times10^{-15}$}以下\\
+平面の再現 &
+非対称重み、片側支持、不規則欠損を各200例。
+既知の正の一次逆深度を使用 &
+係数の最大絶対誤差\newline
+\mbox{$5.56\times10^{-15}$}以下\\
+カメラ幾何 &
+非零の$s$を含む$K$、200例。
+逆投影点群の平面法線と比較 &
+最大角度差\newline
+\mbox{$9.51\times10^{-12}$}度以下\\
+5点二項フィルタ &
+200例、分離形と25点の直接回帰を比較 &
+最大絶対差\newline
+\mbox{$3.34\times10^{-16}$}以下\\
+分母20の誤り &
+一次逆深度、同じ二項重み &
+一次モーメント0.8、
+勾配は正解の0.8倍\\
+中心値の固定 &
+非対称な支持と中心雑音を使い、
+自由切片・中心固定・平均固定を比較 &
+異なる推定量となることを確認\\
+線状の支持 &
+$j=0$上の5点で異なる縦勾配を比較 &
+$\rank C=1$、縦勾配を同定不能\\
+分母だけの$\epsilon$ &
+同じ問題の全重みを$10^{-3}$倍 &
+正しい解は不変。
+誤った式では勾配が半減する例を確認\\
+単調経路の最小値 &
+$r=2,3$、欠損あり／なし。
+14,800標的位置、65,200経路候補を列挙 &
+有限費用の差0。
+到達不能の判定も一致\\
+\bottomrule
+\end{longtable}
+
+例えば分母20の例では、
+$y=0.8+0.001i-0.0015j$、
+$f_x=f_y=500$、中心を主点としたとき、
+正しい係数と誤った係数の法線角度差は約$6.37918$度でした。
+これは一つの反例の大きさであり、実画像での平均的な改善量を示しません。
+
+数値検証の役割は、係数、符号、実装した漸化式等の誤りを見つけることです。
+一般の一意性、再現性、経路最適性の根拠は、
+命題\ref{prop:rank}、\ref{prop:reproduce}、\ref{prop:dp}の導出です。
+有限個の成功を一般証明へ置き換えていません。
+
+\subsection{実データでの評価が必要な項目}
+
+今回の作業では実データ上の角度誤差、装置別の処理時間、
+原著実装との同条件比較を行っていません。
+評価する場合は、同じ有効画素集合における全体角度誤差と、
+深度境界からの距離別の誤差を分け、
+推定を無効にした割合も合わせて測る必要があります。
+正解が存在する合成平面・曲面、深度段差、稜線、欠損、
+深度依存雑音を別々に確認しなければ、
+どの要素が有効だったかを判定できません。
+
+比較条件として、半径、重み、経路の有無、回帰次数、
+中心固定か自由切片か、前処理時間を含むかを固定します。
+特に「逆深度の幾何学的な再現性」と
+「実センサーで低い角度誤差が得られること」は、異なる評価対象です。
+
+\appendix
+\section{添付原稿への批判的レビューと採否}\label{app:review}
+
+\subsection{総合判定}
+
+添付原稿\cite{draft}には有用な核がありますが、
+\textbf{提示されたままでは、一貫した拡張理論の根拠として採用できません}。
+単なる説明の粗さではなく、無雑音の一次関数に対して誤った勾配を返す係数、
+異なる目的関数を同値とする変形、成立条件のない性能保証が含まれるためです。
+本資料では次のように修正しました。
+
+\begin{longtable}{@{}p{29mm}p{68mm}p{55mm}@{}}
+\caption{添付TeXの主張と本資料での扱い}\label{tab:review}\\
+\toprule 論点 & 問題または成立条件 & 採否・修正\\ \midrule
+\endfirsthead
+\toprule 論点 & 問題または成立条件 & 採否・修正\\ \midrule
+\endhead
+論文の識別 &
+2312.07964をD2NTと記載していますが、これは3F2N+です。
+SDA-SNEの具体的な検討も欠けています。 &
+書誌を訂正し、3本の継承範囲を第\ref{sec:scope}節で分けました。\\
+逆深度の平面性 &
+校正済みピンホール、正の光軸深度、カメラ中心を通らない平面で成立します。 &
+採用しました。一般曲面に一次性を拡張していません。\\
+法線の完全一致 &
+記載した深度式と逆深度式は全体が逆向きです。 &
+式\eqref{eq:orientation}で向きを固定し、正の倍率で一致する形へ修正しました。\\
+二項微分係数 &
+二次モーメントを20としていますが、正しくは16です。
+傾きが0.8倍になります。 &
+式\eqref{eq:binomial}へ修正し、一次モーメントと直接回帰で確認しました。\\
+中心固定への変更 &
+自由切片回帰と異なる目的関数になります。
+平滑値を固定する案も非対称近傍では一致しません。 &
+自由切片をSchur補で消去しました。
+中心固定は別の特例として定義しました。\\
+分母の$\epsilon$ &
+行列式だけへの加算は元の問題の解でも通常のridge正則化でもありません。 &
+階数・条件の判定と、別目的関数としての正則化を区別しました。\\
+固定フィルタ化 &
+格子構造だけでは分離可能になりません。
+適応重み、欠損、境界で前提が崩れます。 &
+固定性、座標ごとの反転対称性、積への分離を独立に明記しました。\\
+重み付き中央値 &
+すべての差分候補が境界を横切る場合、正しい候補がありません。 &
+一般的な境界保証を採用しません。
+平均との代数的対応だけを保持しました。\\
+無バイアス・最良 &
+無雑音再現と統計的不偏性が混在し、
+比較実験なしに高い境界性能や最良性を断定しています。 &
+第\ref{sec:limits}節で条件付き命題へ置換しました。\\
+積分画像の$O(1)$ &
+一様矩形、固定画素重み、ガウス近似、深度適応重みを混同しています。 &
+厳密な場合と近似を第\ref{sec:complexity}節で分けました。\\
+四則演算だけ &
+重みには指数関数、単位法線には平方根が必要です。
+モーメント集計も残ります。 &
+小さい線形系の求解部分と、算法全体を分けました。\\
+\bottomrule
+\end{longtable}
+
+\subsection{中心値の固定が無雑音でも異なる例}
+
+$i\in\{0,1,2\}$、$j\in\{-2,-1,0,1,2\}$の片側近傍で、
+$w=1$、$y=10+i+2j$を考えます。
+自由切片回帰は$(\beta_0,g_u,g_v)=(10,1,2)$です。
+値の近傍平均は11なので、これを中心値として固定し
+$y-11=g_ui+g_vj$を当てはめると、
+\begin{equation}
+ \sum i^2=25,\quad
+ \sum i(y-11)=10,\quad
+ \sum j^2=30,\quad
+ \sum j(y-11)=60
+\end{equation}
+となり、$(g_u,g_v)=(0.4,2)$です。
+平滑化値は、非対称な位置の平均における値であり、中心の値とは限りません。
+この相違を補う項が式\eqref{eq:schur}の
+$-\widehat\gvec\trans S_1/S_0$です。
+
+同じ近傍で生の中心値だけを$+1$変化させた場合、
+中心固定は水平勾配$0.4$となり、
+自由切片は$(\beta_0,g_u,g_v)=(10+1/6,0.9,2)$となります。
+これは推定器が異なることの例であり、あらゆる雑音で自由切片が優れるという主張ではありません。
+
+\subsection{分母への小定数が再現性を壊す理由}
+
+正定値の$C$に対し、式\eqref{eq:closed}の分子を変えず
+$\Delta+\epsilon$で割ると、結果は
+\begin{equation}
+ \widehat\gvec_\epsilon=
+       \frac{\Delta}{\Delta+\epsilon}\widehat\gvec
+ \label{eq:epsilon-bias}
+\end{equation}
+です。$\epsilon>0$で傾きが縮小します。
+全重みを$a>0$倍すると$\Delta$は$a^2$倍になるため、
+元の回帰で同じだった解が、この処理では変わります。
+さらに$C=\diag(1,0)$、$\bb=(1,0)\trans$では、
+識別可能な水平勾配1まで、分子が0となって失われます。
+未識別方向に根拠のない値を入れる問題を、小定数では解消できません。
+
+\subsection{対称ペアの中央値が段差に失敗する例}
+
+$5\times5$で$y=1$を$i\leq0$側、
+$y=2$を$i\geq1$側に置きます。
+中心が属する左の面の水平勾配は0です。
+ところが式\eqref{eq:pair}の全候補は、
+$i=1$で$1/2$、$i=2$で$1/4$となります。
+二項重みでは両群の総重みが等しく、
+重み付き絶対誤差を最小にする中央値の集合は$[1/4,1/2]$です。
+どの選択も0ではありません。
+良い候補が十分に含まれる条件を示さず、
+「中央値で境界を自然に除外できる」と断定することはできません。
+
+\section{原論文の式を継承する際の注意}\label{app:source-caveats}
+
+以下は確認したv1の印刷式に関する点検結果です。
+著者らの実験上の有効性や、すべての実装の出力を否定するものではありません。
+本資料の保証をこれらの未解決な式へ依存させないために記載します。
+
+\subsection{SDA-SNEの補間漸化式}
+
+原著の式(17)は二つの補間多項式から次の補間多項式を作る恒等式です。
+しかし式(18)から式(19)では、
+多項式$f$に対して$f(u_0)=f(u_0+1)-f'(u_0+1)$という
+置換を使っています\cite[pp.5--6, 式(17)--(21)]{sda}。
+これは一般の高次多項式では、二次以上のTaylor項を省いた関係です。
+
+例えば$f(u)=u^2$なら$f(0)=0$に対し$f(1)-f'(1)=-1$です。
+原著式(19)の前進方向だけを取り出して
+\[
+ g^{(k)}(u)=g^{(k-1)}(u)
+ -\frac{z(u)-z(u+1)+g^{(k-1)}(u+1)}{k+1}
+\]
+と評価すると、$z(u)=1+u^2$、$g^{(0)}(u)=2u+1$から
+$g^{(1)}(u)=2u$、$g^{(2)}(u)=2u-1/3$となります。
+4点の厳密な多項式補間の微分$2u$とは一致しません。
+これは当該漸化式の一般的な補間再現性への反例です。
+元のDPが同じ入力で必ずその更新を二回選ぶ、という主張ではありません。
+
+また、非負で単調に減少する列であるだけでは、
+有限回停止や大域最小値への到達は証明されません。
+例えば$1/(k+1)$は正で単調減少しますが、有限回では極限0に達しません。
+このため本資料では、命題\ref{prop:dp}の有限な閉路なしグラフに対して、
+停止性と最適性を独立に証明しました。
+
+\subsection{D2NTと3F2N+の未定義・不整合な場合}
+
+D2NTの打切り重みの式(14)は、
+平滑さの小さい側へ重み1を与える本文の説明と、
+印刷された指示関数の式がそのままでは一致しません
+\cite{d2nt}。
+本資料は、通常の非負方向重みによる式\eqref{eq:dag}の対応だけを用います。
+
+3F2N+ v1の式(16)を文字どおり
+$E=c_x^2$、$G=c_y^2$、$F=c_xc_y$と読むと、
+$EG-F^2=0$となり、式(15)のGaussian曲率の分母が消えます。
+また式(19)では8要素と9要素のベクトルの内積が現れ、
+定数値に対する相関係数の零分散時の扱いも必要です
+\cite[§III-A--C]{f2nplus}。
+3F2Nの$n_z$式も、$\Delta z=0$での除算を別途扱う必要があります。
+したがって、これらの式を無条件に重みへ移植せず、
+本資料では定義域と非負性の明確な式\eqref{eq:weight-product}を使っています。
+
+\section{本文だけで行う確認計算}\label{app:checks}
+
+読者が手順を再現できるかを確かめるため、二つの短い問いを示します。
+これらは一般証明の代わりではありません。
+
+\paragraph{問い1}
+中心を$(0,0)$、有効位置を
+$(0,0),(1,0),(0,1),(1,1)$とし、すべての重みを1、
+値を順に$(2,2.2,1.9,2.1)$とします。
+式\eqref{eq:moments}と式\eqref{eq:schur}から切片と傾きを求めてください。
+位置平均と値平均の相違が、中心値の推定へどう反映されますか。
+
+\paragraph{問い2}
+中心$(0,0)$から$(1,1)$への二つの経路を考えます。
+辺費用を
+$c((0,0),(1,0))=1$、
+$c((1,0),(1,1))=4$、
+$c((0,0),(0,1))=2$、
+$c((0,1),(1,1))=1$
+とします。$\tau_D=1$のときの$D((1,1))$と経路重みを求めてください。
+$(0,1)$が無効ならどう変わりますか。
+
+\paragraph{解答と理由}
+問い1では$S_0=4$、$S_1=(2,2)\trans$、
+$S_2=\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$、
+$T_0=8.2$、$T_1=(4.3,4.0)\trans$です。
+$C=I$、$\bb=(0.2,-0.1)\trans$となるため、
+$\widehat\gvec=(0.2,-0.1)\trans$、
+$\widehat\beta_0=2.05-(0.2,-0.1)(0.5,0.5)\trans=2$です。
+値平均2.05は重心$(0.5,0.5)$での値であり、中心値2とは異なります。
+
+問い2では経路費用が$1+4=5$と$2+1=3$なので、
+$D((1,1))=3$、$A((1,1))=e^{-3}$です。
+$(0,1)$が無効なら残る経路は費用5であり、$A=e^{-5}$です。
+両前駆が無効なら到達不能で$D=\infty,A=0$です。
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{参考資料}
+\bibitem{sda}
+Nan Ming, Yi Feng, Rui Fan.
+\textit{SDA-SNE: Spatial Discontinuity-Aware Surface Normal Estimation via
+Multi-Directional Dynamic Programming}.
+arXiv:2208.08667v1, 2022（本文と補足を含む12頁）.
+\url{https://arxiv.org/abs/2208.08667v1}
+
+\bibitem{d2nt}
+Yi Feng, Bohuan Xue, Ming Liu, Qijun Chen, Rui Fan.
+\textit{D2NT: A High-Performing Depth-to-Normal Translator}.
+arXiv:2304.12031v1, 2023.
+\url{https://arxiv.org/abs/2304.12031v1}
+
+\bibitem{f2nplus}
+Jingwei Yang, Bohuan Xue, Yi Feng, Deming Wang, Rui Fan, Qijun Chen.
+\textit{Three-Filters-to-Normal+: Revisiting Discontinuity Discrimination
+in Depth-to-Normal Translation}.
+arXiv:2312.07964v1, 2023.
+\url{https://arxiv.org/abs/2312.07964v1}
+
+\bibitem{draft}
+利用者提供のTeX原稿
+「深度画像の格子・投影構造を活かした空間重み付きパッチ表面法線推定の拡張定式化」.
+添付名：\texttt{code\_artifact (2).tex}.
+2026年12月1日に提示された版。著者・作成年は記載なし。
+本資料の付録\ref{app:review}で点検した対象であり、査読済みの根拠として扱っていません。
+\end{thebibliography}
+\end{document}
+
+

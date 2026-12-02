@@ -1,0 +1,36 @@
+# 深度画像から表面法線を推定する方式
+
+入力は歪み補正済みの深度 `Z[v,u]` とカメラ内部行列 `K`。距離は光軸方向。各点は `Z K⁻¹[u,v,1]ᵀ` で求まる。推定座標はカメラの右・下・前。カメラ視線との内積が負になる向きに単位法線を揃える。mmの `0` と `65535`、非正値・非有限値、マスク外は観測欠落。出力の欠測・退化法線はNaN。RGBを必要としない。
+
+| 設定 / 方式 | 推定するもの | 出典と実装の範囲 |
+|---|---|---|
+| `WeightedPatch` | 自由切片と二方向の勾配をもつ逆深度の加重最小二乗。任意オフセット、固定空間重み、深度差、画素信頼度、ペア重み、単調経路DP | 提供理論 §4–8・§10。任意重みは直接集計、一様矩形は行・列の移動和、固定分離重みは二段の1次元モーメントを使う。 |
+| `ThreeFilters(mode="3f2n")` | 逆深度勾配と3D近傍から推定した成分の平均または中央値 | [Fan et al., 3F2N](https://arxiv.org/abs/2005.08165)。移植元の有限差分/Sobelとmean/median。 |
+| `ThreeFilters(mode="3f2n+")` | 3F2N出力を深度曲率で選び直す | [Yang et al., 3F2N+](https://arxiv.org/abs/2312.07964v1) §III-A。著者公開の曲率選択を扱う移植元実装。 |
+| `ThreeFilters(mode="3f2n+corr")`, `"3f2n+ddm"` | 近傍の相関評価と、DDMの局所反復で法線候補を選ぶ | 同 §III-B/C。係数の向き、候補集合とICMの設定は[移植元の記載](https://github.com/yuki-inaho/Three-Filters-to-Normal/blob/fed342cb0175b9c31bbaf4dfe34b6810b0b65661/README.md)に従う。 |
+| `DepthDerivative()`, `DepthDerivative(dag_tau_m=...)` | 光軸Zの微分から直接変換。DAG指定時は絶対ラプラシアンに基づく前後差分の加重 | [Feng et al., D2NT](https://arxiv.org/html/2304.12031) §III-A/B。左右上下の欠測処理とソフト最小値の閾値は下記。 |
+| `CrossProduct` | 深度から復元した対向点の2接線の外積 | [D2NT §II-BのCP2TVへの参照](https://arxiv.org/html/2304.12031#S2.SS2)。中心の左右上下の実測から接線を得る。 |
+| `RadiusPCA` | 3Dの中心からメートル半径内の点の共分散。最小固有値の固有ベクトルと平面度を計算 | [Holzer et al., organized point cloud normal estimation](https://doi.org/10.1109/IROS.2012.6385999) を関連文献に、画像から厳密な球内支持を求める。 |
+
+[SDA-SNE原著](https://arxiv.org/abs/2208.08667v1) は状態を持つ多方向DPと再帰的補間を用いる。提供理論の単調経路DPは、逆深度の隣接差で定めた非負の辺費用を近傍中心から最小化し、経路費用をWLSの観測重みへ反映する。カーネルが解く経路集合は提供理論の定義に対応する。
+
+## 共通の規則
+
+- 公開入口は `depth_normals.estimate(depth, camera, method=..., unit="m", mask=..., threads=...)`。方式ごとの設定値は型を持つ。既定は `WeightedPatch()`。反復計算では設定をまとめた `Estimator` を再利用できる。
+- `WeightedPatch` は切り詰めた観測近傍を使用。回帰の状態、勾配、中心逆深度、残差等は `Estimate.patch` から得る。3F2Nはゼロスキューを要求する。
+- 外積とD2NTは有効な中心・対向両軸の有効支持を必要とする。DAGは前後差分の重みを近傍点の4近傍絶対ラプラシアンで決める。ラプラシアンの支持が片側だけあるときはその側を用い、両側の支持が欠ける場合はその画素を無効とする。閾値は光軸深度をmへ正規化した上で指定する。D2NT原著のMRF後段は文献に記載されている。
+- 球PCAは投影の保守境界で候補矩形を求め、三次元距離で候補を選別する。重みは既定で一様、`depth_sigma_m` 指定時は中心との光軸深度差に対するGaussian。固有値の差が乏しい線・等方分布は無効。平面度は昇順固有値で `(λ₁−λ₀)/λ₂`。
+
+## 実行経路と最適化
+
+- Pythonの `api.py` が単位、マスク、型を揃える。nanobindのバインディングは画像の型・形状・配列の重複を検査し、計算中はGILを解放する。処理中の入力配列は呼出元で書き換えない。
+- WLSは `cpp/core.cpp` の共通回帰・退化判定を使う。`cpp/rectangle.inc` の一様矩形は、欠測を除いたまま行・列で窓を1画素ずつ動かして十分統計量を更新する。正の完全な矩形で重みを行・列積に分解できる場合は二段の積和を使う。逆深度から引いた共通の一次式は推定した勾配へ戻す。傾斜平面で残差の桁落ちを減らすための変数変換である。極端な逆深度スケール、動的重み、非分離支持は同じ推定量の局所集計を使う。完全な平面などRMSのモーメント差が数値誤差に近い場合は、RMSだけ近傍から再計算する。
+- `cpp/radius_pca.cpp` は行列から投影候補を求める。一様重みでは対応CPUで `cpp/radius_avx2.inc` の4点同時集計を選ぶ。距離判定はスカラーと同じ。Gaussian重み、非対応環境、`kernel="scalar"` はスカラー集計を使う。選択可能な命令セットは `build_info()` の `radius_pca_unweighted` で確認できる。球内点数は `Estimate.support_count`。
+- 3F2N移植の変更はベース法線行のOpenMP化。最終の向きはバインディングで各画素の視線に対して揃える。曲率・相関の選択とDDMの更新順は移植元のまま。OpenMPがあるビルドでは指定したスレッド数を上限にする。OpenMPなしのビルドは直列。
+
+## 資料・由来
+
+- [不連続性を考慮した重み付きパッチ表面法線推定（PDF）](theory/weighted_patch_surface_normals_ja.pdf) · [TeX原本](theory/weighted_patch_surface_normals_ja.tex)。Downloadsの各 `(1)` 付きのファイルと同一。PDF SHA-256 `14c07674e4720583c4e78e7dbb414174a3277f073b32512de54197222f268292`。TeX SHA-256 `518bd006bdc24e1295f05d173b504cf0cf7c58d6da3f14bffa8b57b0a1f1bc37`。
+- WLSの数値コア・参照・回帰テスト・人工形状は利用者提供の `patchnormals-0.1.0.tar.zst` を基にした。アーカイブのSHA-256は `2274eeb2d40b79a589498a6770847b80739b1a3230b176c36a3992e5bbe8d338`。元のMIT表記を保持する。提供された `weighted_patch_demo.ipynb` と `weighted_patch_report.html` は図と結果表示の参照。
+- 可搬3F2Nコアの由来は `fed342cb0175b9c31bbaf4dfe34b6810b0b65661`。C++コアの該当3ファイルを取り込み、ライセンスを保持する。[3F2N fork](https://github.com/yuki-inaho/Three-Filters-to-Normal/tree/fed342cb0175b9c31bbaf4dfe34b6810b0b65661)
+- 人工データと正解を並べるNotebookの構成は [rgbd_sceneflow_sandbox](https://github.com/yuki-inaho/rgbd_sceneflow_sandbox/tree/3c16272cb86fe7003b0802304de82ef9c5be7e5b) を参照した。

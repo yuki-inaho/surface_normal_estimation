@@ -1,0 +1,3 @@
+# Preserve the supplied MIT license and TeX source byte for byte.
+LICENSE whitespace=-blank-at-eof
+docs/theory/weighted_patch_surface_normals_ja.tex whitespace=-blank-at-eof

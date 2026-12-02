@@ -1,0 +1,59 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace patchnormals {
+
+enum class Status : std::uint8_t {
+    ok = 0,
+    invalid_center = 1,
+    insufficient_support = 2,
+    ill_conditioned = 3,
+    nonpositive_fit = 4,
+    numerical_failure = 5,
+};
+
+enum class Kernel { direct, optimized };
+
+// Non-owning arrays. The binding validates their layout and extents before entry.
+struct Input {
+    const double* rho;
+    const double* confidence;
+    const std::uint8_t* valid;
+    const std::int32_t* offsets;
+    const double* spatial_weights;
+    const double* pair_weights;  // nullptr means no per-pixel pair weights.
+    std::size_t height;
+    std::size_t width;
+    std::size_t support_size;
+};
+
+struct Options {
+    double fx;
+    double fy;
+    double cx;
+    double cy;
+    double skew;
+    double range_sigma;
+    double path_sigma;
+    double path_tau;
+    double min_eigen_ratio;
+    int threads;
+    Kernel kernel;
+};
+
+struct Output {
+    double* values;  // (height, width, 10), documented by the Python API.
+    std::uint8_t* status;
+};
+
+// Python-independent entry point; safe to call while the GIL is released.
+// All allocations occur before entering the OpenMP work loop.
+void compute(const Input& input, const Options& options, Output output);
+
+bool openmp_enabled() noexcept;
+int openmp_version() noexcept;
+int available_processors() noexcept;
+
+}  // namespace patchnormals

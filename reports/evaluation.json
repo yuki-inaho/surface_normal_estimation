@@ -1,0 +1,5487 @@
+{
+  "schema_version": 1,
+  "domain": "analytic ground truth at valid input observations; count holes separately",
+  "threads": 4,
+  "scenes": [
+    {
+      "name": "plane",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_settings": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "truth_sha256": "c43cdb9a7451975c770d4033954b69e94172fefc82e436a3a7f380522aff1b0a",
+      "truth_pixels": 76800,
+      "observed_pixels": 76800,
+      "shared_valid_pixels": 75684,
+      "predictions": {
+        "WLS uniform": {
+          "settings": {
+            "config": {
+              "radius": 4,
+              "spatial_sigma": null,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 6.349414847058543e-14,
+                "median": 5.023203391558122e-14,
+                "p95": 1.5885198585658315e-13,
+                "rmse": 7.80344568071332e-14,
+                "max": 3.697900427769776e-13
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 6.349414847058543e-14,
+                "median": 5.023203391558122e-14,
+                "p95": 1.5885198585658315e-13,
+                "rmse": 7.80344568071332e-14,
+                "max": 3.697900427769776e-13
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 6.290133040924488e-14,
+                "median": 4.973948307777501e-14,
+                "p95": 1.5774022906766805e-13,
+                "rmse": 7.723915590501599e-14,
+                "max": 3.0361182459357775e-13
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 6.290133040924488e-14,
+                "median": 4.973948307777501e-14,
+                "p95": 1.5774022906766805e-13,
+                "rmse": 7.723915590501599e-14,
+                "max": 3.0361182459357775e-13
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS Gaussian": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 2.497149469281148e-13,
+                "median": 2.28274591789498e-13,
+                "p95": 4.825821561620815e-13,
+                "rmse": 2.8760259762969456e-13,
+                "max": 1.2758153126550425e-12
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 2.497149469281148e-13,
+                "median": 2.28274591789498e-13,
+                "p95": 4.825821561620815e-13,
+                "rmse": 2.8760259762969456e-13,
+                "max": 1.2758153126550425e-12
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 2.464268452624856e-13,
+                "median": 2.255165501850852e-13,
+                "p95": 4.783707536806998e-13,
+                "rmse": 2.8235786294165795e-13,
+                "max": 9.21398649223187e-13
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 2.464268452624856e-13,
+                "median": 2.255165501850852e-13,
+                "p95": 4.783707536806998e-13,
+                "rmse": 2.8235786294165795e-13,
+                "max": 9.21398649223187e-13
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS path DP": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": 0.025,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 2.4799303612200654e-13,
+                "median": 2.255748485077125e-13,
+                "p95": 4.783306121251381e-13,
+                "rmse": 2.859868546490946e-13,
+                "max": 1.2625375000300414e-12
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 2.4799303612200654e-13,
+                "median": 2.255748485077125e-13,
+                "p95": 4.783306121251381e-13,
+                "rmse": 2.859868546490946e-13,
+                "max": 1.2625375000300414e-12
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 2.4467437864572066e-13,
+                "median": 2.226404472386925e-13,
+                "p95": 4.738416177993496e-13,
+                "rmse": 2.806644084283987e-13,
+                "max": 9.144224836614377e-13
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 2.4467437864572066e-13,
+                "median": 2.226404472386925e-13,
+                "p95": 4.738416177993496e-13,
+                "rmse": 2.806644084283987e-13,
+                "max": 9.144224836614377e-13
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N": {
+          "settings": {
+            "mode": "3f2n",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ curvature": {
+          "settings": {
+            "mode": "3f2n+",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ correlation": {
+          "settings": {
+            "mode": "3f2n+corr",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005055274830474513,
+                "median": 0.0004399492369874151,
+                "p95": 0.0010643299509658605,
+                "rmse": 0.0005808886511380553,
+                "max": 0.0018400120665871954
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ DDM": {
+          "settings": {
+            "mode": "3f2n+ddm",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 0.0005050376338218272,
+                "median": 0.00041535441971095555,
+                "p95": 0.0011426348541912726,
+                "rmse": 0.0005966952610570154,
+                "max": 0.0018400120665871954
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT": {
+          "settings": {
+            "dag_tau_m": null,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 9.90373574449436e-07,
+                "median": 9.886568270080122e-07,
+                "p95": 1.0605862995001094e-06,
+                "rmse": 9.91189628039901e-07,
+                "max": 1.0968943476690685e-06
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 9.90373574449436e-07,
+                "median": 9.886568270080122e-07,
+                "p95": 1.0605862995001094e-06,
+                "rmse": 9.91189628039901e-07,
+                "max": 1.0968943476690685e-06
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 9.90373574449436e-07,
+                "median": 9.886568270080122e-07,
+                "p95": 1.0605862995001094e-06,
+                "rmse": 9.91189628039901e-07,
+                "max": 1.0968943476690685e-06
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 9.90373574449436e-07,
+                "median": 9.886568270080122e-07,
+                "p95": 1.0605862995001094e-06,
+                "rmse": 9.91189628039901e-07,
+                "max": 1.0968943476690685e-06
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT DAG": {
+          "settings": {
+            "dag_tau_m": 0.01,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 2.6404458083465095e-05,
+                "median": 9.891997722546035e-07,
+                "p95": 1.0651151124244818e-06,
+                "rmse": 0.00022646217425135738,
+                "max": 0.002835564250275406
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 2.6404458083465095e-05,
+                "median": 9.891997722546035e-07,
+                "p95": 1.0651151124244818e-06,
+                "rmse": 0.00022646217425135738,
+                "max": 0.002835564250275406
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 2.6404458083465095e-05,
+                "median": 9.891997722546035e-07,
+                "p95": 1.0651151124244818e-06,
+                "rmse": 0.00022646217425135738,
+                "max": 0.002835564250275406
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 2.6404458083465095e-05,
+                "median": 9.891997722546035e-07,
+                "p95": 1.0651151124244818e-06,
+                "rmse": 0.00022646217425135738,
+                "max": 0.002835564250275406
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "Cross product": {
+          "settings": {},
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 1.2361240981547944e-12,
+                "median": 1.1878360678883386e-12,
+                "p95": 2.284871963705474e-12,
+                "rmse": 1.3650322693911114e-12,
+                "max": 3.540746522871614e-12
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 1.2361240981547944e-12,
+                "median": 1.1878360678883386e-12,
+                "p95": 2.284871963705474e-12,
+                "rmse": 1.3650322693911114e-12,
+                "max": 3.540746522871614e-12
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 1.2361240981547944e-12,
+                "median": 1.1878360678883386e-12,
+                "p95": 2.284871963705474e-12,
+                "rmse": 1.3650322693911114e-12,
+                "max": 3.540746522871614e-12
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 1.2361240981547944e-12,
+                "median": 1.1878360678883386e-12,
+                "p95": 2.284871963705474e-12,
+                "rmse": 1.3650322693911114e-12,
+                "max": 3.540746522871614e-12
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "Radius PCA 25 mm": {
+          "settings": {
+            "radius_m": 0.025,
+            "depth_sigma_m": null,
+            "min_gap": 1e-06,
+            "kernel": "auto"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 1.1436969285445935e-13,
+                "median": 1.0444067738326559e-13,
+                "p95": 2.3693739842717323e-13,
+                "rmse": 1.3195279046087675e-13,
+                "max": 8.681767370028028e-13
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 1.1436969285445935e-13,
+                "median": 1.0444067738326559e-13,
+                "p95": 2.3693739842717323e-13,
+                "rmse": 1.3195279046087675e-13,
+                "max": 8.681767370028028e-13
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 1.1359197911142677e-13,
+                "median": 1.0390397745730936e-13,
+                "p95": 2.3457553092844893e-13,
+                "rmse": 1.3082590278899995e-13,
+                "max": 4.2408410888439465e-13
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 1.1359197911142677e-13,
+                "median": 1.0390397745730936e-13,
+                "p95": 2.3457553092844893e-13,
+                "rmse": 1.3082590278899995e-13,
+                "max": 4.2408410888439465e-13
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "step",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_settings": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        }
+      },
+      "depth_sha256": "f3a76744a6d95ae40b8b7525647f1c740de5f5f8190cea6815ee97e413da3fa6",
+      "truth_sha256": "0bd2e51685d71230c7014d8f1882fd500367de3091c31fe86a26ec6ec07f3ccd",
+      "truth_pixels": 76800,
+      "observed_pixels": 76800,
+      "shared_valid_pixels": 75684,
+      "predictions": {
+        "WLS uniform": {
+          "settings": {
+            "config": {
+              "radius": 4,
+              "spatial_sigma": null,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 2.2664302543984935,
+                "median": 2.1131789689265042e-11,
+                "p95": 1.2612696930291407e-10,
+                "rmse": 14.428577749887312,
+                "max": 102.17447138939818
+              },
+              "boundary": {
+                "count": 1920,
+                "mean": 90.65721017464953,
+                "median": 90.18298696652052,
+                "p95": 101.9735604020201,
+                "rmse": 91.25433817294237,
+                "max": 102.17447138939818
+              },
+              "interior": {
+                "count": 74880,
+                "mean": 3.3082276197373546e-11,
+                "median": 2.0038301263653527e-11,
+                "p95": 1.0062999895065795e-10,
+                "rmse": 5.6883793521572344e-11,
+                "max": 1.5804730052138184e-09
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 2.2806962606378174,
+                "median": 2.0969848549298135e-11,
+                "p95": 1.1960538580328704e-10,
+                "rmse": 14.473950086322825,
+                "max": 102.17352694794322
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 90.65767635913065,
+                "median": 90.18446280263652,
+                "p95": 101.973075474796,
+                "rmse": 91.25478308713049,
+                "max": 102.17352694794322
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 3.155068966058246e-11,
+                "median": 1.9921707810316885e-11,
+                "p95": 9.804969194314934e-11,
+                "rmse": 4.810874146200804e-11,
+                "max": 9.009273901274473e-10
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1920,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 74880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS Gaussian": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 1.1510283385532105,
+                "median": 3.398870360780408e-13,
+                "p95": 8.780363591832015e-13,
+                "rmse": 10.36014263620169,
+                "max": 102.96577259160023
+              },
+              "boundary": {
+                "count": 1920,
+                "mean": 46.04113354211354,
+                "median": 40.374510456427224,
+                "p95": 102.8687028884124,
+                "rmse": 65.52329522923709,
+                "max": 102.96577259160023
+              },
+              "interior": {
+                "count": 74880,
+                "mean": 3.8178707133091666e-13,
+                "median": 3.35863270680659e-13,
+                "p95": 8.193847236722506e-13,
+                "rmse": 4.520074692871855e-13,
+                "max": 3.4877492491525453e-12
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 1.1582705304462508,
+                "median": 3.3724473556892176e-13,
+                "p95": 8.594250524620645e-13,
+                "rmse": 10.392696609134909,
+                "max": 102.96528784996623
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 46.041253585223885,
+                "median": 40.37579350605752,
+                "p95": 102.86847133425007,
+                "rmse": 65.52345897980805,
+                "max": 102.96528784996623
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 3.7635814725293704e-13,
+                "median": 3.33346722003764e-13,
+                "p95": 8.023989139473168e-13,
+                "rmse": 4.4134071863499415e-13,
+                "max": 2.0120390165339173e-12
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1920,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 74880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS path DP": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": 0.025,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 3.057417281787125e-13,
+                "median": 2.763860442267814e-13,
+                "p95": 6.19136033606036e-13,
+                "rmse": 3.5465628422562574e-13,
+                "max": 2.447724363690051e-12
+              },
+              "boundary": {
+                "count": 1920,
+                "mean": 3.407331158611565e-13,
+                "median": 2.9957697446539075e-13,
+                "p95": 7.622107267422592e-13,
+                "rmse": 4.065220464420979e-13,
+                "max": 2.0184273690646023e-12
+              },
+              "interior": {
+                "count": 74880,
+                "mean": 3.04844513109932e-13,
+                "median": 2.758359497683302e-13,
+                "p95": 6.160951196668045e-13,
+                "rmse": 3.5322626667821106e-13,
+                "max": 2.447724363690051e-12
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 3.0175086233614134e-13,
+                "median": 2.7445993962866604e-13,
+                "p95": 6.077901074105216e-13,
+                "rmse": 3.4748733584065514e-13,
+                "max": 1.8868365882313687e-12
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 3.3700644342954416e-13,
+                "median": 2.98624955363783e-13,
+                "p95": 7.501123846010143e-13,
+                "rmse": 4.00105678484835e-13,
+                "max": 1.8868365882313687e-12
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 3.0084104088856967e-13,
+                "median": 2.738543068645213e-13,
+                "p95": 6.03906956400947e-13,
+                "rmse": 3.4602355044548094e-13,
+                "max": 1.8707374023400627e-12
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1920,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 74880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N": {
+          "settings": {
+            "mode": "3f2n",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.5851428879398568,
+                "median": 0.0004369891307202845,
+                "p95": 0.0009474523434299755,
+                "rmse": 7.419146217543217,
+                "max": 103.47463344666158
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.240787693880037,
+                "median": 0.0005658879674231938,
+                "p95": 103.45858468426268,
+                "rmse": 46.77593696886623,
+                "max": 103.47463344666158
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048108649623922596,
+                "median": 0.0004349569409572941,
+                "p95": 0.0009284389465752331,
+                "rmse": 0.0005547859789270529,
+                "max": 0.0018530653574806944
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.5851428879398568,
+                "median": 0.0004369891307202845,
+                "p95": 0.0009474523434299755,
+                "rmse": 7.419146217543217,
+                "max": 103.47463344666158
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.240787693880037,
+                "median": 0.0005658879674231938,
+                "p95": 103.45858468426268,
+                "rmse": 46.77593696886623,
+                "max": 103.47463344666158
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048108649623922596,
+                "median": 0.0004349569409572941,
+                "p95": 0.0009284389465752331,
+                "rmse": 0.0005547859789270529,
+                "max": 0.0018530653574806944
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1904,
+                "missing_count": 16,
+                "coverage": 0.9916666666666667
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 73780,
+                "missing_count": 1100,
+                "coverage": 0.9853098290598291
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ curvature": {
+          "settings": {
+            "mode": "3f2n+",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0004863432100766489,
+                "median": 0.00043046112394310555,
+                "p95": 0.0009780402980669328,
+                "rmse": 0.0005647150540545955,
+                "max": 0.0018530653574806944
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 0.0004515616843404928,
+                "median": 0.0003820583156567315,
+                "p95": 0.0009015065484648461,
+                "rmse": 0.0005236129273847717,
+                "max": 0.0014561248217551952
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048724079783758187,
+                "median": 0.00043233042742850245,
+                "p95": 0.0009793314920213839,
+                "rmse": 0.0005657362298922492,
+                "max": 0.0018530653574806944
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.0004863432100766489,
+                "median": 0.00043046112394310555,
+                "p95": 0.0009780402980669328,
+                "rmse": 0.0005647150540545955,
+                "max": 0.0018530653574806944
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 0.0004515616843404928,
+                "median": 0.0003820583156567315,
+                "p95": 0.0009015065484648461,
+                "rmse": 0.0005236129273847717,
+                "max": 0.0014561248217551952
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048724079783758187,
+                "median": 0.00043233042742850245,
+                "p95": 0.0009793314920213839,
+                "rmse": 0.0005657362298922492,
+                "max": 0.0018530653574806944
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1904,
+                "missing_count": 16,
+                "coverage": 0.9916666666666667
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 73780,
+                "missing_count": 1100,
+                "coverage": 0.9853098290598291
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ correlation": {
+          "settings": {
+            "mode": "3f2n+corr",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.584001271780009,
+                "median": 0.0004369891307202845,
+                "p95": 0.0009474523434299755,
+                "rmse": 7.403239665161043,
+                "max": 103.20923796502365
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.195408451526095,
+                "median": 0.0005658879674231938,
+                "p95": 103.12252946568458,
+                "rmse": 46.67564997170187,
+                "max": 103.20923796502365
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048108649623922596,
+                "median": 0.0004349569409572941,
+                "p95": 0.0009284389465752331,
+                "rmse": 0.0005547859789270529,
+                "max": 0.0018530653574806944
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.584001271780009,
+                "median": 0.0004369891307202845,
+                "p95": 0.0009474523434299755,
+                "rmse": 7.403239665161043,
+                "max": 103.20923796502365
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.195408451526095,
+                "median": 0.0005658879674231938,
+                "p95": 103.12252946568458,
+                "rmse": 46.67564997170187,
+                "max": 103.20923796502365
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048108649623922596,
+                "median": 0.0004349569409572941,
+                "p95": 0.0009284389465752331,
+                "rmse": 0.0005547859789270529,
+                "max": 0.0018530653574806944
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1904,
+                "missing_count": 16,
+                "coverage": 0.9916666666666667
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 73780,
+                "missing_count": 1100,
+                "coverage": 0.9853098290598291
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ DDM": {
+          "settings": {
+            "mode": "3f2n+ddm",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.00048595400672444395,
+                "median": 0.00043034511292978954,
+                "p95": 0.0009774481123520852,
+                "rmse": 0.0005643680922887299,
+                "max": 0.0018530653574806944
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 0.00043609085109034494,
+                "median": 0.00037345647582791004,
+                "p95": 0.0008729452191004899,
+                "rmse": 0.0005085257983666539,
+                "max": 0.0014561248217551952
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048724079783758187,
+                "median": 0.00043233042742850245,
+                "p95": 0.0009793314920213839,
+                "rmse": 0.0005657362298922492,
+                "max": 0.0018530653574806944
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.00048595400672444395,
+                "median": 0.00043034511292978954,
+                "p95": 0.0009774481123520852,
+                "rmse": 0.0005643680922887299,
+                "max": 0.0018530653574806944
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 0.00043609085109034494,
+                "median": 0.00037345647582791004,
+                "p95": 0.0008729452191004899,
+                "rmse": 0.0005085257983666539,
+                "max": 0.0014561248217551952
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 0.00048724079783758187,
+                "median": 0.00043233042742850245,
+                "p95": 0.0009793314920213839,
+                "rmse": 0.0005657362298922492,
+                "max": 0.0018530653574806944
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1904,
+                "missing_count": 16,
+                "coverage": 0.9916666666666667
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 73780,
+                "missing_count": 1100,
+                "coverage": 0.9853098290598291
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT": {
+          "settings": {
+            "dag_tau_m": null,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.5839578992245741,
+                "median": 7.506792037437623e-06,
+                "p95": 9.240609234105143e-06,
+                "rmse": 7.406106787818647,
+                "max": 102.90890237389789
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.21214161104225,
+                "median": 8.636612719267877e-06,
+                "p95": 102.88123385028945,
+                "rmse": 46.69372662000083,
+                "max": 102.90890237389789
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 4.771177666380629e-06,
+                "median": 4.275711205893535e-06,
+                "p95": 9.188529680187063e-06,
+                "rmse": 6.053621759430968e-06,
+                "max": 9.829854307822742e-06
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.5839578992245741,
+                "median": 7.506792037437623e-06,
+                "p95": 9.240609234105143e-06,
+                "rmse": 7.406106787818647,
+                "max": 102.90890237389789
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.21214161104225,
+                "median": 8.636612719267877e-06,
+                "p95": 102.88123385028945,
+                "rmse": 46.69372662000083,
+                "max": 102.90890237389789
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 4.771177666380629e-06,
+                "median": 4.275711205893535e-06,
+                "p95": 9.188529680187063e-06,
+                "rmse": 6.053621759430968e-06,
+                "max": 9.829854307822742e-06
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1904,
+                "missing_count": 16,
+                "coverage": 0.9916666666666667
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 73780,
+                "missing_count": 1100,
+                "coverage": 0.9853098290598291
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT DAG": {
+          "settings": {
+            "dag_tau_m": 0.01,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.00015987198986441688,
+                "median": 7.619835188647846e-06,
+                "p95": 9.371119115389948e-06,
+                "rmse": 0.0011222159572517121,
+                "max": 0.012880964821906968
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 0.0032562171433836206,
+                "median": 0.0024415855906443503,
+                "p95": 0.010804806742930634,
+                "rmse": 0.005364007421929232,
+                "max": 0.012188463789699875
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 7.996630848327614e-05,
+                "median": 7.56119042134049e-06,
+                "p95": 9.262185211749417e-06,
+                "rmse": 0.0007411817660871153,
+                "max": 0.012880964821906968
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.00015987198986441688,
+                "median": 7.619835188647846e-06,
+                "p95": 9.371119115389948e-06,
+                "rmse": 0.0011222159572517121,
+                "max": 0.012880964821906968
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 0.0032562171433836206,
+                "median": 0.0024415855906443503,
+                "p95": 0.010804806742930634,
+                "rmse": 0.005364007421929232,
+                "max": 0.012188463789699875
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 7.996630848327614e-05,
+                "median": 7.56119042134049e-06,
+                "p95": 9.262185211749417e-06,
+                "rmse": 0.0007411817660871153,
+                "max": 0.012880964821906968
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1904,
+                "missing_count": 16,
+                "coverage": 0.9916666666666667
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 73780,
+                "missing_count": 1100,
+                "coverage": 0.9853098290598291
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "Cross product": {
+          "settings": {},
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 0.5839647522818802,
+                "median": 1.0901269634557385e-12,
+                "p95": 2.278718759925441e-12,
+                "rmse": 7.407811939253712,
+                "max": 103.10671322955086
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.212598903159808,
+                "median": 1.095563683706564e-12,
+                "p95": 103.06713062658747,
+                "rmse": 46.704477190759306,
+                "max": 103.10671322955086
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 1.1594293679089454e-12,
+                "median": 1.090003347206281e-12,
+                "p95": 2.230995749868095e-12,
+                "rmse": 1.3036279783902062e-12,
+                "max": 4.058057510385864e-12
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 0.5839647522818802,
+                "median": 1.0901269634557385e-12,
+                "p95": 2.278718759925441e-12,
+                "rmse": 7.407811939253712,
+                "max": 103.10671322955086
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 23.212598903159808,
+                "median": 1.095563683706564e-12,
+                "p95": 103.06713062658747,
+                "rmse": 46.704477190759306,
+                "max": 103.10671322955086
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 1.1594293679089454e-12,
+                "median": 1.090003347206281e-12,
+                "p95": 2.230995749868095e-12,
+                "rmse": 1.3036279783902062e-12,
+                "max": 4.058057510385864e-12
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1904,
+                "missing_count": 16,
+                "coverage": 0.9916666666666667
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 73780,
+                "missing_count": 1100,
+                "coverage": 0.9853098290598291
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "Radius PCA 25 mm": {
+          "settings": {
+            "radius_m": 0.025,
+            "depth_sigma_m": null,
+            "min_gap": 1e-06,
+            "kernel": "auto"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 1.291820894907802e-13,
+                "median": 8.333941987364302e-14,
+                "p95": 3.61067241181635e-13,
+                "rmse": 1.7738570361892074e-13,
+                "max": 1.698829539816978e-12
+              },
+              "boundary": {
+                "count": 1920,
+                "mean": 1.7585837928518338e-13,
+                "median": 1.1458451043985565e-13,
+                "p95": 4.674956483818371e-13,
+                "rmse": 2.4548542949696415e-13,
+                "max": 1.5585480604540812e-12
+              },
+              "interior": {
+                "count": 74880,
+                "mean": 1.27985261547334e-13,
+                "median": 8.261413409749822e-14,
+                "p95": 3.571267327297857e-13,
+                "rmse": 1.752920213960835e-13,
+                "max": 1.698829539816978e-12
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 1.2681438529132487e-13,
+                "median": 8.257813335132249e-14,
+                "p95": 3.539033953897097e-13,
+                "rmse": 1.7148217142322565e-13,
+                "max": 1.5585480604540812e-12
+              },
+              "boundary": {
+                "count": 1904,
+                "mean": 1.746996372546092e-13,
+                "median": 1.1404449118108116e-13,
+                "p95": 4.666448183500031e-13,
+                "rmse": 2.437966848286533e-13,
+                "max": 1.5585480604540812e-12
+              },
+              "interior": {
+                "count": 73780,
+                "mean": 1.2557863685356267e-13,
+                "median": 8.188094648680876e-14,
+                "p95": 3.5086174080858566e-13,
+                "rmse": 1.6920741593818605e-13,
+                "max": 1.18937144250881e-12
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 1920,
+                "prediction_count": 1920,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 74880,
+                "prediction_count": 74880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "sphere",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_settings": {
+        "kind": "sphere",
+        "center": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "radius": 0.75,
+        "boundary_width": 4,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "b5f4f05e9392e3f76a1c8b424a000f91b77cb56862b25af98ace33b4c8888559",
+      "truth_sha256": "eabba2802972877d2da60ad5c3b1f66129f314c8e7f29417c4548a4aff490144",
+      "truth_pixels": 21472,
+      "observed_pixels": 21472,
+      "shared_valid_pixels": 21008,
+      "predictions": {
+        "WLS uniform": {
+          "settings": {
+            "config": {
+              "radius": 4,
+              "spatial_sigma": null,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21472,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21472,
+                "mean": 0.5127207901951569,
+                "median": 0.12406457371883235,
+                "p95": 2.079445579929155,
+                "rmse": 1.2394883061578286,
+                "max": 10.46110916331036
+              },
+              "boundary": {
+                "count": 2592,
+                "mean": 2.611491596536234,
+                "median": 1.7349922364455723,
+                "p95": 7.690450374759853,
+                "rmse": 3.403484028227423,
+                "max": 10.46110916331036
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.22458445915511083,
+                "median": 0.09864358605821383,
+                "p95": 0.9263263870785143,
+                "rmse": 0.3961644287908397,
+                "max": 2.7888608043501795
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.37769510334429995,
+                "median": 0.11819742982154026,
+                "p95": 1.6792585222861127,
+                "rmse": 0.7293420397041548,
+                "max": 4.575075616313007
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 1.7361203675792103,
+                "median": 1.5659673773894658,
+                "p95": 3.7580647992771943,
+                "rmse": 1.964421113167175,
+                "max": 4.575075616313007
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.22458445915511083,
+                "median": 0.09864358605821383,
+                "p95": 0.9263263870785143,
+                "rmse": 0.3961644287908397,
+                "max": 2.7888608043501795
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21472,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2592,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21472,
+            55328,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS Gaussian": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21472,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21472,
+                "mean": 0.20786082442130854,
+                "median": 0.029308830177629953,
+                "p95": 1.0345987056959964,
+                "rmse": 0.6687031711455,
+                "max": 6.624721108541769
+              },
+              "boundary": {
+                "count": 2592,
+                "mean": 1.3675350545358256,
+                "median": 0.8177477860389313,
+                "p95": 4.423538771509598,
+                "rmse": 1.912745180525663,
+                "max": 6.624721108541769
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.04865131147338335,
+                "median": 0.023489065039965763,
+                "p95": 0.1935240531248236,
+                "rmse": 0.07920017112393704,
+                "max": 0.41844038874048456
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.128151073141201,
+                "median": 0.028126429205457208,
+                "p95": 0.7036402887753563,
+                "rmse": 0.3151481996572615,
+                "max": 2.87902906977281
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.8334873044797335,
+                "median": 0.6990526609330467,
+                "p95": 1.796807496474401,
+                "rmse": 0.9616843616700567,
+                "max": 2.87902906977281
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.04865131147338335,
+                "median": 0.023489065039965763,
+                "p95": 0.1935240531248236,
+                "rmse": 0.07920017112393704,
+                "max": 0.41844038874048456
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21472,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2592,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21472,
+            55328,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS path DP": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": 0.025,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21472,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21472,
+                "mean": 0.20404060615896216,
+                "median": 0.029259250351797352,
+                "p95": 0.9971855476587945,
+                "rmse": 0.6588734005292503,
+                "max": 6.527859421805693
+              },
+              "boundary": {
+                "count": 2592,
+                "mean": 1.3376178969013572,
+                "median": 0.7990006677213104,
+                "p95": 4.406609770655242,
+                "rmse": 1.884442779197427,
+                "max": 6.527859421805693
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.04841389336212486,
+                "median": 0.023454482630306688,
+                "p95": 0.19215441931391022,
+                "rmse": 0.07864863219305739,
+                "max": 0.41303228654304774
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.12491040487295506,
+                "median": 0.028080421810106337,
+                "p95": 0.6808509338053179,
+                "rmse": 0.30271025185306316,
+                "max": 2.606168777819665
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.8036012588788171,
+                "median": 0.6683698145428811,
+                "p95": 1.7148808883078035,
+                "rmse": 0.9218148344452372,
+                "max": 2.606168777819665
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.04841389336212486,
+                "median": 0.023454482630306688,
+                "p95": 0.19215441931391022,
+                "rmse": 0.07864863219305739,
+                "max": 0.41303228654304774
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21472,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2592,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21472,
+            55328,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N": {
+          "settings": {
+            "mode": "3f2n",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21008,
+            "missing_count": 464,
+            "coverage": 0.9783904619970194,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21008,
+                "mean": 0.07597565884131878,
+                "median": 0.00452160110182507,
+                "p95": 0.39487356730560763,
+                "rmse": 0.28395927272311183,
+                "max": 4.059071942673228
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.454662014370057,
+                "median": 0.1627388101955058,
+                "p95": 1.6665606659519532,
+                "rmse": 0.8312489352043428,
+                "max": 4.059071942673228
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.033293213684266076,
+                "median": 0.003943895524634471,
+                "p95": 0.317567551958657,
+                "rmse": 0.10881218873883312,
+                "max": 1.0708906792369863
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.07597565884131878,
+                "median": 0.00452160110182507,
+                "p95": 0.39487356730560763,
+                "rmse": 0.28395927272311183,
+                "max": 4.059071942673228
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.454662014370057,
+                "median": 0.1627388101955058,
+                "p95": 1.6665606659519532,
+                "rmse": 0.8312489352043428,
+                "max": 4.059071942673228
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.033293213684266076,
+                "median": 0.003943895524634471,
+                "p95": 0.317567551958657,
+                "rmse": 0.10881218873883312,
+                "max": 1.0708906792369863
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21008,
+                "missing_count": 464,
+                "coverage": 0.9783904619970194
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2128,
+                "missing_count": 464,
+                "coverage": 0.8209876543209876
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21008,
+            55328,
+            464,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ curvature": {
+          "settings": {
+            "mode": "3f2n+",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21008,
+            "missing_count": 464,
+            "coverage": 0.9783904619970194,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21008,
+                "mean": 0.8998362871163526,
+                "median": 0.7393807192625718,
+                "p95": 1.933115044704521,
+                "rmse": 1.0199835377187316,
+                "max": 3.200415091145429
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 2.0016398439495813,
+                "median": 1.9237903023984506,
+                "p95": 3.033143426417606,
+                "rmse": 2.066408712781167,
+                "max": 3.200415091145429
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.775649954015658,
+                "median": 0.7058507746168227,
+                "p95": 1.3241599056966262,
+                "rmse": 0.8224009522701413,
+                "max": 1.7566689092902525
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.8998362871163526,
+                "median": 0.7393807192625718,
+                "p95": 1.933115044704521,
+                "rmse": 1.0199835377187316,
+                "max": 3.200415091145429
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 2.0016398439495813,
+                "median": 1.9237903023984506,
+                "p95": 3.033143426417606,
+                "rmse": 2.066408712781167,
+                "max": 3.200415091145429
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.775649954015658,
+                "median": 0.7058507746168227,
+                "p95": 1.3241599056966262,
+                "rmse": 0.8224009522701413,
+                "max": 1.7566689092902525
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21008,
+                "missing_count": 464,
+                "coverage": 0.9783904619970194
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2128,
+                "missing_count": 464,
+                "coverage": 0.8209876543209876
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21008,
+            55328,
+            464,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ correlation": {
+          "settings": {
+            "mode": "3f2n+corr",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21008,
+            "missing_count": 464,
+            "coverage": 0.9783904619970194,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21008,
+                "mean": 0.10870945179806105,
+                "median": 0.00452160110182507,
+                "p95": 0.7810578909735626,
+                "rmse": 0.38370346619421236,
+                "max": 4.7819377695363725
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.5175397747452781,
+                "median": 0.1627388101955058,
+                "p95": 2.4312549710398157,
+                "rmse": 0.9994541062586028,
+                "max": 4.7819377695363725
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.06262942387265436,
+                "median": 0.003943895524634471,
+                "p95": 0.7543919844836785,
+                "rmse": 0.22634904726075855,
+                "max": 2.3376965120250968
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.10870945179806105,
+                "median": 0.00452160110182507,
+                "p95": 0.7810578909735626,
+                "rmse": 0.38370346619421236,
+                "max": 4.7819377695363725
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.5175397747452781,
+                "median": 0.1627388101955058,
+                "p95": 2.4312549710398157,
+                "rmse": 0.9994541062586028,
+                "max": 4.7819377695363725
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.06262942387265436,
+                "median": 0.003943895524634471,
+                "p95": 0.7543919844836785,
+                "rmse": 0.22634904726075855,
+                "max": 2.3376965120250968
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21008,
+                "missing_count": 464,
+                "coverage": 0.9783904619970194
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2128,
+                "missing_count": 464,
+                "coverage": 0.8209876543209876
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21008,
+            55328,
+            464,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ DDM": {
+          "settings": {
+            "mode": "3f2n+ddm",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21008,
+            "missing_count": 464,
+            "coverage": 0.9783904619970194,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21008,
+                "mean": 0.8998362871163526,
+                "median": 0.7393807192625718,
+                "p95": 1.933115044704521,
+                "rmse": 1.0199835377187316,
+                "max": 3.200415091145429
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 2.0016398439495813,
+                "median": 1.9237903023984506,
+                "p95": 3.033143426417606,
+                "rmse": 2.066408712781167,
+                "max": 3.200415091145429
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.775649954015658,
+                "median": 0.7058507746168227,
+                "p95": 1.3241599056966262,
+                "rmse": 0.8224009522701413,
+                "max": 1.7566689092902525
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.8998362871163526,
+                "median": 0.7393807192625718,
+                "p95": 1.933115044704521,
+                "rmse": 1.0199835377187316,
+                "max": 3.200415091145429
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 2.0016398439495813,
+                "median": 1.9237903023984506,
+                "p95": 3.033143426417606,
+                "rmse": 2.066408712781167,
+                "max": 3.200415091145429
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.775649954015658,
+                "median": 0.7058507746168227,
+                "p95": 1.3241599056966262,
+                "rmse": 0.8224009522701413,
+                "max": 1.7566689092902525
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21008,
+                "missing_count": 464,
+                "coverage": 0.9783904619970194
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2128,
+                "missing_count": 464,
+                "coverage": 0.8209876543209876
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21008,
+            55328,
+            464,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT": {
+          "settings": {
+            "dag_tau_m": null,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21008,
+            "missing_count": 464,
+            "coverage": 0.9783904619970194,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21008,
+                "mean": 0.06358596589278226,
+                "median": 0.007667632650779811,
+                "p95": 0.22808071190168608,
+                "rmse": 0.28939260179411,
+                "max": 4.701125004204023
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.5069832483816861,
+                "median": 0.22642361061091576,
+                "p95": 1.8913349759669864,
+                "rmse": 0.9067047490096022,
+                "max": 4.701125004204023
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.013609831510558347,
+                "median": 0.006408175093430593,
+                "p95": 0.05261216961458114,
+                "rmse": 0.022924537760001872,
+                "max": 0.13877389881959226
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.06358596589278226,
+                "median": 0.007667632650779811,
+                "p95": 0.22808071190168608,
+                "rmse": 0.28939260179411,
+                "max": 4.701125004204023
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.5069832483816861,
+                "median": 0.22642361061091576,
+                "p95": 1.8913349759669864,
+                "rmse": 0.9067047490096022,
+                "max": 4.701125004204023
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.013609831510558347,
+                "median": 0.006408175093430593,
+                "p95": 0.05261216961458114,
+                "rmse": 0.022924537760001872,
+                "max": 0.13877389881959226
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21008,
+                "missing_count": 464,
+                "coverage": 0.9783904619970194
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2128,
+                "missing_count": 464,
+                "coverage": 0.8209876543209876
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21008,
+            55328,
+            464,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT DAG": {
+          "settings": {
+            "dag_tau_m": 0.01,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21200,
+            "missing_count": 272,
+            "coverage": 0.9873323397913562,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21200,
+                "mean": 0.10146796122996822,
+                "median": 0.006989066741972835,
+                "p95": 0.4777628801311606,
+                "rmse": 0.41816982851587825,
+                "max": 3.265919065997419
+              },
+              "boundary": {
+                "count": 2320,
+                "mean": 0.8535495296170711,
+                "median": 0.34580576303943605,
+                "p95": 2.4144584403113067,
+                "rmse": 1.2636089292347576,
+                "max": 3.265919065997419
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.009051158334942863,
+                "median": 0.0059524776458203185,
+                "p95": 0.02734869811228149,
+                "rmse": 0.01217339368379443,
+                "max": 0.031821480774827986
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.07973396287421536,
+                "median": 0.0068706315727671274,
+                "p95": 0.2443649149644879,
+                "rmse": 0.343637358607979,
+                "max": 2.4294519189236996
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.7068445595384375,
+                "median": 0.21957566628807598,
+                "p95": 2.171423239760313,
+                "rmse": 1.079100449515174,
+                "max": 2.4294519189236996
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.009051158334942863,
+                "median": 0.0059524776458203185,
+                "p95": 0.02734869811228149,
+                "rmse": 0.01217339368379443,
+                "max": 0.031821480774827986
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21200,
+                "missing_count": 272,
+                "coverage": 0.9873323397913562
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2320,
+                "missing_count": 272,
+                "coverage": 0.8950617283950617
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21200,
+            55328,
+            272,
+            0,
+            0,
+            0
+          ]
+        },
+        "Cross product": {
+          "settings": {},
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21008,
+            "missing_count": 464,
+            "coverage": 0.9783904619970194,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21008,
+                "mean": 0.060092755049117035,
+                "median": 0.0066799213704075424,
+                "p95": 0.2150500510138109,
+                "rmse": 0.27950834182614714,
+                "max": 4.572860419587669
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.48506232787414705,
+                "median": 0.2138705785034795,
+                "p95": 1.820933990713817,
+                "rmse": 0.8760147844336094,
+                "max": 4.572860419587669
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.012193642179855179,
+                "median": 0.005572000387563389,
+                "p95": 0.04784778261798805,
+                "rmse": 0.020861893080513314,
+                "max": 0.1290008368007604
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 0.060092755049117035,
+                "median": 0.0066799213704075424,
+                "p95": 0.2150500510138109,
+                "rmse": 0.27950834182614714,
+                "max": 4.572860419587669
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 0.48506232787414705,
+                "median": 0.2138705785034795,
+                "p95": 1.820933990713817,
+                "rmse": 0.8760147844336094,
+                "max": 4.572860419587669
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.012193642179855179,
+                "median": 0.005572000387563389,
+                "p95": 0.04784778261798805,
+                "rmse": 0.020861893080513314,
+                "max": 0.1290008368007604
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21008,
+                "missing_count": 464,
+                "coverage": 0.9783904619970194
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2128,
+                "missing_count": 464,
+                "coverage": 0.8209876543209876
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21008,
+            55328,
+            464,
+            0,
+            0,
+            0
+          ]
+        },
+        "Radius PCA 25 mm": {
+          "settings": {
+            "radius_m": 0.025,
+            "depth_sigma_m": null,
+            "min_gap": 1e-06,
+            "kernel": "auto"
+          },
+          "metrics": {
+            "truth_count": 21472,
+            "prediction_count": 21304,
+            "missing_count": 168,
+            "coverage": 0.9921758569299552,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 21304,
+                "mean": 3.233117861843923,
+                "median": 0.04515609983721597,
+                "p95": 0.40463166331530587,
+                "rmse": 22.366404019536972,
+                "max": 177.10147429623268
+              },
+              "boundary": {
+                "count": 2424,
+                "mean": 27.992319939025684,
+                "median": 0.20875747370253497,
+                "p95": 170.83516800623693,
+                "rmse": 66.30685104390751,
+                "max": 177.10147429623268
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.05428810362948506,
+                "median": 0.040010301421159064,
+                "p95": 0.16219937696704675,
+                "rmse": 0.07266275670900027,
+                "max": 0.4618642442246967
+              }
+            },
+            "common": {
+              "all": {
+                "count": 21008,
+                "mean": 2.0494277171688546,
+                "median": 0.044313240616808414,
+                "p95": 0.24579092886541465,
+                "rmse": 17.429031248254127,
+                "max": 170.83516800634288
+              },
+              "boundary": {
+                "count": 2128,
+                "mean": 19.75066639368356,
+                "median": 0.1782106345497575,
+                "p95": 167.38144579773314,
+                "rmse": 54.76163410347055,
+                "max": 170.83516800634288
+              },
+              "interior": {
+                "count": 18880,
+                "mean": 0.05428810362948506,
+                "median": 0.040010301421159064,
+                "p95": 0.16219937696704675,
+                "rmse": 0.07266275670900027,
+                "max": 0.4618642442246967
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 21472,
+                "prediction_count": 21304,
+                "missing_count": 168,
+                "coverage": 0.9921758569299552
+              },
+              "boundary": {
+                "truth_count": 2592,
+                "prediction_count": 2424,
+                "missing_count": 168,
+                "coverage": 0.9351851851851852
+              },
+              "interior": {
+                "truth_count": 18880,
+                "prediction_count": 18880,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            21304,
+            55328,
+            168,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "noisy_plane",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_settings": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre",
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.0,
+          "seed": 20261202,
+          "missing_count": 0,
+          "observed_count": 76800
+        }
+      },
+      "depth_sha256": "c3f182c7ce8880a084d89209fcc28eda0e23180b37aeb647755a484fae88636a",
+      "truth_sha256": "c43cdb9a7451975c770d4033954b69e94172fefc82e436a3a7f380522aff1b0a",
+      "truth_pixels": 76800,
+      "observed_pixels": 76800,
+      "shared_valid_pixels": 75684,
+      "predictions": {
+        "WLS uniform": {
+          "settings": {
+            "config": {
+              "radius": 4,
+              "spatial_sigma": null,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 1.487319743685071,
+                "median": 1.3688276797364178,
+                "p95": 2.9962508869634696,
+                "rmse": 1.7051657643347324,
+                "max": 9.894614125879347
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 1.487319743685071,
+                "median": 1.3688276797364178,
+                "p95": 2.9962508869634696,
+                "rmse": 1.7051657643347324,
+                "max": 9.894614125879347
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 1.46753092722897,
+                "median": 1.3599022054150471,
+                "p95": 2.942133602299373,
+                "rmse": 1.6724471379867814,
+                "max": 8.953248599571555
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 1.46753092722897,
+                "median": 1.3599022054150471,
+                "p95": 2.942133602299373,
+                "rmse": 1.6724471379867814,
+                "max": 8.953248599571555
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS Gaussian": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 5.361989865699178,
+                "median": 4.97999029464464,
+                "p95": 10.658402827556698,
+                "rmse": 6.10968940216624,
+                "max": 31.512214572824675
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 5.361989865699178,
+                "median": 4.97999029464464,
+                "p95": 10.658402827556698,
+                "rmse": 6.10968940216624,
+                "max": 31.512214572824675
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 5.301223843151357,
+                "median": 4.951967372481557,
+                "p95": 10.499760635263884,
+                "rmse": 6.009190396282438,
+                "max": 22.69237618994359
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 5.301223843151357,
+                "median": 4.951967372481557,
+                "p95": 10.499760635263884,
+                "rmse": 6.009190396282438,
+                "max": 22.69237618994359
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS path DP": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": 0.025,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 5.361391837401719,
+                "median": 4.980083417594814,
+                "p95": 10.65608898195743,
+                "rmse": 6.1089979757112305,
+                "max": 31.533086214995848
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 5.361391837401719,
+                "median": 4.980083417594814,
+                "p95": 10.65608898195743,
+                "rmse": 6.1089979757112305,
+                "max": 31.533086214995848
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 5.300609113143292,
+                "median": 4.9497108013689655,
+                "p95": 10.49805338012497,
+                "rmse": 6.008455171067326,
+                "max": 22.614753160233228
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 5.300609113143292,
+                "median": 4.9497108013689655,
+                "p95": 10.49805338012497,
+                "rmse": 6.008455171067326,
+                "max": 22.614753160233228
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N": {
+          "settings": {
+            "mode": "3f2n",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 58.1471811421693,
+                "median": 55.32600828447583,
+                "p95": 103.3309074499664,
+                "rmse": 63.614528588749344,
+                "max": 127.96311344109843
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 58.1471811421693,
+                "median": 55.32600828447583,
+                "p95": 103.3309074499664,
+                "rmse": 63.614528588749344,
+                "max": 127.96311344109843
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 58.1471811421693,
+                "median": 55.32600828447583,
+                "p95": 103.3309074499664,
+                "rmse": 63.614528588749344,
+                "max": 127.96311344109843
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 58.1471811421693,
+                "median": 55.32600828447583,
+                "p95": 103.3309074499664,
+                "rmse": 63.614528588749344,
+                "max": 127.96311344109843
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ curvature": {
+          "settings": {
+            "mode": "3f2n+",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ correlation": {
+          "settings": {
+            "mode": "3f2n+corr",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 47.8970235196877,
+                "median": 42.33839225985604,
+                "p95": 95.37082085920551,
+                "rmse": 53.66530468198963,
+                "max": 123.77165351976684
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 47.8970235196877,
+                "median": 42.33839225985604,
+                "p95": 95.37082085920551,
+                "rmse": 53.66530468198963,
+                "max": 123.77165351976684
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 47.8970235196877,
+                "median": 42.33839225985604,
+                "p95": 95.37082085920551,
+                "rmse": 53.66530468198963,
+                "max": 123.77165351976684
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 47.8970235196877,
+                "median": 42.33839225985604,
+                "p95": 95.37082085920551,
+                "rmse": 53.66530468198963,
+                "max": 123.77165351976684
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ DDM": {
+          "settings": {
+            "mode": "3f2n+ddm",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 44.47921360911443,
+                "median": 39.773039772687774,
+                "p95": 89.4741213590493,
+                "rmse": 49.629983814388105,
+                "max": 124.5030245199776
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT": {
+          "settings": {
+            "dag_tau_m": null,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 22.005854053364523,
+                "median": 21.104148104719325,
+                "p95": 41.34708110770853,
+                "rmse": 24.55378916636609,
+                "max": 76.72808509756956
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 22.005854053364523,
+                "median": 21.104148104719325,
+                "p95": 41.34708110770853,
+                "rmse": 24.55378916636609,
+                "max": 76.72808509756956
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 22.005854053364523,
+                "median": 21.104148104719325,
+                "p95": 41.34708110770853,
+                "rmse": 24.55378916636609,
+                "max": 76.72808509756956
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 22.005854053364523,
+                "median": 21.104148104719325,
+                "p95": 41.34708110770853,
+                "rmse": 24.55378916636609,
+                "max": 76.72808509756956
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT DAG": {
+          "settings": {
+            "dag_tau_m": 0.01,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 20.41504302055013,
+                "median": 18.62848902690201,
+                "p95": 42.31402537663286,
+                "rmse": 23.564834224184647,
+                "max": 88.75710133155309
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 20.41504302055013,
+                "median": 18.62848902690201,
+                "p95": 42.31402537663286,
+                "rmse": 23.564834224184647,
+                "max": 88.75710133155309
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 20.41504302055013,
+                "median": 18.62848902690201,
+                "p95": 42.31402537663286,
+                "rmse": 23.564834224184647,
+                "max": 88.75710133155309
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 20.41504302055013,
+                "median": 18.62848902690201,
+                "p95": 42.31402537663286,
+                "rmse": 23.564834224184647,
+                "max": 88.75710133155309
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "Cross product": {
+          "settings": {},
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 75684,
+            "missing_count": 1116,
+            "coverage": 0.98546875,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 75684,
+                "mean": 22.005766226150843,
+                "median": 21.100190124657008,
+                "p95": 41.353889718526254,
+                "rmse": 24.553670866783126,
+                "max": 76.67399120927014
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 22.005766226150843,
+                "median": 21.100190124657008,
+                "p95": 41.353889718526254,
+                "rmse": 24.553670866783126,
+                "max": 76.67399120927014
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 22.005766226150843,
+                "median": 21.100190124657008,
+                "p95": 41.353889718526254,
+                "rmse": 24.553670866783126,
+                "max": 76.67399120927014
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 22.005766226150843,
+                "median": 21.100190124657008,
+                "p95": 41.353889718526254,
+                "rmse": 24.553670866783126,
+                "max": 76.67399120927014
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 75684,
+                "missing_count": 1116,
+                "coverage": 0.98546875
+              }
+            }
+          },
+          "status_counts": [
+            75684,
+            0,
+            1116,
+            0,
+            0,
+            0
+          ]
+        },
+        "Radius PCA 25 mm": {
+          "settings": {
+            "radius_m": 0.025,
+            "depth_sigma_m": null,
+            "min_gap": 1e-06,
+            "kernel": "auto"
+          },
+          "metrics": {
+            "truth_count": 76800,
+            "prediction_count": 76800,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 76800,
+                "mean": 2.6598647189689095,
+                "median": 2.469533047930611,
+                "p95": 5.272456462007757,
+                "rmse": 3.034022558336777,
+                "max": 17.30527686218179
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 76800,
+                "mean": 2.6598647189689095,
+                "median": 2.469533047930611,
+                "p95": 5.272456462007757,
+                "rmse": 3.034022558336777,
+                "max": 17.30527686218179
+              }
+            },
+            "common": {
+              "all": {
+                "count": 75684,
+                "mean": 2.6243220482911105,
+                "median": 2.452872842302409,
+                "p95": 5.173461987661183,
+                "rmse": 2.97320918318364,
+                "max": 11.056880881608377
+              },
+              "boundary": {
+                "count": 0,
+                "mean": null,
+                "median": null,
+                "p95": null,
+                "rmse": null,
+                "max": null
+              },
+              "interior": {
+                "count": 75684,
+                "mean": 2.6243220482911105,
+                "median": 2.452872842302409,
+                "p95": 5.173461987661183,
+                "rmse": 2.97320918318364,
+                "max": 11.056880881608377
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 0,
+                "prediction_count": 0,
+                "missing_count": 0,
+                "coverage": null
+              },
+              "interior": {
+                "truth_count": 76800,
+                "prediction_count": 76800,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            76800,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "noisy_missing_step",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_settings": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "truth_sha256": "0bd2e51685d71230c7014d8f1882fd500367de3091c31fe86a26ec6ec07f3ccd",
+      "truth_pixels": 76800,
+      "observed_pixels": 70469,
+      "shared_valid_pixels": 44966,
+      "predictions": {
+        "WLS uniform": {
+          "settings": {
+            "config": {
+              "radius": 4,
+              "spatial_sigma": null,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 70469,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 70469,
+                "mean": 3.8645875718896217,
+                "median": 1.4456099653447565,
+                "p95": 4.170833403260153,
+                "rmse": 14.57567898547397,
+                "max": 104.31910933893266
+              },
+              "boundary": {
+                "count": 1767,
+                "mean": 90.65354172628912,
+                "median": 82.33345089816004,
+                "p95": 102.15754879851553,
+                "rmse": 91.25089042005739,
+                "max": 104.31910933893266
+              },
+              "interior": {
+                "count": 68702,
+                "mean": 1.6323951758775115,
+                "median": 1.415842020972955,
+                "p95": 3.6497211106829233,
+                "rmse": 1.9372917086218227,
+                "max": 10.45927343120363
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 3.887370565486315,
+                "median": 1.4323403047911398,
+                "p95": 4.079879050602137,
+                "rmse": 14.738275617655942,
+                "max": 103.19639446034999
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 90.8149139698155,
+                "median": 98.19350840472148,
+                "p95": 102.17593989473845,
+                "rmse": 91.41333117336741,
+                "max": 103.19639446034999
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 1.6058598179288341,
+                "median": 1.4021288310934792,
+                "p95": 3.5596972065473396,
+                "rmse": 1.8960123777420828,
+                "max": 9.56513300703618
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 70469,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1767,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 68702,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            70469,
+            6331,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS Gaussian": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": null,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 70469,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 70469,
+                "mean": 6.925678504884358,
+                "median": 5.18361275380068,
+                "p95": 13.683264934637336,
+                "rmse": 12.41128162064649,
+                "max": 106.95107130398412
+              },
+              "boundary": {
+                "count": 1767,
+                "mean": 48.380953722871254,
+                "median": 14.777362595243074,
+                "p95": 102.97187501504938,
+                "rmse": 65.43988159806179,
+                "max": 106.95107130398412
+              },
+              "interior": {
+                "count": 68702,
+                "mean": 5.859458142883501,
+                "median": 5.138728595920396,
+                "p95": 12.894088483829991,
+                "rmse": 6.918090846730714,
+                "max": 44.7647032880376
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 6.782435671334622,
+                "median": 5.105170718890588,
+                "p95": 13.327880267759058,
+                "rmse": 12.204861902814917,
+                "max": 104.98824172478157
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 46.38015833657384,
+                "median": 11.363450932637365,
+                "p95": 102.92964483871116,
+                "rmse": 63.955095345895444,
+                "max": 104.98824172478157
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 5.743149085041371,
+                "median": 5.05656966258085,
+                "p95": 12.570556528426152,
+                "rmse": 6.74647590394344,
+                "max": 27.991847139522065
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 70469,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1767,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 68702,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            70469,
+            6331,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "WLS path DP": {
+          "settings": {
+            "config": {
+              "radius": 2,
+              "spatial_sigma": 1.5,
+              "range_sigma": null,
+              "path_sigma": 0.025,
+              "path_tau": 1.0,
+              "min_eigen_ratio": 1e-08
+            },
+            "backend": "native",
+            "kernel": "optimized",
+            "offsets": null,
+            "spatial_weights": null
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 70462,
+            "missing_count": 7,
+            "coverage": 0.9999006655408761,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 70462,
+                "mean": 6.060123069512037,
+                "median": 5.255495532071279,
+                "p95": 13.471338715994177,
+                "rmse": 7.227155866625756,
+                "max": 54.87947990751072
+              },
+              "boundary": {
+                "count": 1767,
+                "mean": 6.7594786484870335,
+                "median": 5.639373400306148,
+                "p95": 15.647054898203708,
+                "rmse": 8.186254841333245,
+                "max": 32.75814687388534
+              },
+              "interior": {
+                "count": 68695,
+                "mean": 6.042133968295808,
+                "median": 5.245494539667628,
+                "p95": 13.429452026172068,
+                "rmse": 7.200800517208279,
+                "max": 54.87947990751072
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 5.7791565134805944,
+                "median": 5.0862289974214185,
+                "p95": 12.692671446243033,
+                "rmse": 6.801784689172059,
+                "max": 29.900031634416305
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 6.409748376804499,
+                "median": 5.391021686162725,
+                "p95": 14.585477062515855,
+                "rmse": 7.802368873712465,
+                "max": 29.900031634416305
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 5.7626059236772695,
+                "median": 5.076809518792574,
+                "p95": 12.642413267542793,
+                "rmse": 6.773532953311795,
+                "max": 27.959893903535548
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 70462,
+                "missing_count": 7,
+                "coverage": 0.9999006655408761
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1767,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 68695,
+                "missing_count": 7,
+                "coverage": 0.9998981106809117
+              }
+            }
+          },
+          "status_counts": [
+            70462,
+            6331,
+            7,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N": {
+          "settings": {
+            "mode": "3f2n",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 49264,
+            "missing_count": 21205,
+            "coverage": 0.6990875420397622,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 49264,
+                "mean": 53.12460047913775,
+                "median": 51.52824368779443,
+                "p95": 96.36870067464041,
+                "rmse": 59.09867917831173,
+                "max": 120.63917459976047
+              },
+              "boundary": {
+                "count": 1250,
+                "mean": 58.80620322557881,
+                "median": 58.3112713852111,
+                "p95": 103.44549100964869,
+                "rmse": 65.71135507884567,
+                "max": 110.35886995133365
+              },
+              "interior": {
+                "count": 48014,
+                "mean": 52.97668521623421,
+                "median": 51.37718305369498,
+                "p95": 95.9801253403542,
+                "rmse": 58.91661245299014,
+                "max": 120.63917459976047
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 53.220084870030306,
+                "median": 51.557968553838634,
+                "p95": 96.48960599606269,
+                "rmse": 59.21523609767212,
+                "max": 120.63917459976047
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 58.66852565708322,
+                "median": 58.56531534944549,
+                "p95": 103.44696795859468,
+                "rmse": 65.54796634849541,
+                "max": 109.86511414718677
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 53.0770844385644,
+                "median": 51.42961125785884,
+                "p95": 96.14586955954152,
+                "rmse": 59.039879270356955,
+                "max": 120.63917459976047
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 49264,
+                "missing_count": 21205,
+                "coverage": 0.6990875420397622
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1250,
+                "missing_count": 517,
+                "coverage": 0.7074136955291455
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 48014,
+                "missing_count": 20688,
+                "coverage": 0.6988733952432243
+              }
+            }
+          },
+          "status_counts": [
+            49264,
+            6331,
+            21205,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ curvature": {
+          "settings": {
+            "mode": "3f2n+",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 49264,
+            "missing_count": 21205,
+            "coverage": 0.6990875420397622,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 49264,
+                "mean": 42.09047965319379,
+                "median": 38.604850823106645,
+                "p95": 86.73794691446227,
+                "rmse": 48.042240879970066,
+                "max": 118.37450114931215
+              },
+              "boundary": {
+                "count": 1250,
+                "mean": 44.536098487487635,
+                "median": 41.21308537403284,
+                "p95": 96.52693104108546,
+                "rmse": 51.78920560578242,
+                "max": 118.37450114931215
+              },
+              "interior": {
+                "count": 48014,
+                "mean": 42.02681023296495,
+                "median": 38.50417456790284,
+                "p95": 86.54015586909158,
+                "rmse": 47.94078092278384,
+                "max": 117.49348146604456
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 41.59653193621407,
+                "median": 38.11311348121119,
+                "p95": 86.05814663299286,
+                "rmse": 47.50680016046305,
+                "max": 118.37450114931215
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 43.68724853821342,
+                "median": 40.78777461166748,
+                "p95": 94.62726495227535,
+                "rmse": 50.81998359460105,
+                "max": 118.37450114931215
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 41.54165873710189,
+                "median": 38.00920324352577,
+                "p95": 85.91873884965581,
+                "rmse": 47.41672426824865,
+                "max": 117.49348146604456
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 49264,
+                "missing_count": 21205,
+                "coverage": 0.6990875420397622
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1250,
+                "missing_count": 517,
+                "coverage": 0.7074136955291455
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 48014,
+                "missing_count": 20688,
+                "coverage": 0.6988733952432243
+              }
+            }
+          },
+          "status_counts": [
+            49264,
+            6331,
+            21205,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ correlation": {
+          "settings": {
+            "mode": "3f2n+corr",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 49264,
+            "missing_count": 21205,
+            "coverage": 0.6990875420397622,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 49264,
+                "mean": 42.88382591996099,
+                "median": 38.81305063864662,
+                "p95": 88.15861045551027,
+                "rmse": 49.18411864640023,
+                "max": 119.69830462269846
+              },
+              "boundary": {
+                "count": 1250,
+                "mean": 51.96119994252927,
+                "median": 46.820938468642936,
+                "p95": 103.4433731226393,
+                "rmse": 60.23405919150576,
+                "max": 114.48921564192837
+              },
+              "interior": {
+                "count": 48014,
+                "mean": 42.64750489842121,
+                "median": 38.64574220473456,
+                "p95": 87.85985134475013,
+                "rmse": 48.86308071278483,
+                "max": 119.69830462269846
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 42.87185388210478,
+                "median": 38.70523137659056,
+                "p95": 88.28628910584702,
+                "rmse": 49.21396912158781,
+                "max": 119.69830462269846
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 52.01866718708755,
+                "median": 47.29771110151529,
+                "p95": 103.44497603567379,
+                "rmse": 60.339823955893294,
+                "max": 114.48921564192837
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 42.63178552121537,
+                "median": 38.50062368623325,
+                "p95": 88.03160086844865,
+                "rmse": 48.887870646288185,
+                "max": 119.69830462269846
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 49264,
+                "missing_count": 21205,
+                "coverage": 0.6990875420397622
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1250,
+                "missing_count": 517,
+                "coverage": 0.7074136955291455
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 48014,
+                "missing_count": 20688,
+                "coverage": 0.6988733952432243
+              }
+            }
+          },
+          "status_counts": [
+            49264,
+            6331,
+            21205,
+            0,
+            0,
+            0
+          ]
+        },
+        "3F2N+ DDM": {
+          "settings": {
+            "mode": "3f2n+ddm",
+            "gradient": "finite_difference",
+            "aggregation": "median"
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 49264,
+            "missing_count": 21205,
+            "coverage": 0.6990875420397622,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 49264,
+                "mean": 42.060207704981046,
+                "median": 38.58600597788231,
+                "p95": 86.66915799500406,
+                "rmse": 48.006757824779044,
+                "max": 117.49348146604456
+              },
+              "boundary": {
+                "count": 1250,
+                "mean": 43.34304468208575,
+                "median": 40.627143744373896,
+                "p95": 94.53484912971047,
+                "rmse": 50.47577673195739,
+                "max": 111.46814719344657
+              },
+              "interior": {
+                "count": 48014,
+                "mean": 42.02681023296495,
+                "median": 38.50417456790284,
+                "p95": 86.54015586909158,
+                "rmse": 47.94078092278384,
+                "max": 117.49348146604456
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 41.56539516555615,
+                "median": 38.090821970721436,
+                "p95": 86.0292497825116,
+                "rmse": 47.47018468826793,
+                "max": 117.49348146604456
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 42.46977373003612,
+                "median": 40.023353795066846,
+                "p95": 92.787351983497,
+                "rmse": 49.46405247297094,
+                "max": 111.46814719344657
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 41.54165873710189,
+                "median": 38.00920324352577,
+                "p95": 85.91873884965581,
+                "rmse": 47.41672426824865,
+                "max": 117.49348146604456
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 49264,
+                "missing_count": 21205,
+                "coverage": 0.6990875420397622
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1250,
+                "missing_count": 517,
+                "coverage": 0.7074136955291455
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 48014,
+                "missing_count": 20688,
+                "coverage": 0.6988733952432243
+              }
+            }
+          },
+          "status_counts": [
+            49264,
+            6331,
+            21205,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT": {
+          "settings": {
+            "dag_tau_m": null,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 49264,
+            "missing_count": 21205,
+            "coverage": 0.6990875420397622,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 49264,
+                "mean": 22.952047095775857,
+                "median": 20.95366192442706,
+                "p95": 45.90158162371915,
+                "rmse": 26.532095498844843,
+                "max": 103.04814563727882
+              },
+              "boundary": {
+                "count": 1250,
+                "mean": 37.824582529487444,
+                "median": 24.48481209185267,
+                "p95": 102.8558578497441,
+                "rmse": 49.82291710800126,
+                "max": 103.04814563727882
+              },
+              "interior": {
+                "count": 48014,
+                "mean": 22.564854416721012,
+                "median": 20.897568251618807,
+                "p95": 44.988095342473414,
+                "rmse": 25.644762642793562,
+                "max": 82.86751966679549
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 22.90872053177642,
+                "median": 20.934477206913407,
+                "p95": 45.80640014484004,
+                "rmse": 26.47643001037171,
+                "max": 103.04814563727882
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 37.34140056936093,
+                "median": 24.29965326942617,
+                "p95": 102.8560941300671,
+                "rmse": 49.315105616738926,
+                "max": 103.04814563727882
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 22.529918677585666,
+                "median": 20.887083175449398,
+                "p95": 44.893911270888864,
+                "rmse": 25.604098925414963,
+                "max": 82.86751966679549
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 49264,
+                "missing_count": 21205,
+                "coverage": 0.6990875420397622
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1250,
+                "missing_count": 517,
+                "coverage": 0.7074136955291455
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 48014,
+                "missing_count": 20688,
+                "coverage": 0.6988733952432243
+              }
+            }
+          },
+          "status_counts": [
+            49264,
+            6331,
+            21205,
+            0,
+            0,
+            0
+          ]
+        },
+        "D2NT DAG": {
+          "settings": {
+            "dag_tau_m": 0.01,
+            "dag_cutoff_m": 0.02
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 59210,
+            "missing_count": 11259,
+            "coverage": 0.8402276178177639,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 59210,
+                "mean": 28.240319186418084,
+                "median": 25.454504719913423,
+                "p95": 59.55847833442034,
+                "rmse": 32.89163035332829,
+                "max": 103.3796383388082
+              },
+              "boundary": {
+                "count": 1497,
+                "mean": 31.127537077212725,
+                "median": 26.902024018848294,
+                "p95": 72.30982917605373,
+                "rmse": 37.46713418558671,
+                "max": 103.3796383388082
+              },
+              "interior": {
+                "count": 57713,
+                "mean": 28.165428517374377,
+                "median": 25.423197784475885,
+                "p95": 59.403544270721966,
+                "rmse": 32.76444697798901,
+                "max": 96.39854511060545
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 26.763331619487577,
+                "median": 23.672890841552643,
+                "p95": 57.965114366286855,
+                "rmse": 31.43450286751179,
+                "max": 103.3796383388082
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 30.01841947049134,
+                "median": 26.057376511550146,
+                "p95": 66.51043733850032,
+                "rmse": 36.14675781850576,
+                "max": 103.3796383388082
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 26.67789819268791,
+                "median": 23.630324653209104,
+                "p95": 57.758493752316916,
+                "rmse": 31.301271981971308,
+                "max": 94.25542601135537
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 59210,
+                "missing_count": 11259,
+                "coverage": 0.8402276178177639
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1497,
+                "missing_count": 270,
+                "coverage": 0.8471986417657046
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 57713,
+                "missing_count": 10989,
+                "coverage": 0.8400483246484819
+              }
+            }
+          },
+          "status_counts": [
+            59210,
+            6331,
+            11259,
+            0,
+            0,
+            0
+          ]
+        },
+        "Cross product": {
+          "settings": {},
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 49264,
+            "missing_count": 21205,
+            "coverage": 0.6990875420397622,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 49264,
+                "mean": 22.952348267405654,
+                "median": 20.952992943479515,
+                "p95": 45.87627935220467,
+                "rmse": 26.53287048664379,
+                "max": 103.20853311913747
+              },
+              "boundary": {
+                "count": 1250,
+                "mean": 37.82511158335379,
+                "median": 24.483020205617507,
+                "p95": 103.04270525801981,
+                "rmse": 49.833317646264575,
+                "max": 103.20853311913747
+              },
+              "interior": {
+                "count": 48014,
+                "mean": 22.56514965564793,
+                "median": 20.899683672529992,
+                "p95": 44.9763418238236,
+                "rmse": 25.64505922381556,
+                "max": 82.8064411197705
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 22.908887505229554,
+                "median": 20.93709981395991,
+                "p95": 45.79620510478439,
+                "rmse": 26.476974388993206,
+                "max": 103.20853311913747
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 37.34136170395819,
+                "median": 24.294746940756532,
+                "p95": 103.04364494210986,
+                "rmse": 49.324502333986096,
+                "max": 103.20853311913747
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 22.53009105351014,
+                "median": 20.88597908546047,
+                "p95": 44.901913349072856,
+                "rmse": 25.60420156626108,
+                "max": 82.8064411197705
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 49264,
+                "missing_count": 21205,
+                "coverage": 0.6990875420397622
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1250,
+                "missing_count": 517,
+                "coverage": 0.7074136955291455
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 48014,
+                "missing_count": 20688,
+                "coverage": 0.6988733952432243
+              }
+            }
+          },
+          "status_counts": [
+            49264,
+            6331,
+            21205,
+            0,
+            0,
+            0
+          ]
+        },
+        "Radius PCA 25 mm": {
+          "settings": {
+            "radius_m": 0.025,
+            "depth_sigma_m": null,
+            "min_gap": 1e-06,
+            "kernel": "auto"
+          },
+          "metrics": {
+            "truth_count": 70469,
+            "prediction_count": 70469,
+            "missing_count": 0,
+            "coverage": 1.0,
+            "angle_unit": "degree",
+            "individual": {
+              "all": {
+                "count": 70469,
+                "mean": 3.093267379661052,
+                "median": 2.660400628245855,
+                "p95": 6.966027233869084,
+                "rmse": 3.6875646600472147,
+                "max": 23.853472796264143
+              },
+              "boundary": {
+                "count": 1767,
+                "mean": 4.124215367200762,
+                "median": 3.4524359192419922,
+                "p95": 9.79298828937888,
+                "rmse": 5.012763526897254,
+                "max": 23.853472796264143
+              },
+              "interior": {
+                "count": 68702,
+                "mean": 3.0667516291154686,
+                "median": 2.644390874892493,
+                "p95": 6.892445833939351,
+                "rmse": 3.647134865615478,
+                "max": 21.575584698460645
+              }
+            },
+            "common": {
+              "all": {
+                "count": 44966,
+                "mean": 3.041310669235454,
+                "median": 2.6332886935126254,
+                "p95": 6.818061707657238,
+                "rmse": 3.6003861574974905,
+                "max": 17.54621369445628
+              },
+              "boundary": {
+                "count": 1150,
+                "mean": 3.912635459375836,
+                "median": 3.2937845089044258,
+                "p95": 8.85199184274947,
+                "rmse": 4.6913133988571785,
+                "max": 17.54621369445628
+              },
+              "interior": {
+                "count": 43816,
+                "mean": 3.0184417741135476,
+                "median": 2.61913772217382,
+                "p95": 6.757575792455966,
+                "rmse": 3.567263307452535,
+                "max": 16.483798170966942
+              }
+            },
+            "regions": {
+              "all": {
+                "truth_count": 70469,
+                "prediction_count": 70469,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "boundary": {
+                "truth_count": 1767,
+                "prediction_count": 1767,
+                "missing_count": 0,
+                "coverage": 1.0
+              },
+              "interior": {
+                "truth_count": 68702,
+                "prediction_count": 68702,
+                "missing_count": 0,
+                "coverage": 1.0
+              }
+            }
+          },
+          "status_counts": [
+            70469,
+            6331,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}
