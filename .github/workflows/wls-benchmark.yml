@@ -1,0 +1,54 @@
+name: WLS Linux benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [perf/wls-under-10ms]
+    paths:
+      - '.github/workflows/wls-benchmark.yml'
+      - 'cpp/**'
+      - 'src/**'
+      - 'CMakeLists.txt'
+      - 'scripts/benchmark_wls_pair.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wls-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Build the baseline and candidate wheels
+        run: |
+          python -m pip install uv
+          uv sync --locked --no-install-project
+          mkdir -p temp/benchmark/{baseline-src,before,after}
+          git archive eeb3dd282a561c401ea91badd723199c7d2f29b3 | tar -x -C temp/benchmark/baseline-src
+          uv build temp/benchmark/baseline-src --wheel --python 3.11 --out-dir "$PWD/temp/benchmark/old-dist"
+          uv build --wheel --python 3.11 --out-dir temp/benchmark/new-dist
+          unzip -q temp/benchmark/old-dist/*.whl -d temp/benchmark/before
+          unzip -q temp/benchmark/new-dist/*.whl -d temp/benchmark/after
+      - name: Measure both synthetic scenes on four logical CPUs
+        run: |
+          lscpu
+          cores=$(python -c 'import os; a=sorted(os.sched_getaffinity(0)); assert len(a)>=4; print(",".join(map(str,a[:4])))')
+          taskset -c "$cores" .venv/bin/python scripts/benchmark_wls_pair.py \
+            --before temp/benchmark/before --after temp/benchmark/after \
+            --threads 4 --weights uniform --normals-only --wait-policy PASSIVE \
+            --warmups 5 --repeats 50 --out temp/benchmark/wls-linux.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wls-linux
+          path: temp/benchmark/wls-linux.json
+          if-no-files-found: error
