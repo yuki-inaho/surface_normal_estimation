@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -13,6 +14,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
+from ._patch import build_info
 from .api import Estimate, Method, estimate
 from .metrics import angular_error_degrees, prediction_metrics
 from .synthetic import SyntheticScene
@@ -187,8 +189,14 @@ def save_evaluation(comparisons: list[Comparison], path: Path, *, threads: int) 
                 },
             }
         )
+    try:
+        package_version = version("depth-surface-normals")
+    except PackageNotFoundError:
+        package_version = None
     receipt = {
         "schema_version": 1,
+        "package_version": package_version,
+        "build": build_info(),
         "domain": "analytic ground truth at valid input observations; count holes separately",
         "threads": threads,
         "scenes": records,
