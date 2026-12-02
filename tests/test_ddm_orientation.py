@@ -77,3 +77,13 @@ def test_ddm_parameters_control_neighbour_selection_and_sweeps():
     valid = first.valid & second.valid & unary.valid
     assert np.any(np.linalg.norm(first.normals[valid] - unary.normals[valid], axis=-1) > 0.1)
     assert np.any(np.linalg.norm(second.normals[valid] - first.normals[valid], axis=-1) > 0.1)
+
+
+def test_ddm_energy_minimizer_is_invariant_to_common_weight_scale():
+    depth = np.random.default_rng(914).uniform(1, 4, size=(11, 14))
+    camera = Camera(8, 8, 0.5, 1.0)
+    expected = estimate(depth, camera, "3f2n+ddm")
+    for weight in (2.0**-149, 2.0**127):
+        method = ThreeFilters("3f2n+ddm", ddm_sigma=weight, ddm_lambda=weight)
+        result = estimate(depth, camera, method)
+        np.testing.assert_array_equal(result.normals, expected.normals)

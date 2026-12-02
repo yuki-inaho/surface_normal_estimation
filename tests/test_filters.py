@@ -23,6 +23,41 @@ def test_three_filters_modes_recover_planes(mode, normal):
     )
 
 
+@pytest.mark.parametrize("mode", ["3f2n", "3f2n+", "3f2n+corr", "3f2n+ddm"])
+def test_sobel_preserves_constant_depth(mode):
+    depth = np.full((11, 11), 1.5)
+    result = estimate(depth, Camera(580, 585, 5, 5), ThreeFilters(mode, gradient="sobel"))
+    expected = np.zeros((9, 9, 3))
+    expected[..., 2] = -1
+    np.testing.assert_array_equal(result.normals[1:-1, 1:-1], expected)
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_sobel_has_no_gradient_along_constant_rows_or_columns(axis):
+    y, x = np.indices((11, 11))
+    depth = 1.0 / (0.7 + 0.001 * (y if axis == 0 else x))
+    result = estimate(depth, Camera(80, 75, 5, 5), ThreeFilters(gradient="sobel"))
+    assert result.valid[1:-1, 1:-1].all()
+    np.testing.assert_array_equal(result.normals[1:-1, 1:-1, axis], 0)
+
+
+def test_correlation_refinement_selects_minimum_kendall_extent_in_full_window():
+    depth = np.random.default_rng(914).integers(7, 14, (7, 7)).astype(np.float32) / 4
+    camera = Camera(80, 75, 3, 3)
+    base = estimate(depth, camera, "3f2n")
+    refined = estimate(depth, camera, "3f2n+corr")
+    extents = {}
+    for y in range(2, 5):
+        for x in range(2, 5):
+            patch = depth[y - 1 : y + 2, x - 1 : x + 2]
+            far = np.count_nonzero(patch > depth[y, x])
+            near = np.count_nonzero(patch < depth[y, x])
+            extents[y, x] = abs(far - near) / (far + near)
+    assert min(extents, key=extents.get) == (4, 4)  # Balanced diagonal candidate.
+    assert extents[4, 4] == 0 and extents[2, 2] == 1
+    np.testing.assert_array_equal(refined.normals[3, 3], base.normals[4, 4])
+
+
 def test_three_filters_rejects_unsupported_skew_and_handles_tiny_image():
     with pytest.raises(ValueError, match="skew"):
         estimate(np.ones((3, 3)), Camera(40, 40, 1, 1, 1), ThreeFilters())

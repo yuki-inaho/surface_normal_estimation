@@ -31,9 +31,9 @@ enum class EstimationMode {
   kThreeF2N,
   /** Mean-depth-curvature candidate selection (public MATLAB reference). */
   kThreeF2NPlus,
-  /** Correlation-coefficient candidate selection, paper Eq. (18)/(19). */
+  /** Fork's minimum-discontinuity candidate selection using Eq. (18)/(19). */
   kThreeF2NPlusCorrelation,
-  /** Full discontinuity discrimination module (DDM), paper Eq. (20)-(22). */
+  /** Synchronous local inference based on the DDM energy of Eq. (20)-(22). */
   kThreeF2NPlusDdm,
 };
 
@@ -114,7 +114,7 @@ struct CorrelationOptions {
  *
  * The published paper does not state the values of sigma and lambda_i nor
  * the inference procedure; the DDM refiner minimizes the energy with
- * per-pixel ICM sweeps over the candidate normals of P+ and exposes the
+ * synchronous sweeps over the candidate normals of P+ and exposes the
  * weights here so they can be calibrated.
  */
 struct DdmOptions {
@@ -124,7 +124,7 @@ struct DdmOptions {
   /** Edge weight lambda of Eq. (20)/(22). */
   float lambda = 1.0F;
 
-  /** Number of ICM sweeps minimizing the CRF energy. */
+  /** Number of synchronous local updates using the previous normal field. */
   int iterations = 1;
 };
 
@@ -208,11 +208,9 @@ class MeanCurvatureRefiner final : public INormalRefiner {
 /**
  * @brief Correlation-coefficient discontinuity discriminator.
  *
- * Implements the selection of Eq. (18)/(19): for every pixel the base
- * normal is copied from the member of P+ whose 3x3 neighborhood shows the
- * least discontinuity extent, i.e. the candidate most consistent with its
- * own local surface. This is the "3F2N+ w/ Kendall" / "3F2N+ w/ Pearson"
- * configuration evaluated in Table II of the paper.
+ * Copies the base normal of the member of P+ with the least discontinuity
+ * extent. For Kendall the coefficient follows Eq. (18); the fork minimizes
+ * it, whereas the published selection takes its maximum.
  */
 class CorrelationRefiner final : public INormalRefiner {
  public:
@@ -230,12 +228,11 @@ class CorrelationRefiner final : public INormalRefiner {
  *
  * Integrates both discrimination strategies as described in Sect. IV-D:
  * the mean-depth-curvature selection of Sect. III-A (Eq. 17) provides the
- * anchor field n_q, then ICM sweeps minimize the CRF energy of Eq. (20),
- * re-labeling every pixel with the candidate normal c from P+ minimizing
+ * anchor field n_q. Each synchronous sweep re-labels every pixel with the
+ * candidate normal c from the previous P+ field minimizing
  *   sigma * ||n_q - c|| + lambda * k_q * sum_i (1 - d_p_i) * ||n_p_i - c||,
  * where k_q is the mean depth curvature (Sect. III-A) and d_p the
- * correlation-based discontinuity extent (Sect. III-B), so smoothing acts
- * only near discontinuities and never across them (Eq. 21/22). The paper
+ * correlation-based discontinuity extent (Sect. III-B). The paper
  * does not publish sigma, lambda, or the inference procedure; they are
  * exposed through DdmOptions. Defaults follow Sect. IV-D: FD filter,
  * median aggregation, mean curvature, Kendall's coefficient.
