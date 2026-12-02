@@ -30,6 +30,19 @@ def test_three_filters_rejects_unsupported_skew_and_handles_tiny_image():
     assert result.status[0, 0] == Status.INSUFFICIENT_SUPPORT
 
 
+@pytest.mark.parametrize("mode", ["3f2n", "3f2n+", "3f2n+corr", "3f2n+ddm"])
+def test_three_filters_has_same_output_for_equivalent_metres_and_millimetres(mode):
+    raw = np.random.default_rng(6).integers(800, 4500, size=(27, 35), dtype=np.uint16)
+    raw[14, 10] = 65535
+    metres = raw.astype(np.float64) / 1000.0
+    metres[14, 10] = np.nan
+    camera = Camera(30, 29, 16, 14)
+    from_mm = estimate(raw, camera, ThreeFilters(mode), unit="mm")
+    from_m = estimate(metres, camera, ThreeFilters(mode), unit="m")
+    np.testing.assert_array_equal(from_mm.status, from_m.status)
+    np.testing.assert_array_equal(from_mm.normals, from_m.normals)
+
+
 def test_cross_product_and_derivative_use_general_camera_matrix():
     from depth_normals import CrossProduct, DepthDerivative
 

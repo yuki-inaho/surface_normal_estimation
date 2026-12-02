@@ -81,6 +81,8 @@ void ValidateViewDimensions(const char* name,
 
 Normal3f NormalizeAndOrient(Normal3f normal,
                             NormalOrientation orientation,
+                            const CameraIntrinsics& camera,
+                            std::size_t x, std::size_t y,
                             float magnitude_epsilon,
                             bool* valid) {
   const double squared_magnitude =
@@ -102,9 +104,14 @@ Normal3f NormalizeAndOrient(Normal3f normal,
   normal.y *= inverse_magnitude;
   normal.z *= inverse_magnitude;
 
-  const bool should_flip =
+  bool should_flip =
       (orientation == NormalOrientation::kTowardCamera && normal.z > 0.0F) ||
       (orientation == NormalOrientation::kAwayFromCamera && normal.z < 0.0F);
+  if (orientation == NormalOrientation::kTowardViewingRay) {
+    const double ray_x = (static_cast<double>(x) - camera.cx) / camera.fx;
+    const double ray_y = (static_cast<double>(y) - camera.cy) / camera.fy;
+    should_flip = normal.x * ray_x + normal.y * ray_y + normal.z > 0.0;
+  }
   if (should_flip) {
     normal.x = -normal.x;
     normal.y = -normal.y;
@@ -239,7 +246,7 @@ void ComputeBaseNormals(ImageView<const float> depth,
 #if defined(_OPENMP)
 #pragma omp parallel for schedule(static) num_threads(options.threads) if(options.threads > 1)
 #endif
-  for (std::size_t y = 1; y < height - 1; ++y) {
+  for (int y = 1; y < static_cast<int>(height) - 1; ++y) {
     for (std::size_t x = 1; x + 1 < width; ++x) {
       const float center_depth = depth(y, x);
       if (!IsValidDepth(center_depth, options.minimum_valid_depth)) {
@@ -299,7 +306,7 @@ void ComputeBaseNormals(ImageView<const float> depth,
 
       bool normal_is_valid = false;
       const Normal3f normal = NormalizeAndOrient(
-          {nx, ny, nz}, options.orientation,
+          {nx, ny, nz}, options.orientation, camera, x, y,
           options.normal_magnitude_epsilon, &normal_is_valid);
       if (!normal_is_valid) {
         continue;
@@ -576,6 +583,7 @@ void EstimatorOptions::validate() const {
     case NormalOrientation::kUnchanged:
     case NormalOrientation::kTowardCamera:
     case NormalOrientation::kAwayFromCamera:
+    case NormalOrientation::kTowardViewingRay:
       break;
     default:
       throw std::invalid_argument("Unsupported normal orientation");
@@ -873,7 +881,11 @@ void DdmRefiner::refine(const RefinementContext& context,
 
   for (int sweep = 0; sweep < options_.iterations; ++sweep) {
     const bool last_sweep = sweep + 1 == options_.iterations;
-    for (std::size_t y = 0; y < height; ++y) {
+    // Each row reads current and writes next. Finish the sweep before swapping.
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(static) num_threads(context.options.threads) if(context.options.threads > 1)
+#endif
+    for (int y = 0; y < static_cast<int>(height); ++y) {
       for (std::size_t x = 0; x < width; ++x) {
         const std::size_t index = y * width + x;
         if (context.base_valid_mask(y, x) == 0) {

@@ -60,6 +60,8 @@ enum class NormalOrientation {
   kTowardCamera,
   /** Orient valid normals away from the camera (z >= 0). */
   kAwayFromCamera,
+  /** Orient against the viewing ray through each source pixel before refinement. */
+  kTowardViewingRay,
 };
 
 struct ThreeF2NPlusOptions {
@@ -143,7 +145,7 @@ struct EstimatorOptions {
   /** Collect curvature and selected-neighbor diagnostic maps in the result. */
   bool collect_diagnostics = false;
 
-  /** Independent base-normal row workers supplied by the caller. */
+  /** Worker count for independent base-normal and DDM sweep rows. */
   int threads = 1;
 
   ThreeF2NPlusOptions plus;

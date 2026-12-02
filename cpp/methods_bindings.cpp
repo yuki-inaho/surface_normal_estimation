@@ -102,7 +102,10 @@ void three_filters(Array<const float, 2> depth, double fx, double fy, double cx,
     options.aggregation = median ? tftn_core::AggregationMethod::kMedian
                                  : tftn_core::AggregationMethod::kMean;
     options.minimum_valid_depth = 0;
-    options.orientation = tftn_core::NormalOrientation::kUnchanged;
+    // DDM compares signed vector distances before the final output orientation.
+    options.orientation = options.mode == Mode::kThreeF2NPlusDdm
+        ? tftn_core::NormalOrientation::kTowardViewingRay
+        : tftn_core::NormalOrientation::kUnchanged;
     const Camera camera{fx, fy, cx, cy, 0.0};
     const NormalImage output{normals.data(), status.data()};
     const tftn_core::SurfaceNormalEstimator estimator({fx, fy, cx, cy}, options);
@@ -112,7 +115,7 @@ void three_filters(Array<const float, 2> depth, double fx, double fy, double cx,
 #if defined(_OPENMP)
 #pragma omp parallel for schedule(static) num_threads(options.threads) if(options.threads > 1)
 #endif
-    for (std::size_t v = 0; v < h; ++v) {
+    for (int v = 0; v < static_cast<int>(h); ++v) {
         for (std::size_t u = 0; u < w; ++u) {
             const auto index = v * w + u;
             if (!depth_normals::valid_depth(depth.data()[index])) {
