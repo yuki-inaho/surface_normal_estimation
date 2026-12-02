@@ -87,3 +87,31 @@ def test_failed_checks_and_coverage_remain_visible(tmp_path, pair):
     assert result.returncode == 1
     assert "after failed benchmark check" in result.stderr
     assert "valid_pixels changed" in result.stderr
+
+
+def test_tail_gate_compares_the_selected_percentile(tmp_path, pair):
+    for report, p95 in zip(pair, (6.0, 8.0)):
+        report["gate_stat"] = "p95"
+        report["results"][0]["p95_ms"] = p95
+    result = run_cli(tmp_path, pair, "--max-regression-pct", "10")
+    assert result.returncode == 1
+    assert "p95 regression" in result.stderr
+    pair[1]["gate_stat"] = "p50"
+    assert run_cli(tmp_path, pair).returncode == 2
+
+
+def test_benchmark_requires_a_native_build_and_enough_tail_samples(monkeypatch, capsys):
+    import runpy
+
+    import depth_normals
+
+    monkeypatch.setattr(depth_normals, "build_info", lambda: {"native_available": False})
+    main = runpy.run_path(str(SCRIPT.with_name("benchmark.py")))["main"]
+    for args, expected in (
+        ([], "install the native extension"),
+        (["--gate-stat", "p95", "--repeats", "7"], "at least 100"),
+    ):
+        monkeypatch.setattr(sys, "argv", ["benchmark.py", *args])
+        with pytest.raises(SystemExit):
+            main()
+        assert expected in capsys.readouterr().err

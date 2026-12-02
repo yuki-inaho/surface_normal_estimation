@@ -1,4 +1,4 @@
-"""Compare p50 latency from two complete, same-machine scripts/benchmark.py runs."""
+"""Compare matched latency measurements from two same-machine scripts/benchmark.py runs."""
 
 from __future__ import annotations
 
@@ -13,14 +13,14 @@ Record = dict[str, Any]
 RowKey = tuple[str, str, str, int]
 
 
-def index_rows(report: Record) -> dict[RowKey, Record]:
+def index_rows(report: Record, metric: str) -> dict[RowKey, Record]:
     rows = {}
     for row in report["results"]:
         key = (row["size"], row["scene"], row["method"], row["threads"])
         if key in rows:
             raise ValueError(f"duplicate benchmark row {key}")
-        if not math.isfinite(row["p50_ms"]) or row["p50_ms"] <= 0:
-            raise ValueError(f"invalid p50_ms for {key}")
+        if not math.isfinite(row[metric]) or row[metric] <= 0:
+            raise ValueError(f"invalid {metric} for {key}")
         rows[key] = row
     if not rows:
         raise ValueError("empty benchmark results")
@@ -37,8 +37,6 @@ def check_limits(report: Record, label: str, failures: list[str]) -> dict[tuple,
         limits[key] = check["limit_ms"] if field == "method" else None
         if check["passed"] is not True:
             failures.append(f"{label} failed benchmark check {key}")
-    if not limits:
-        raise ValueError("empty benchmark checks")
     return limits
 
 
@@ -52,7 +50,11 @@ def compare(before: Record, after: Record, max_regression_pct: float | None) -> 
         if before["environment"].get(field) != after["environment"].get(field):
             raise ValueError(f"different environment.{field}")
 
-    left, right = index_rows(before), index_rows(after)
+    statistic = before.get("gate_stat", "p50")
+    if statistic != after.get("gate_stat", "p50") or statistic not in ("p50", "p95"):
+        raise ValueError("different or unsupported gate_stat")
+    metric = f"{statistic}_ms"
+    left, right = index_rows(before, metric), index_rows(after, metric)
     if left.keys() != right.keys():
         raise ValueError(
             f"unmatched benchmark rows: only before {sorted(left.keys() - right.keys())}, "
@@ -66,7 +68,9 @@ def compare(before: Record, after: Record, max_regression_pct: float | None) -> 
         if key not in old_checks or key not in new_checks or old_checks[key] != new_checks[key]:
             raise ValueError(f"different check or limit for {key}")
 
-    lines = ["size\tscene\tmethod\tthreads\tbefore_ms\tafter_ms\tdelta_ms\tdelta_%"]
+    lines = [
+        f"size\tscene\tmethod\tthreads\tbefore_{statistic}_ms\tafter_{statistic}_ms\tdelta_ms\tdelta_%"
+    ]
     for key in sorted(left):
         old, new = left[key], right[key]
         for field in ("shape_hw", "camera", "depth_sha256", "scene_parameters", "method_settings"):
@@ -76,15 +80,15 @@ def compare(before: Record, after: Record, max_regression_pct: float | None) -> 
             failures.append(
                 f"valid_pixels changed for {key}: {old['valid_pixels']} → {new['valid_pixels']}"
             )
-        delta = new["p50_ms"] - old["p50_ms"]
-        percent = 100 * delta / old["p50_ms"]
+        delta = new[metric] - old[metric]
+        percent = 100 * delta / old[metric]
         if max_regression_pct is not None and percent > max_regression_pct:
             failures.append(
-                f"p50 regression for {key}: {percent:+.2f}% exceeds {max_regression_pct:g}%"
+                f"{statistic} regression for {key}: {percent:+.2f}% exceeds {max_regression_pct:g}%"
             )
         lines.append(
             "\t".join(map(str, key))
-            + f"\t{old['p50_ms']:.3f}\t{new['p50_ms']:.3f}\t{delta:+.3f}\t{percent:+.2f}"
+            + f"\t{old[metric]:.3f}\t{new[metric]:.3f}\t{delta:+.3f}\t{percent:+.2f}"
         )
     print(*lines, sep="\n")
     for failure in failures:
@@ -99,7 +103,7 @@ def main() -> int:
     parser.add_argument(
         "--max-regression-pct",
         type=float,
-        help="fail when any p50 increases by more than this percent",
+        help="fail when the selected statistic increases by more than this percent",
     )
     args = parser.parse_args()
     limit = args.max_regression_pct

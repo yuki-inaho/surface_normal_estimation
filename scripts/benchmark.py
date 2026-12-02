@@ -14,7 +14,7 @@ from time import perf_counter_ns
 
 import numpy as np
 
-from depth_normals import Estimate, Estimator, RadiusPCA, WeightedPatch, _native, build_info
+from depth_normals import Estimate, Estimator, RadiusPCA, WeightedPatch, available_modes, build_info
 from depth_normals.demo import demo_methods, noisy_step
 from depth_normals.synthetic import plane_scene
 
@@ -81,13 +81,34 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=7)
     parser.add_argument("--warmups", type=int, default=2)
     parser.add_argument("--out", type=Path, default=ROOT / "reports/benchmark.json")
+    parser.add_argument(
+        "--modes",
+        nargs="+",
+        choices=available_modes(),
+        help="time selected presets; the full run also includes 50 mm PCA",
+    )
+    parser.add_argument(
+        "--gate-stat",
+        choices=("p50", "p95"),
+        default="p50",
+        help="statistic checked against per-method latency limits",
+    )
     args = parser.parse_args()
     if not 2 <= args.threads <= 4 or args.repeats < 5 or args.warmups < 2:
         parser.error("the benchmark requires 2–4 threads, ≥5 repeats and ≥2 warm-ups")
-    if not build_info()["openmp"]:
+    if args.gate_stat == "p95" and args.repeats < 100:
+        parser.error("p95 gating requires at least 100 timed samples per condition")
+    info = build_info()
+    if not info.get("native_available"):
+        parser.error("install the native extension using docs/installation.md")
+    if not info.get("openmp"):
         parser.error("this multi-thread benchmark requires an OpenMP build")
-    methods = demo_methods()
-    methods["Radius PCA 50 mm"] = RadiusPCA(0.05)
+    from depth_normals import _native
+
+    metric = f"{args.gate_stat}_ms"
+    methods = demo_methods(args.modes)
+    if args.modes is None:
+        methods["Radius PCA 50 mm"] = RadiusPCA(0.05)
     results, checks = [], []
     for size, shape in SIZES.items():
         for scene in (plane_scene(shape), noisy_step(shape)):
@@ -119,8 +140,8 @@ def main() -> None:
                             "scene": scene.name,
                             "method": name,
                             "limit_ms": limit,
-                            "p50_ms": parallel["p50_ms"],
-                            "passed": parallel["p50_ms"] <= limit,
+                            metric: parallel[metric],
+                            "passed": parallel[metric] <= limit,
                         }
                     )
                 if name in ("WLS uniform", "WLS Gaussian"):
@@ -179,6 +200,7 @@ def main() -> None:
         "scope": "Estimator.estimate incl. input validation, allocation and native compute; no I/O",
         "repeats": args.repeats,
         "warmups": args.warmups,
+        "gate_stat": args.gate_stat,
         "results": results,
         "checks": checks,
         "environment": {
@@ -187,7 +209,7 @@ def main() -> None:
             "numpy": np.__version__,
             "cpu": platform.processor(),
             "cpu_count": os.cpu_count(),
-            "native": build_info(),
+            "native": info,
         },
         "source_sha256": source_hashes(),
         "native_binary_sha256": hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),
