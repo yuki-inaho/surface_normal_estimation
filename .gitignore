@@ -13,6 +13,9 @@ __pycache__/
 /htmlcov/
 /.mypy_cache/
 /compile_commands.json
+/.env
+/.env.*
+!/.env.example
 !/temp/
 /temp/*
 !/temp/workdoc_*.md
