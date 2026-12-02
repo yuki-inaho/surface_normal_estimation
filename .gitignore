@@ -6,3 +6,13 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 *.egg-info/
+*.py[cod]
+*.so
+/cmake-build-*/
+/.coverage
+/htmlcov/
+/.mypy_cache/
+/compile_commands.json
+!/temp/
+/temp/*
+!/temp/workdoc_*.md
