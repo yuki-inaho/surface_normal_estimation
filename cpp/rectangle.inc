@@ -315,7 +315,7 @@ void process_rectangle(const Context& context, const Rectangle& rect,
                             const auto local_rho = rect.targets[pixel];
                             moments.target = std::fma(-sum.weight, local_rho, sum.target);
                             finish_fit(context, moments, centered, geometry, u, v, destination,
-                                output, false, residual_bound * sum.weight, rect.slope_u, rect.slope_v,
+                                output, image.rho[pixel], false, residual_bound * sum.weight, rect.slope_u, rect.slope_v,
                                 [&](double intercept, double gu, double gv) {
                                     return rectangular_residual<Uniform>(context, u, v, rect, intercept, gu, gv, complete);
                                 });

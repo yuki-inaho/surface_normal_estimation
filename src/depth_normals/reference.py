@@ -20,12 +20,16 @@ def monotone_distances(
     center: tuple[int, int],
     radius: int,
     sigma: float,
+    tau: float = 1.0,
 ) -> NDArray[np.float64]:
     """Exact shortest costs in the specified outward four-neighbor DAG.
 
     center is (v, u), the returned array is indexed [dv+radius, du+radius].
-    The cost scale sigma is in inverse-depth units. tau is applied to weights later.
+    Costs use inverse-depth scale sigma and include division by the positive tau.
     """
+    sqrt_tau = math.sqrt(tau)
+    scale = sigma * sqrt_tau
+    normal_scale = np.finfo(float).tiny <= scale < math.inf
     height, width = rho.shape
     v, u = center
     distances = np.full((2 * radius + 1, 2 * radius + 1), np.inf)
@@ -51,7 +55,8 @@ def monotone_distances(
             for au, av in parents:
                 pu, pv = u + au, v + av
                 if 0 <= pu < width and 0 <= pv < height and valid[pv, pu]:
-                    difference = (rho[qv, qu] - rho[pv, pu]) / sigma
+                    delta = rho[qv, qu] - rho[pv, pu]
+                    difference = delta / scale if normal_scale else (delta / sqrt_tau) / sigma
                     cost = difference * difference
                     candidate = distances[av + radius, au + radius] + cost
                     distances[dv + radius, du + radius] = min(
@@ -100,18 +105,19 @@ def compute(
             points = offsets[indices].astype(np.float64)
             qu, qv = target_u[indices], target_v[indices]
             w = spatial_weights[indices] * confidence[qv, qu]
-            target = rho[qv, qu] - rho[v, u]
+            observations = rho[qv, qu]
             with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
                 if range_sigma > 0:
-                    w *= np.exp(-0.5 * (target / range_sigma) ** 2)
+                    w *= np.exp(-0.5 * ((observations - rho[v, u]) / range_sigma) ** 2)
                 if path_sigma > 0:
-                    distances = monotone_distances(rho, valid, (v, u), radius, path_sigma)
+                    distances = monotone_distances(rho, valid, (v, u), radius, path_sigma, path_tau)
                     cost = distances[offsets[indices, 1] + radius, offsets[indices, 0] + radius]
-                    w *= np.exp(-cost / path_tau)
+                    w *= np.exp(-cost)
                 if use_pairs:
                     w *= pair_weights[v, u, indices]
             positive = np.isfinite(w) & (w > 0)
-            w, points, target = w[positive], points[positive], target[positive]
+            w, points = w[positive], points[positive]
+            observations = observations[positive]
             sw = float(np.sum(w))
             out[v, u, 9] = sw
             # Rescale once more locally for stable diagnostics at very small magnitudes.
@@ -133,6 +139,8 @@ def compute(
             if not (largest > 0 and smallest > min_eigen_ratio * largest):
                 status[v, u] = Status.ILL_CONDITIONED
                 continue
+            origin = np.min(observations[w == 1.0])
+            target = observations - origin
             design = np.column_stack((np.ones(len(points)), points))
             sqrt_w = np.sqrt(w)
             try:
@@ -142,7 +150,7 @@ def compute(
                     )
                     residual = target - design @ coefficients
                     rms = np.sqrt(np.dot(w, residual * residual) / sum_w)
-                beta = rho[v, u] + coefficients[0]
+                beta = origin + coefficients[0]
                 gu, gv = coefficients[1:]
                 with np.errstate(over="ignore", invalid="ignore"):
                     m = np.array(

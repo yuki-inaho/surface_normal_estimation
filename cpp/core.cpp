@@ -193,6 +193,7 @@ struct Worker {
 struct Context {
     Input input;
     const Options& options;
+    const double sqrt_tau, path_scale;
     std::vector<Offset> offsets;
     std::vector<std::uint8_t> valid;
     std::vector<double> inverse_depth;
@@ -204,17 +205,23 @@ struct Context {
     std::int64_t maximum_u = 0;
     std::int64_t minimum_v = 0;
     std::int64_t maximum_v = 0;
+    bool extreme_depth_range = false;
     bool fixed_geometry = false;
     double known_center_maximum = 0;
     Moments fixed_moments;
     Geometry fixed_matrix;
 
     Context(const Input& input_value, const Options& options_value)
-        : input(input_value), options(options_value) {}
+        : input(input_value), options(options_value), sqrt_tau(std::sqrt(options.path_tau)),
+          path_scale(options.path_sigma * sqrt_tau) {}
 };
 
-double edge_cost(double a, double b, double sigma) noexcept {
-    const double difference = (a - b) / sigma;
+double edge_cost(double a, double b, const Context& context) noexcept {
+    // Accumulate D/tau: (delta/sigma)^2 can overflow before division by tau,
+    // even when the final exponent is small. Split an unrepresentable scale.
+    const double delta = a - b;
+    const double difference = std::isnormal(context.path_scale) ? delta / context.path_scale :
+        (delta / context.sqrt_tau) / context.options.path_sigma;
     return difference * difference;
 }
 
@@ -233,7 +240,7 @@ double connection_cost(const Context& context, std::size_t a, std::size_t b,
     if (!context.valid[a] || !context.valid[b]) {
         return infinity;
     }
-    return edge_cost(context.input.rho[a], context.input.rho[b], context.options.path_sigma);
+    return edge_cost(context.input.rho[a], context.input.rho[b], context);
 }
 
 Bounds patch_bounds(const Context& context, std::int64_t u, std::int64_t v) noexcept {
@@ -289,7 +296,7 @@ void compute_distances(const Context& context, Worker& worker, const Bounds& bou
 
 template <typename Function>
 bool for_each_observation(const Context& context, const Worker& worker, const Bounds& bounds,
-                          std::int64_t u, std::int64_t v, Function&& function) noexcept {
+                          std::int64_t u, std::int64_t v, double origin, Function&& function) noexcept {
     const auto& input = context.input;
     const auto center = image_index(input, u, v);
     const double center_rho = input.rho[center];
@@ -308,14 +315,13 @@ bool for_each_observation(const Context& context, const Worker& worker, const Bo
             continue;
         }
         double weight = input.confidence ? offset.spatial * input.confidence[q] : offset.spatial;
-        const double target = input.rho[q] - center_rho;
         if (context.options.range_sigma > 0) {
-            const double difference = target / context.options.range_sigma;
+            const double difference = (input.rho[q] - center_rho) / context.options.range_sigma;
             weight *= std::exp(-0.5 * difference * difference);
         }
         if (context.options.path_sigma > 0) {
             const double distance = worker.distances[bounds.index(qu, qv)];
-            weight *= std::exp(-distance / context.options.path_tau);
+            weight *= std::exp(-distance);
         }
         if (pair != nullptr) {
             weight *= pair[k];
@@ -324,7 +330,7 @@ bool for_each_observation(const Context& context, const Worker& worker, const Bo
             return false;
         }
         if (weight > 0) {
-            function(Observation{offset.x, offset.y, target, weight});
+            function(Observation{offset.x, offset.y, input.rho[q] - origin, weight});
         }
     }
     return true;
@@ -399,7 +405,7 @@ bool validate_moments(const Moments& moments, double* destination, Output output
 template <class Recompute>
 void finish_fit(const Context& context, const Moments& moments, const Centered& centered,
                 const Geometry& geometry, std::int64_t u, std::int64_t v, double* destination,
-                Output output, bool force_residual, double extra_tolerance, double slope_u, double slope_v,
+                Output output, double origin, bool force_residual, double extra_tolerance, double slope_u, double slope_v,
                 Recompute&& recompute) {
     const auto pixel = image_index(context.input, u, v);
     destination[6] = geometry.condition;
@@ -414,7 +420,7 @@ void finish_fit(const Context& context, const Moments& moments, const Centered& 
     const double intercept =
         (moments.target - local_u * moments.x - local_v * moments.y) / moments.weight;
     const double gu = local_u + slope_u, gv = local_v + slope_v;
-    const double fitted_rho = context.input.rho[pixel] + intercept;
+    const double fitted_rho = origin + intercept;
     if (!(std::isfinite(gu) && std::isfinite(gv) && std::isfinite(fitted_rho))) {
         set_status(output, pixel, Status::numerical_failure);
         return;
@@ -484,6 +490,19 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
     }
     const bool fixed = !direct && context.fixed_geometry && interior(context, u, v) &&
                        fully_valid_support(context, u, v);
+    double origin = context.input.rho[pixel];
+    if (context.extreme_depth_range) {
+        // A zero- or negligibly weighted outlier at the centre can erase all
+        // differences between the actual observations when subtracted from them.
+        // Select an observed target with maximal weight, breaking ties by depth.
+        double peak_weight = 0;
+        for_each_observation(context, worker, bounds, u, v, 0, [&](const Observation& sample) {
+            if (sample.weight > peak_weight || (sample.weight == peak_weight && sample.target < origin)) {
+                peak_weight = sample.weight;
+                origin = sample.target;
+            }
+        });
+    }
     Moments moments;
     if (fixed) {
         moments = context.fixed_moments;
@@ -492,7 +511,7 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
                 continue;
             }
             const auto q = static_cast<std::size_t>(static_cast<std::int64_t>(pixel) + offset.linear);
-            const double target = context.input.rho[q] - context.input.rho[pixel];
+            const double target = context.input.rho[q] - origin;
             const double weight = moments.normalized_weight(offset.spatial);
             const double weighted_target = weight * target;
             moments.target += weighted_target;
@@ -506,7 +525,7 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
         worker.samples.clear();
         bool arithmetic_ok;
         if (direct) {
-            arithmetic_ok = for_each_observation(context, worker, bounds, u, v,
+            arithmetic_ok = for_each_observation(context, worker, bounds, u, v, origin,
                 [&](const Observation& sample) {
                     worker.samples.push_back(sample);  // capacity reserved before OpenMP.
                     moments.add<false>(sample);
@@ -516,10 +535,10 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
             // weight is maximal and confidence=1, it is the exact local maximum
             // even when other image pixels are missing.
             moments.set_weight_scale(context.known_center_maximum);
-            arithmetic_ok = for_each_observation(context, worker, bounds, u, v,
+            arithmetic_ok = for_each_observation(context, worker, bounds, u, v, origin,
                 [&](const Observation& sample) { moments.add_at_current_scale<true>(sample); });
         } else {
-            arithmetic_ok = for_each_observation(context, worker, bounds, u, v,
+            arithmetic_ok = for_each_observation(context, worker, bounds, u, v, origin,
                 [&](const Observation& sample) {
                     moments.add<true>(sample);
                 });
@@ -549,12 +568,13 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
                            analyze_geometry(centered, context.options.min_eigen_ratio);
         if (!fixed && cancellation_risk(moments, centered, geometry, context.options.min_eigen_ratio)) {
             centered = {};
-            for_each_observation(context, worker, bounds, u, v,
+            for_each_observation(context, worker, bounds, u, v, origin,
                 [&](const Observation& sample) { add_centered(centered, sample, moments); });
             geometry = analyze_geometry(centered, context.options.min_eigen_ratio);
         }
     }
-    finish_fit(context, moments, centered, geometry, u, v, destination, output, direct, 0, 0, 0,
+    finish_fit(context, moments, centered, geometry, u, v, destination, output, origin,
+               direct || context.extreme_depth_range, 0, 0, 0,
                [&](double intercept, double gu, double gv) {
         double sum = 0;
         const auto accumulate_residual = [&](const Observation& sample) {
@@ -570,11 +590,11 @@ void process_pixel(const Context& context, Worker& worker, std::int64_t u, std::
                 if (offset.spatial > 0) {
                     const auto q = static_cast<std::size_t>(static_cast<std::int64_t>(pixel) + offset.linear);
                     accumulate_residual({offset.x, offset.y,
-                        context.input.rho[q] - context.input.rho[pixel], offset.spatial});
+                        context.input.rho[q] - origin, offset.spatial});
                 }
             }
         } else {
-            for_each_observation(context, worker, bounds, u, v, accumulate_residual);
+            for_each_observation(context, worker, bounds, u, v, origin, accumulate_residual);
         }
         return sum;
     });
@@ -597,8 +617,9 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
         context.input.rho = context.inverse_depth.data();
     }
     int all_valid = 1, all_confidence_one = 1, invalid_confidence = 0;
+    double min_rho = infinity, max_rho = 0;
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(thread_count) if(thread_count > 1) reduction(&:all_valid,all_confidence_one) reduction(|:invalid_confidence)
+#pragma omp parallel for schedule(static) num_threads(thread_count) if(thread_count > 1) reduction(&:all_valid,all_confidence_one) reduction(|:invalid_confidence) reduction(min:min_rho) reduction(max:max_rho)
 #endif
     for (std::int64_t i = 0; i < static_cast<std::int64_t>(pixels); ++i) {
         const double value = input.rho[i];
@@ -608,6 +629,10 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
             valid = valid && inverse > 0 && std::isfinite(inverse);
             context.inverse_depth[i] = valid ? inverse : 0;
         }
+        if (valid) {
+            min_rho = std::min(min_rho, context.input.rho[i]);
+            max_rho = std::max(max_rho, context.input.rho[i]);
+        }
         context.valid[i] = static_cast<std::uint8_t>(valid);
         all_valid &= valid;
         if (input.confidence) {
@@ -616,6 +641,9 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
             all_confidence_one &= weight == 1;
         }
     }
+    // Only pay for a representative local origin when subtraction could lose
+    // more than half the significant bits of a supported inverse depth.
+    context.extreme_depth_range = min_rho < max_rho * std::sqrt(std::numeric_limits<double>::epsilon());
     if (invalid_confidence) {
         throw std::invalid_argument("confidence must contain finite nonnegative values");
     }
@@ -710,10 +738,10 @@ Context prepare(const Input& input, const Options& options, int thread_count) {
                     continue;
                 }
                 if (u + 1 < input.width && context.valid[p + 1]) {
-                    context.horizontal_cost[p] = edge_cost(context.input.rho[p], context.input.rho[p + 1], options.path_sigma);
+                    context.horizontal_cost[p] = edge_cost(context.input.rho[p], context.input.rho[p + 1], context);
                 }
                 if (static_cast<std::size_t>(v) + 1 < input.height && context.valid[p + input.width]) {
-                    context.vertical_cost[p] = edge_cost(context.input.rho[p], context.input.rho[p + input.width], options.path_sigma);
+                    context.vertical_cost[p] = edge_cost(context.input.rho[p], context.input.rho[p + input.width], context);
                 }
             }
         }

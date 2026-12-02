@@ -237,3 +237,77 @@ def test_path_weight_matches_theoretical_one_sigma_barrier(backend):
     result = estimate_normals(depth, Camera(40, 40, 1, 1), config=config, backend=backend)
     assert result.valid[1, 1]
     np.testing.assert_allclose(result.weight_sum[1, 1], 6 + 3 * np.exp(-2), rtol=1e-14)
+
+
+@pytest.fixture(params=[("numpy", "direct"), ("native", "direct"), ("native", "optimized")])
+def implementation(request):
+    backend, kernel = request.param
+    if backend == "native":
+        pytest.importorskip("depth_normals._native")
+    return {"backend": backend, "kernel": kernel}
+
+
+@pytest.mark.parametrize("exclude_center", ["confidence", "offsets"])
+def test_free_intercept_ignores_an_excluded_extreme_center(implementation, exclude_center):
+    # A valid center selects the output pixel, but has no influence on this fit.
+    # Referencing its 1e24 inverse depth would erase all variations in the actual plane.
+    v, u = np.indices((5, 5))
+    depth = 1 / (1.0 + 0.125 * (u - 2) - 0.0625 * (v - 2))
+    depth[2, 2] = 1e-24
+    if exclude_center == "confidence":
+        confidence = np.ones_like(depth)
+        confidence[2, 2] = 0
+        weights = {"confidence": confidence}
+    else:
+        weights = {"offsets": [(x, y) for x, y in product((-1, 0, 1), repeat=2) if x or y]}
+    result = estimate_normals(
+        depth,
+        Camera(8, 8, 2, 2),
+        config=EstimatorConfig(radius=1, spatial_sigma=None),
+        **implementation,
+        **weights,
+    )
+    assert result.valid[2, 2]
+    assert result.inverse_depth[2, 2] == pytest.approx(1, abs=1e-14)
+    np.testing.assert_allclose(result.gradients[2, 2], (0.125, -0.0625), atol=1e-14, rtol=0)
+    assert result.residual_rms[2, 2] < 1e-14
+
+
+@pytest.mark.parametrize(
+    "sigma,tau,exponent",
+    [(2.0**-512, 2.0**1022, 4.0), (2.0**538, 2.0**-1074, 0.25)],
+)
+def test_path_weights_keep_representable_exponents(implementation, sigma, tau, exponent):
+    # The raw squared cost respectively overflows or underflows, but D/tau is finite.
+    depth = np.array([[1.0, 1.0, 0.5]] * 3)
+    result = estimate_normals(
+        depth,
+        Camera(8, 8, 1, 1),
+        **implementation,
+        config=EstimatorConfig(radius=1, spatial_sigma=None, path_sigma=sigma, path_tau=tau),
+    )
+    assert result.valid[1, 1]
+    np.testing.assert_allclose(result.weight_sum[1, 1], 6 + 3 * np.exp(-exponent), rtol=1e-14)
+
+
+def test_wls_downweighted_outlier_is_invariant_to_stencil_order(implementation):
+    v, u = np.indices((5, 5))
+    depth = 1 / (1 + 0.125 * (u - 2) - 0.0625 * (v - 2))
+    depth[2, 2] = 1e-24
+    confidence = np.ones_like(depth)
+    confidence[2, 2] = 1e-60
+    # First and last positions are a deliberately bad choice of numerical pivot.
+    offsets = [(0, 0)] + [(x, y) for x, y in product((-1, 0, 1), repeat=2) if x or y]
+    for stencil in (offsets, offsets[::-1]):
+        result = estimate_normals(
+            depth,
+            Camera(8, 8, 2, 2),
+            offsets=stencil,
+            spatial_weights=np.ones(9),
+            confidence=confidence,
+            **implementation,
+        )
+        assert result.valid[2, 2]
+        assert result.inverse_depth[2, 2] == pytest.approx(1, abs=1e-14)
+        np.testing.assert_allclose(result.gradients[2, 2], (0.125, -0.0625), atol=1e-14, rtol=0)
+        np.testing.assert_allclose(result.residual_rms[2, 2], 1e-6 / np.sqrt(8), rtol=1e-12)
