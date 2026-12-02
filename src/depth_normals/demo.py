@@ -4,29 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from .api import CrossProduct, DepthDerivative, Method, RadiusPCA, ThreeFilters, WeightedPatch
-from .models import EstimatorConfig
+from .presets import demo_methods as demo_methods
 from .synthetic import SyntheticScene, corrupt_scene, plane_scene, sphere_scene
 
 SEED = 20261202
-
-
-def demo_methods() -> dict[str, Method]:
-    return {
-        "WLS uniform": WeightedPatch(EstimatorConfig(radius=4, spatial_sigma=None)),
-        "WLS Gaussian": WeightedPatch(EstimatorConfig(radius=2, spatial_sigma=1.5)),
-        "WLS path DP": WeightedPatch(
-            EstimatorConfig(radius=2, spatial_sigma=1.5, path_sigma=0.025)
-        ),
-        "3F2N": ThreeFilters(),
-        "3F2N+ curvature": ThreeFilters("3f2n+"),
-        "3F2N+ correlation": ThreeFilters("3f2n+corr"),
-        "3F2N+ DDM": ThreeFilters("3f2n+ddm"),
-        "D2NT": DepthDerivative(),
-        "D2NT DAG": DepthDerivative(dag_tau_m=0.01, dag_cutoff_m=0.02),
-        "Cross product": CrossProduct(),
-        "Radius PCA 25 mm": RadiusPCA(0.025),
-    }
 
 
 def tilted_step(shape: tuple[int, int]) -> SyntheticScene:

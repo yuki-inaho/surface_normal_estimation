@@ -138,3 +138,18 @@ class NormalResult:
             output[..., 9],
             status,
         )
+
+
+@dataclass(frozen=True)
+class Estimate:
+    """Camera-facing unit vectors, NaN at invalid pixels, with status codes."""
+
+    normals: NDArray[np.float64]
+    status: NDArray[np.uint8]
+    planarity: NDArray[np.float64] | None = None
+    patch: NormalResult | None = None
+    support_count: NDArray[np.uint64] | None = None
+
+    @property
+    def valid(self) -> NDArray[np.bool_]:
+        return self.status == Status.OK

@@ -12,13 +12,17 @@ from .api import (
     WeightedPatch,
     estimate,
 )
+from .methods import EstimationKernel, EstimationMethod
 from .models import Camera, EstimatorConfig, NormalResult, Status
+from .presets import available_modes, get_method
 
 __all__ = [
     "Camera",
     "CrossProduct",
     "DepthDerivative",
     "Estimate",
+    "EstimationKernel",
+    "EstimationMethod",
     "Estimator",
     "EstimatorConfig",
     "Method",
@@ -27,6 +31,8 @@ __all__ = [
     "Status",
     "ThreeFilters",
     "WeightedPatch",
+    "available_modes",
     "build_info",
+    "get_method",
     "estimate",
 ]

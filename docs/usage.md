@@ -1,0 +1,87 @@
+# 方式を選んで深度画像から法線を求める
+
+同じ方式で複数フレームを処理する場合は、カメラと方式を渡して `Estimator` を1度だけ作ります。1枚だけ計算する場合は `estimate(depth, camera, method)` を使えます。
+
+```python
+from depth_normals import Estimator, available_modes
+from depth_normals.synthetic import plane_scene
+
+scene = plane_scene((120, 160))
+print(available_modes())
+engine = Estimator(scene.camera, "radius-pca", threads=4)
+result = engine.estimate(scene.depth)
+print(result.normals.shape, result.valid.sum())
+```
+
+| モード名 | 組み込み設定 |
+|---|---|
+| `wls-uniform` | 重みが一様な9×9の逆深度回帰 |
+| `wls-gaussian` | Gaussian重みの5×5回帰。方式省略時の既定 |
+| `wls-path` | 5×5の回帰に逆深度の経路重みを適用 |
+| `3f2n` | 3F2Nの基本法線 |
+| `3f2n+` | 曲率による候補選択 |
+| `3f2n+corr` | 相関による候補選択 |
+| `3f2n+ddm` | DDMによる反復選択 |
+| `d2nt` / `d2nt-dag` | 深度微分 / 不連続性を考慮した深度微分 |
+| `cross-product` | 3D接線の外積 |
+| `radius-pca` | 半径25 mmの球内の実測点にPCAを適用 |
+
+設定ファイルの文字列を `Estimator(camera, mode)` に渡せます。未登録の名前には `ValueError` と有効な名前一覧が返ります。Notebookの最初のコードセルでも `selected_modes = ("3f2n", "radius-pca")` のように比較対象を選べます。方式の式、境界・欠測時の挙動、出典は [アルゴリズムと文献](methods.md) にあります。
+
+## パラメータ・入力と出力
+
+半径や重みを変えるには、文字列の代わりに設定オブジェクトを渡します。`get_method("wls-gaussian")` のように組み込み設定を取得することもできます。
+
+```python
+import numpy as np
+
+from depth_normals import Camera, Estimator, RadiusPCA
+from depth_normals.synthetic import plane_scene
+
+camera = Camera.from_matrix([[580, 0, 319.5], [0, 585, 239.5], [0, 0, 1]])
+scene = plane_scene((480, 640), camera=camera)
+depth_mm = np.rint(scene.depth * 1000).astype(np.uint16)
+method = RadiusPCA(radius_m=0.05, depth_sigma_m=0.025)
+result = Estimator(camera, method, threads=4).estimate(depth_mm, unit="mm")
+```
+
+深度は画像の各画素における光軸Zです。カメラ内部行列はその深度画像の較正値を使います。単位は既定でmです。非正値、非有限値、boolマスクの外側、およびmm入力の65535は欠測です。3F2Nの内部演算にはfloat32を使い、正の有限深度が変換で0または無限大になる場合は `ValueError` が出ます。
+
+出力は `normals[v,u]` がカメラ向きの単位法線、`valid` が有効画素、`status` が判定理由です。無効な法線はNaNです。WLSでは `result.patch` に勾配・残差などの診断量があり、近傍半径は画素単位です。球半径PCAでは半径をmで指定し、`support_count` と `planarity` を参照できます。
+
+## 自分の推定処理を注入する
+
+`Estimator` は `EstimationMethod` の `bind(camera, *, threads)` を構築時に1回呼びます。返した関数にはフレームごとに、m単位のC連続float64深度画像と任意の画素信頼度・ペア重みが渡ります。mmの欠測符号とマスク外はNaNに変換済みです。独自実装では非正値と非有限値も欠測として扱い、入力を読み取り専用として使用します。
+
+たとえば既存の方式に計時を加える場合、方式の一覧や `Estimator` を編集せずに次のように渡せます。
+
+```python
+from dataclasses import dataclass
+from time import perf_counter
+
+from depth_normals import Camera, EstimationKernel, EstimationMethod, Estimator, ThreeFilters
+from depth_normals.synthetic import plane_scene
+
+
+@dataclass
+class TimedMethod:
+    inner: EstimationMethod
+
+    def bind(self, camera: Camera, *, threads: int) -> EstimationKernel:
+        predict = self.inner.bind(camera, threads=threads)
+
+        def timed(depth_m, *, confidence, pair_weights):
+            start = perf_counter()
+            result = predict(depth_m, confidence=confidence, pair_weights=pair_weights)
+            print(f"{(perf_counter() - start) * 1000:.2f} ms")
+            return result
+
+        return timed
+
+
+scene = plane_scene((48, 64))
+engine = Estimator(scene.camera, TimedMethod(ThreeFilters("3f2n+")), threads=2)
+result = engine.estimate(scene.depth)
+```
+
+独自アルゴリズムは同じ契約で `Estimate(normals, status)` を返します。配列は法線が `(H, W, 3)` のfloat64、状態が `(H, W)` のuint8です。各呼び出しが返した配列は次の呼び出し後も保持できるようにします。
