@@ -105,3 +105,67 @@ def test_dag_uses_same_side_of_depth_step():
     depth[6, 10] = np.nan
     missing = estimate(depth, camera, DepthDerivative(dag_tau_m=0.01))
     assert missing.status[6, 10] == Status.INVALID_CENTER
+
+
+@pytest.mark.parametrize("scale", [1e-200, 1e200])
+def test_metric_similarity_preserves_local_normals(scale):
+    from depth_normals import CrossProduct, DepthDerivative
+
+    camera = Camera(5, 7, 3, 3, 0.25)
+    v, u = np.indices((7, 8))
+    depth = 1 / (1 + 0.037 * u - 0.022 * v)
+    depth[5, 2] = np.nan
+    for method, scaled_method in (
+        (CrossProduct(), CrossProduct()),
+        (DepthDerivative(), DepthDerivative()),
+        (DepthDerivative(0.01, 0.03), DepthDerivative(0.01 * scale, 0.03 * scale)),
+    ):
+        reference = estimate(depth, camera, method)
+        scaled = estimate(depth * scale, camera, scaled_method)
+        np.testing.assert_array_equal(scaled.status, reference.status)
+        np.testing.assert_allclose(scaled.normals, reference.normals, atol=1e-13)
+
+
+@pytest.mark.parametrize("hole,cutoff", [(False, 100.0), (False, 0.002), (True, 100.0)])
+def test_dag_weights_match_laplacian_and_tangent_construction(hole, cutoff):
+    from depth_normals import DepthDerivative
+
+    rng = np.random.default_rng(71)
+    z = rng.uniform(1.5, 2.4, size=(7, 7))
+    camera = Camera(10, 17, 2, 4, 1.3)
+    if hole:
+        z[3, 1] = np.nan
+    tau = 0.5
+
+    def roughness(v, u):
+        neighbors = np.array([z[v, u - 1], z[v, u + 1], z[v - 1, u], z[v + 1, u]])
+        return abs(neighbors.sum() - 4 * z[v, u]) if np.isfinite(neighbors).all() else np.inf
+
+    def derivative(before, after):
+        scores = np.array([roughness(*before), roughness(*after)])
+        gradients = np.array([z[3, 3] - z[before], z[after] - z[3, 3]])
+        if abs(scores[0] - scores[1]) > cutoff:
+            return gradients[scores.argmin()]
+        return np.average(gradients, weights=np.exp(-scores / tau))
+
+    du = derivative((3, 2), (3, 4))
+    dv = derivative((2, 3), (4, 3))
+    rays = camera.rays(z.shape)
+    tu = du * rays[3, 3] + z[3, 3] * (rays[3, 4] - rays[3, 3])
+    tv = dv * rays[3, 3] + z[3, 3] * (rays[4, 3] - rays[3, 3])
+    expected = np.cross(tu, tv)
+    expected *= -np.sign(expected @ rays[3, 3]) / np.linalg.norm(expected)
+    result = estimate(z, camera, DepthDerivative(tau, cutoff))
+    np.testing.assert_allclose(result.normals[3, 3], expected, atol=1e-13)
+
+
+def test_dag_separates_large_laplacian_from_missing_support():
+    from depth_normals import DepthDerivative
+
+    y, x = np.indices((9, 9))
+    depth = np.where((x + y) % 2, 0.05, 1.65)
+    camera = Camera(10, 12, 4, 4, 2)
+    base = estimate(depth, camera, DepthDerivative(0.1, 0.05))
+    large = estimate(depth * 1e308, camera, DepthDerivative(1e307, 5e306))
+    np.testing.assert_array_equal(large.status, base.status)
+    np.testing.assert_allclose(large.normals, base.normals)
