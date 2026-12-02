@@ -4,6 +4,58 @@
 
 ![人工段差の観測深度、正解法線、観測画素、全方式に共通する有効画素](../reports/figures/step_inputs.png)
 
+## WLS 0.3.0の法線専用出力
+
+半径4画素の9×9一様窓について、同じ人工平面と雑音・欠測付き段差で、0.2.1と0.3.0の公開API `Estimator.estimate` を計測しました。法線専用は `WeightedPatch(diagnostics=False)`、出力再利用は `out=` にC連続のfloat32配列を渡します。各条件で推定器を使い回し、カメラとメートル単位の連続float64入力を固定しました。出力の確保や検証、フレームの前処理とOpenMPによる回帰は計測に含みます。シーン生成、真値照合、出力の破棄は計測の外です。
+
+Linuxランナー（AMD EPYC 7763、仮想マシンの2コア・4論理CPU）で各条件を50回ずつ、方式の順序を前後で逆転して計100回測りました。一様WLSの10 ms目標はVGAで2場面とも達成しました。各欄は **p50 / p95、単位はms** です。[計測JSON](../reports/benchmarks/wls-compact-hosted.json) · [実行したGitHub Actionsジョブ](https://github.com/yuki-inaho/surface_normal_estimation/actions/runs/46874902038)
+
+| 入力 | 0.2.1 全診断 | 0.3.0 全診断 | 0.3.0 法線のみ | 0.3.0 法線のみ・出力再利用 |
+|---|---:|---:|---:|---:|
+| VGA 平面 | 8.44 / 8.68 | 6.70 / 6.81 | 1.48 / 1.53 | 1.49 / 1.53 |
+| VGA 欠測付き段差 | 12.44 / 13.09 | 9.17 / 9.26 | 3.05 / 3.12 | 3.08 / 3.15 |
+| QVGA 平面 | 2.36 / 2.49 | 1.81 / 1.86 | 0.47 / 0.51 | 0.48 / 0.50 |
+| QVGA 欠測付き段差 | 3.38 / 4.14 | 2.41 / 2.44 | 0.85 / 0.90 | 0.87 / 0.90 |
+
+### 共有Linux機での所要時間
+
+Intel Core i7-9750Hの6物理コアにCPU割り当てを固定し、各条件100回、合計3,200試行を測りました。1分ロードアベレージは26.2〜28.4でした。待機スレッドのスピンによるCPU消費が予備計測で大きかったため、両ビルドとも正式計測では `OMP_WAIT_POLICY=PASSIVE` を指定しました。VGAの両場面で旧版から短縮しましたが、この共有機では4スレッド・6スレッドともVGAのp50は10 msを超えました。[各回の実時間・プロセスCPU時間・数値の照合結果](../reports/benchmarks/wls-compact-linux.json)
+
+| 入力 | スレッド数 | 0.2.1 全診断 p50 (ms) | 0.3.0 全診断 p50 (ms) | 0.3.0 法線のみ・出力再利用 p50 / p95 (ms) |
+|---|---:|---:|---:|---:|
+| VGA 平面 | 4 | 34.71 | 27.39 | 12.10 / 19.17 |
+| VGA 欠測付き段差 | 4 | 57.07 | 36.14 | 17.01 / 29.22 |
+| VGA 平面 | 6 | 34.76 | 25.15 | 11.44 / 27.48 |
+| VGA 欠測付き段差 | 6 | 45.63 | 30.06 | 18.44 / 35.43 |
+| QVGA 平面 | 4 | 16.01 | 11.40 | 5.89 / 14.55 |
+| QVGA 欠測付き段差 | 4 | 20.60 | 12.77 | 7.29 / 20.16 |
+| QVGA 平面 | 6 | 16.59 | 10.56 | 4.98 / 12.24 |
+| QVGA 欠測付き段差 | 6 | 18.54 | 13.28 | 6.34 / 13.53 |
+
+### 数値の照合
+
+公開版0.2.1を基準に7種類の合成入力で94条件を照合しました。半径1〜12、一様重みとガウス重み、直接集計と最適化、マスク・信頼度・経路重みを含みます。延べ26,112,000画素で、3経路とも状態コードとチャネルごとのNaN、正負の無限大の位置が一致しました。法線成分の最大絶対差は全診断で $1.71\times10^{-13}$、法線専用でfloat64が $1.03\times10^{-13}$、float32が $2.98\times10^{-8}$ です。残差RMSの最大絶対差は $5.60\times10^{-13}\,\mathrm{m}^{-1}$ でした。シーン別スケール、閾値、入力・拡張のSHA-256は比較結果にあります。[全チャネルの比較結果](../reports/benchmarks/wls-output-parity.json)
+
+### 同じ条件で測り直す
+
+Linuxで両版のwheelを別々に展開します。下記の基準値キャッシュには約2 GiBの空き容量が必要です。`taskset` には対象マシンで使用できる4つのCPUを指定してください。
+
+```bash
+uv sync --locked --no-install-project --python 3.11
+mkdir -p temp/wls-check/{old-src,old-dist,new-dist,before,after}
+git archive eeb3dd282a561c401ea91badd723199c7d2f29b3 | tar -x -C temp/wls-check/old-src
+uv build temp/wls-check/old-src --wheel --python 3.11 --out-dir "$PWD/temp/wls-check/old-dist"
+uv build --wheel --python 3.11 --out-dir temp/wls-check/new-dist
+unzip -oq temp/wls-check/old-dist/*.whl -d temp/wls-check/before
+unzip -oq temp/wls-check/new-dist/*.whl -d temp/wls-check/after
+.venv/bin/python scripts/compare_wls_accuracy.py reference --install temp/wls-check/before --reference temp/wls-check/arrays
+.venv/bin/python scripts/compare_wls_accuracy.py compare --install temp/wls-check/after --reference temp/wls-check/arrays --out temp/wls-check/parity.json
+taskset -c 0-3 .venv/bin/python scripts/benchmark_wls_pair.py \
+  --before temp/wls-check/before --after temp/wls-check/after --threads 4 \
+  --weights uniform --normals-only --wait-policy PASSIVE --warmups 5 --repeats 50 \
+  --out temp/wls-check/latency.json
+```
+
 ## 評価を再現する
 
 開発環境を準備し、リポジトリ直下で実行します。速度計測にはOpenMP対応のビルドを使います。[インストール手順](installation.md)
