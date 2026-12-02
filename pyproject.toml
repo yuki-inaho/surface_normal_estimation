@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "depth-surface-normals"
-version = "0.2.1"
+version = "0.3.0"
 description = "Surface normal estimation for calibrated depth images"
 readme = "README.md"
 requires-python = ">=3.10"

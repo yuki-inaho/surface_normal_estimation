@@ -49,6 +49,23 @@ result = Estimator(camera, method, threads=4).estimate(depth_mm, unit="mm")
 
 出力は `normals[v,u]` がカメラ向きの単位法線、`valid` が有効画素、`status` が判定理由です。無効な法線はNaNです。WLSでは `result.patch` に勾配・残差などの診断量があり、近傍半径は画素単位です。球半径PCAでは半径をmで指定し、`support_count` と `planarity` を参照できます。
 
+### WLSで法線だけを取得する
+
+動画の各フレームで法線と判定理由を使う場合は、`WeightedPatch(diagnostics=False)` を指定します。回帰は倍精度で計算します。既定の出力は形状 `(H, W, 3)` の連続した `float32` 配列で、VGAの法線は約3.5 MiBです。`result.status` は同じ画像サイズの `uint8`、`result.patch` は `None` です。勾配・条件数・残差が必要な場合は既定の `diagnostics=True` を使います。
+
+```python
+import numpy as np
+from depth_normals import Estimator, EstimatorConfig, WeightedPatch
+
+method = WeightedPatch(EstimatorConfig(radius=4, spatial_sigma=None), diagnostics=False)
+estimator = Estimator(camera, method, threads=4)
+normals = np.empty((*depth_mm.shape, 3), dtype=np.float32)
+result = estimator.estimate(depth_mm, unit="mm", out=normals)
+assert result.normals is normals
+```
+
+`out=` には書き込み可能でアラインメントを満たすC連続の `float32` または `float64` 配列を渡せます。次のフレームで同じ配列を使うと、その配列を参照している以前の結果の法線も更新されます。保存するフレームはコピーし、同時に実行するフレームには個別の出力配列を渡してください。`out=` を省略した結果と各呼び出しの `status` は個別に保持できます。ネイティブの推定器は画像の前処理バッファをフレーム間で再利用します。
+
 ### DDMの候補選択を調整する
 
 `ThreeFilters("3f2n+ddm", ddm_sigma=1.0, ddm_lambda=1.0, ddm_iterations=1)` が既定です。σは曲率で選んだ初期法線への距離、λは近傍の法線との距離に掛かります。`ddm_iterations` は候補を更新する回数です。λを0にすると曲率で選んだ初期法線が残ります。
