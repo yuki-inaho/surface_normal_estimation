@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -145,7 +146,7 @@ struct EstimatorOptions {
   /** Collect curvature and selected-neighbor diagnostic maps in the result. */
   bool collect_diagnostics = false;
 
-  /** Worker count for independent base-normal and DDM sweep rows. */
+  /** Worker count for independent base, score-map and refinement rows. */
   int threads = 1;
 
   ThreeF2NPlusOptions plus;
@@ -264,7 +265,8 @@ class DdmRefiner final : public INormalRefiner {
  */
 void ComputeMeanDepthCurvature(ImageView<const float> depth,
                                float minimum_valid_depth,
-                               ImageView<float> curvature);
+                               ImageView<float> curvature,
+                               int threads = 1);
 
 /**
  * @brief Fill the correlation-based discontinuity extent map (Sect. III-B).
@@ -276,7 +278,8 @@ void ComputeMeanDepthCurvature(ImageView<const float> depth,
 void ComputeDiscontinuityExtent(ImageView<const float> depth,
                                 float minimum_valid_depth,
                                 CorrelationMetric metric,
-                                ImageView<float> extent);
+                                ImageView<float> extent,
+                                int threads = 1);
 
 struct EstimationResult {
   std::size_t width = 0;
@@ -308,6 +311,12 @@ class SurfaceNormalEstimator final {
 
   [[nodiscard]] EstimationResult estimate(
       ImageView<const float> depth) const;
+
+  /** Write every base pixel directly to the caller's storage.
+   * The writer receives (row, column, normal, valid), by independent rows.
+   */
+  using BaseNormalWriter = std::function<void(std::size_t, std::size_t, Normal3f, bool)>;
+  void estimate_base_into(ImageView<const float> depth, const BaseNormalWriter& write) const;
 
   [[nodiscard]] const CameraIntrinsics& camera() const noexcept {
     return camera_;

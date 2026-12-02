@@ -114,6 +114,20 @@ void three_filters(Array<const float, 2> depth, double fx, double fy, double cx,
     const NormalImage output{normals.data(), status.data()};
     const tftn_core::SurfaceNormalEstimator estimator({fx, fy, cx, cy}, options);
     nb::gil_scoped_release release;
+    const auto store = [&](std::size_t v, std::size_t u, tftn_core::Normal3f n, bool valid) {
+        const auto index = v * w + u;
+        if (!depth_normals::valid_depth(depth.data()[index])) {
+            output.invalidate(index, Status::invalid_center);
+        } else if (!valid) {
+            output.invalidate(index, Status::insufficient_support);
+        } else {
+            output.store(index, {n.x, n.y, n.z}, camera.ray(u, v));
+        }
+    };
+    if (options.mode == Mode::kThreeF2N && w >= 3 && h >= 3) {
+        estimator.estimate_base_into({depth.data(), w, h}, store);
+        return;
+    }
     const auto estimate = w >= 3 && h >= 3
         ? estimator.estimate({depth.data(), w, h}) : tftn_core::EstimationResult{};
 #if defined(_OPENMP)
@@ -122,14 +136,8 @@ void three_filters(Array<const float, 2> depth, double fx, double fy, double cx,
     for (int v = 0; v < static_cast<int>(h); ++v) {
         for (std::size_t u = 0; u < w; ++u) {
             const auto index = v * w + u;
-            if (!depth_normals::valid_depth(depth.data()[index])) {
-                output.invalidate(index, Status::invalid_center);
-            } else if (estimate.valid_mask.empty() || !estimate.valid_mask[index]) {
-                output.invalidate(index, Status::insufficient_support);
-            } else {
-                const auto n = estimate.normals[index];
-                output.store(index, {n.x, n.y, n.z}, camera.ray(u, v));
-            }
+            const bool valid = !estimate.valid_mask.empty() && estimate.valid_mask[index];
+            store(v, u, valid ? estimate.normals[index] : tftn_core::Normal3f{}, valid);
         }
     }
 }

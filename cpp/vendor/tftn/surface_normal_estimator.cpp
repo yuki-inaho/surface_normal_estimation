@@ -228,92 +228,85 @@ bool ComputeGradient(ImageView<const float> depth,
   return std::isfinite(*nx) && std::isfinite(*ny);
 }
 
-void ComputeBaseNormals(ImageView<const float> depth,
-                        const CameraIntrinsics& camera,
-                        const EstimatorOptions& options,
-                        ImageView<Normal3f> normals,
-                        ImageView<std::uint8_t> valid_mask) {
-  const std::size_t width = depth.width();
-  const std::size_t height = depth.height();
+bool ComputeBaseNormal(ImageView<const float> depth, std::size_t x, std::size_t y,
+                       const CameraIntrinsics& camera, const EstimatorOptions& options,
+                       Normal3f* normal) {
+  const float center_depth = depth(y, x);
+  if (!IsValidDepth(center_depth, options.minimum_valid_depth)) {
+    return false;
+  }
 
-  for (std::size_t y = 0; y < height; ++y) {
-    for (std::size_t x = 0; x < width; ++x) {
-      normals(y, x) = {};
-      valid_mask(y, x) = 0;
+  float nx = 0.0F;
+  float ny = 0.0F;
+  if (!ComputeGradient(depth, x, y, camera, options, &nx, &ny)) {
+    return false;
+  }
+
+  const Normal3f center = PointAt(x, y, center_depth, camera);
+  std::array<float, 8> nz_candidates{};
+  std::size_t candidate_count = 0;
+
+  for (const auto& offset : kEightNeighbors) {
+    const auto neighbor_x =
+        static_cast<std::size_t>(static_cast<int>(x) + offset.first);
+    const auto neighbor_y =
+        static_cast<std::size_t>(static_cast<int>(y) + offset.second);
+    const float neighbor_depth = depth(neighbor_y, neighbor_x);
+    if (!IsValidDepth(neighbor_depth, options.minimum_valid_depth)) {
+      continue;
+    }
+
+    const float dz = center_depth - neighbor_depth;
+    if (std::abs(dz) <= options.depth_difference_epsilon) {
+      continue;
+    }
+
+    const Normal3f neighbor =
+        PointAt(neighbor_x, neighbor_y, neighbor_depth, camera);
+    const float dx = center.x - neighbor.x;
+    const float dy = center.y - neighbor.y;
+    const float nz = -(nx * dx + ny * dy) / dz;
+    if (std::isfinite(nz)) {
+      nz_candidates[candidate_count++] = nz;
     }
   }
 
+  float nz = 0.0F;
+  if (candidate_count == 0) {
+    const double tangential_energy =
+        static_cast<double>(nx) * nx + static_cast<double>(ny) * ny;
+    const double squared_epsilon =
+        static_cast<double>(options.normal_magnitude_epsilon) *
+        options.normal_magnitude_epsilon;
+    if (!std::isfinite(tangential_energy) ||
+        tangential_energy > squared_epsilon) {
+      return false;
+    }
+    nz = -1.0F;
+  } else {
+    nz = Aggregate(&nz_candidates, candidate_count, options.aggregation);
+  }
+
+  bool valid = false;
+  *normal = NormalizeAndOrient({nx, ny, nz}, options.orientation, camera, x, y,
+                               options.normal_magnitude_epsilon, &valid);
+  return valid;
+}
+
+template <typename Writer>
+void ComputeBaseNormals(ImageView<const float> depth, const CameraIntrinsics& camera,
+                        const EstimatorOptions& options, const Writer& write) {
+  const int height = static_cast<int>(depth.height());
+  const auto width = depth.width();
 #if defined(_OPENMP)
 #pragma omp parallel for schedule(static) num_threads(options.threads) if(options.threads > 1)
 #endif
-  for (int y = 1; y < static_cast<int>(height) - 1; ++y) {
-    for (std::size_t x = 1; x + 1 < width; ++x) {
-      const float center_depth = depth(y, x);
-      if (!IsValidDepth(center_depth, options.minimum_valid_depth)) {
-        continue;
-      }
-
-      float nx = 0.0F;
-      float ny = 0.0F;
-      if (!ComputeGradient(depth, x, y, camera, options, &nx, &ny)) {
-        continue;
-      }
-
-      const Normal3f center = PointAt(x, y, center_depth, camera);
-      std::array<float, 8> nz_candidates{};
-      std::size_t candidate_count = 0;
-
-      for (const auto& offset : kEightNeighbors) {
-        const auto neighbor_x =
-            static_cast<std::size_t>(static_cast<int>(x) + offset.first);
-        const auto neighbor_y =
-            static_cast<std::size_t>(static_cast<int>(y) + offset.second);
-        const float neighbor_depth = depth(neighbor_y, neighbor_x);
-        if (!IsValidDepth(neighbor_depth, options.minimum_valid_depth)) {
-          continue;
-        }
-
-        const float dz = center_depth - neighbor_depth;
-        if (std::abs(dz) <= options.depth_difference_epsilon) {
-          continue;
-        }
-
-        const Normal3f neighbor =
-            PointAt(neighbor_x, neighbor_y, neighbor_depth, camera);
-        const float dx = center.x - neighbor.x;
-        const float dy = center.y - neighbor.y;
-        const float nz = -(nx * dx + ny * dy) / dz;
-        if (std::isfinite(nz)) {
-          nz_candidates[candidate_count++] = nz;
-        }
-      }
-
-      float nz = 0.0F;
-      if (candidate_count == 0) {
-        const double tangential_energy =
-            static_cast<double>(nx) * nx + static_cast<double>(ny) * ny;
-        const double squared_epsilon =
-            static_cast<double>(options.normal_magnitude_epsilon) *
-            options.normal_magnitude_epsilon;
-        if (!std::isfinite(tangential_energy) ||
-            tangential_energy > squared_epsilon) {
-          continue;
-        }
-        nz = -1.0F;
-      } else {
-        nz = Aggregate(&nz_candidates, candidate_count, options.aggregation);
-      }
-
-      bool normal_is_valid = false;
-      const Normal3f normal = NormalizeAndOrient(
-          {nx, ny, nz}, options.orientation, camera, x, y,
-          options.normal_magnitude_epsilon, &normal_is_valid);
-      if (!normal_is_valid) {
-        continue;
-      }
-
-      normals(y, x) = normal;
-      valid_mask(y, x) = 1;
+  for (int y = 0; y < height; ++y) {
+    for (std::size_t x = 0; x < width; ++x) {
+      Normal3f normal{};
+      const bool valid = y > 0 && y + 1 < height && x > 0 && x + 1 < width &&
+                         ComputeBaseNormal(depth, x, y, camera, options, &normal);
+      write(y, x, normal, valid);
     }
   }
 }
@@ -421,12 +414,15 @@ void SelectByScoreMap(const RefinementContext& context,
                       const RefinementOutput& output,
                       ImageView<const float> score,
                       CandidateNeighborhood neighborhood,
-                      float tie_epsilon) {
+                      float tie_epsilon, [[maybe_unused]] int threads) {
   const std::size_t width = context.depth.width();
   const std::size_t height = context.depth.height();
   const CandidateOffsetSpan offsets = CandidateOffsets(neighborhood);
 
-  for (std::size_t y = 0; y < height; ++y) {
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1)
+#endif
+  for (int y = 0; y < static_cast<int>(height); ++y) {
     for (std::size_t x = 0; x < width; ++x) {
       if (context.base_valid_mask(y, x) == 0) {
         continue;
@@ -619,6 +615,9 @@ void MeanCurvatureRefiner::refine(const RefinementContext& context,
   const std::size_t width = context.depth.width();
   const std::size_t height = context.depth.height();
   const std::size_t pixel_count = CheckedPixelCount(width, height);
+  // At QVGA, parallel curvature scoring costs as much as the short serial pass.
+  constexpr std::size_t qvga_pixels = 320 * 240;
+  const int score_threads = pixel_count <= qvga_pixels ? 1 : context.options.threads;
 
   ResetRefinementOutput(output, width, height);
 
@@ -626,7 +625,7 @@ void MeanCurvatureRefiner::refine(const RefinementContext& context,
                                std::numeric_limits<float>::infinity());
   const auto curvature_view = ImageView<float>(curvature.data(), width, height);
   ComputeMeanDepthCurvature(context.depth, context.options.minimum_valid_depth,
-                            curvature_view);
+                            curvature_view, score_threads);
 
   if (!output.curvature.empty()) {
     for (std::size_t y = 0; y < height; ++y) {
@@ -641,26 +640,28 @@ void MeanCurvatureRefiner::refine(const RefinementContext& context,
 
   SelectByScoreMap(context, output, curvature_view,
                    options_.candidate_neighborhood,
-                   options_.curvature_tie_epsilon);
+                   options_.curvature_tie_epsilon, score_threads);
 }
 
 void ComputeMeanDepthCurvature(ImageView<const float> depth,
                                float minimum_valid_depth,
-                               ImageView<float> curvature) {
+                               ImageView<float> curvature,
+                               [[maybe_unused]] int threads) {
   ValidateImageDimensions(depth);
   const std::size_t width = depth.width();
   const std::size_t height = depth.height();
   ValidateViewDimensions("curvature", width, height, true, curvature.empty(),
                          curvature.width(), curvature.height());
 
-  for (std::size_t y = 0; y < height; ++y) {
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1)
+#endif
+  for (int y = 0; y < static_cast<int>(height); ++y) {
     for (std::size_t x = 0; x < width; ++x) {
       curvature(y, x) = std::numeric_limits<float>::infinity();
-    }
-  }
-
-  for (std::size_t y = 1; y + 1 < height; ++y) {
-    for (std::size_t x = 1; x + 1 < width; ++x) {
+      if (y == 0 || y + 1 == static_cast<int>(height) || x == 0 || x + 1 == width) {
+        continue;
+      }
       const float center = depth(y, x);
       const float left = depth(y, x - 1);
       const float right = depth(y, x + 1);
@@ -687,7 +688,8 @@ void ComputeMeanDepthCurvature(ImageView<const float> depth,
 void ComputeDiscontinuityExtent(ImageView<const float> depth,
                                 float minimum_valid_depth,
                                 CorrelationMetric metric,
-                                ImageView<float> extent) {
+                                ImageView<float> extent,
+                                [[maybe_unused]] int threads) {
   ValidateImageDimensions(depth);
   const std::size_t width = depth.width();
   const std::size_t height = depth.height();
@@ -699,7 +701,10 @@ void ComputeDiscontinuityExtent(ImageView<const float> depth,
   const bool use_pearson = metric == CorrelationMetric::kPearson ||
                            metric == CorrelationMetric::kKendallOrPearson;
 
-  for (std::size_t y = 0; y < height; ++y) {
+#if defined(_OPENMP)
+#pragma omp parallel for schedule(static) num_threads(threads) if(threads > 1)
+#endif
+  for (int y = 0; y < static_cast<int>(height); ++y) {
     for (std::size_t x = 0; x < width; ++x) {
       const float center = depth(y, x);
       if (!IsValidDepth(center, minimum_valid_depth)) {
@@ -814,7 +819,7 @@ void CorrelationRefiner::refine(const RefinementContext& context,
   const auto extent_view = ImageView<float>(extent.data(), width, height);
   ComputeDiscontinuityExtent(context.depth,
                              context.options.minimum_valid_depth,
-                             options_.metric, extent_view);
+                             options_.metric, extent_view, context.options.threads);
 
   if (!output.curvature.empty()) {
     for (std::size_t y = 0; y < height; ++y) {
@@ -825,7 +830,7 @@ void CorrelationRefiner::refine(const RefinementContext& context,
   }
 
   SelectByScoreMap(context, output, extent_view,
-                   options_.candidate_neighborhood, options_.tie_epsilon);
+                   options_.candidate_neighborhood, options_.tie_epsilon, context.options.threads);
 }
 
 DdmRefiner::DdmRefiner(ThreeF2NPlusOptions curvature_selection,
@@ -852,19 +857,19 @@ void DdmRefiner::refine(const RefinementContext& context,
                                std::numeric_limits<float>::infinity());
   const auto curvature_view = ImageView<float>(curvature.data(), width, height);
   ComputeMeanDepthCurvature(context.depth, context.options.minimum_valid_depth,
-                            curvature_view);
+                            curvature_view, context.options.threads);
 
   std::vector<float> extent(pixel_count, 1.0F);
   const auto extent_view = ImageView<float>(extent.data(), width, height);
   ComputeDiscontinuityExtent(context.depth,
                              context.options.minimum_valid_depth,
-                             correlation_.metric, extent_view);
+                             correlation_.metric, extent_view, context.options.threads);
 
   // Sect. III-A anchor field: the mean-curvature selection of Eq. (17),
   // written into the output views and then refined in place.
   SelectByScoreMap(context, output, curvature_view,
                    curvature_selection_.candidate_neighborhood,
-                   curvature_selection_.curvature_tie_epsilon);
+                   curvature_selection_.curvature_tie_epsilon, context.options.threads);
 
   std::vector<Normal3f> anchor(pixel_count);
   std::vector<Normal3f> current(pixel_count);
@@ -1041,6 +1046,12 @@ SurfaceNormalEstimator::SurfaceNormalEstimator(
   options_.validate();
 }
 
+void SurfaceNormalEstimator::estimate_base_into(ImageView<const float> depth,
+                                                const BaseNormalWriter& write) const {
+  ValidateImageDimensions(depth);
+  ComputeBaseNormals(depth, camera_, options_, write);
+}
+
 EstimationResult SurfaceNormalEstimator::estimate(
     ImageView<const float> depth) const {
   ValidateImageDimensions(depth);
@@ -1052,22 +1063,23 @@ EstimationResult SurfaceNormalEstimator::estimate(
   std::vector<Normal3f> base_normals(pixel_count);
   std::vector<std::uint8_t> base_valid_mask(pixel_count, 0);
   ComputeBaseNormals(depth, camera_, options_,
-                     ImageView<Normal3f>(base_normals.data(), width, height),
-                     ImageView<std::uint8_t>(base_valid_mask.data(), width,
-                                             height));
+                     [&](std::size_t y, std::size_t x, Normal3f normal, bool valid) {
+                       const auto index = y * width + x;
+                       base_normals[index] = normal;
+                       base_valid_mask[index] = static_cast<std::uint8_t>(valid);
+                     });
 
   EstimationResult result;
   result.width = width;
   result.height = height;
-  result.normals.resize(pixel_count);
-  result.valid_mask.resize(pixel_count, 0);
-
   if (refiner_ == nullptr) {
     result.normals = std::move(base_normals);
     result.valid_mask = std::move(base_valid_mask);
     return result;
   }
 
+  result.normals.resize(pixel_count);
+  result.valid_mask.resize(pixel_count, 0);
   if (options_.collect_diagnostics) {
     result.curvature.resize(pixel_count,
                             std::numeric_limits<float>::quiet_NaN());
