@@ -20,7 +20,7 @@ report = ["matplotlib>=3.8,<4", "nbformat>=5.10", "nbclient>=0.10", "nbconvert>=
 cmake.build-type = "Release"
 wheel.packages = ["src/depth_normals"]
 build-dir = "build/{wheel_tag}"
-sdist.include = ["temp/workdoc_*.md", "uv.lock"]
+sdist.include = ["uv.lock"]
 sdist.exclude = ["build/**", "dist/**", "reports/**", ".venv/**", "temp/**", "**/__pycache__/**", "**/*.pyc", "**/*.so"]
 
 [tool.pytest.ini_options]

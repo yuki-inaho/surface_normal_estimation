@@ -14,7 +14,7 @@
 
 [SDA-SNE原著](https://arxiv.org/abs/2208.08667v1) は状態を持つ多方向DPと再帰的補間を用いる。提供理論の単調経路DPは、逆深度の隣接差で定めた非負の辺費用を近傍中心から最小化し、経路費用をWLSの観測重みへ反映する。カーネルが解く経路集合は提供理論の定義に対応する。
 
-WLSの経路重みは、予備勾配を0として辺費用を `(Δρ / path_sigma)²`、最小経路費用を `D` として重みを `exp(-D / path_tau)` とする。逆深度 `ρ = 1/z` と `path_sigma` の単位は m⁻¹、`path_tau` は無次元。たとえば逆深度がちょうど1σ異なる境界を1回越え、それ以外の差が0なら、`path_tau=0.5` で重みは `exp(-2)` になる。コミット `88742fc` は辺費用をこの式の半分としていた。当時の経路重みを再現するには、`path_sigma` を保ち、`path_tau` に当時の2倍を指定する。[理論式 eq:edge-cost と eq:dp](theory/weighted_patch_surface_normals_ja.tex)
+WLSの経路重みは、予備勾配を0として辺費用を `(Δρ / path_sigma)²`、最小経路費用を `D` として重みを `exp(-D / path_tau)` とする。逆深度 `ρ = 1/z` と `path_sigma` の単位は m⁻¹、`path_tau` は無次元。たとえば逆深度がちょうど1σ異なる境界を1回越え、それ以外の差が0なら、`path_tau=0.5` で重みは `exp(-2)` になる。コミット `822d2b5` は辺費用をこの式の半分としていた。当時の経路重みを再現するには、`path_sigma` を保ち、`path_tau` に当時の2倍を指定する。[理論式 eq:edge-cost と eq:dp](theory/weighted_patch_surface_normals_ja.tex)
 
 ## 共通の規則
 

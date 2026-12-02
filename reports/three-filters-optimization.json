@@ -1,6 +1,6 @@
 {
   "scope": "Public Estimator.estimate, excluding synthetic generation, hashing and I/O. Before and after used the same Python package source and CPU. The first comparison uses the parallel score-map candidate in all conditions, before selection of the QVGA curvature cutoff.",
-  "baseline_3f2n_commit": "0ce260d",
+  "baseline_3f2n_commit": "30c8003",
   "after_3f2n_source_sha256": {
     "cpp/methods_bindings.cpp": "1f0fbecd6c96134b1aa55a695e09f1eef7857c3dc5e4423360f95cb2e8218cc9",
     "cpp/vendor/tftn/surface_normal_estimator.cpp": "0c57eca2b3fa7371d48ea2f284593bb94111bbc7a3028020d6655bcfcfa157c5",

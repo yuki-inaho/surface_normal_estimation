@@ -853,7 +853,7 @@
     "cpu_model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
     "OPENBLAS_NUM_THREADS": 1
   },
-  "baseline_commit": "88742fc",
+  "baseline_commit": "822d2b5",
   "after_source_sha256": {
     "cpp/vendor/tftn/include/tftn/core/image_view.h": "47d4d1d9b211bc07345a15ccd1b77d1da0c69e879defe7135b74bbbc50072dc9",
     "cpp/vendor/tftn/include/tftn/core/surface_normal_estimator.h": "0cbfdc32df1e3c2f2cd1bd0cfec4f122d5d1a9fe5b40d651535e2a9790c374b8",
