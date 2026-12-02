@@ -214,7 +214,7 @@ struct Context {
 
 double edge_cost(double a, double b, double sigma) noexcept {
     const double difference = (a - b) / sigma;
-    return 0.5 * difference * difference;
+    return difference * difference;
 }
 
 std::size_t image_index(const Input& input, std::int64_t u, std::int64_t v) noexcept {

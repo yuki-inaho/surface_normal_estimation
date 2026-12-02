@@ -158,7 +158,7 @@ def _enumerate_path_costs(rho, valid, center, offset, sigma):
             if step_u and remaining_u > 0 or step_v and remaining_v > 0:
                 qv, qu = v + int(step_v), u + int(step_u)
                 if 0 <= qv < rho.shape[0] and 0 <= qu < rho.shape[1] and valid[qv, qu]:
-                    cost = ((rho[qv, qu] - rho[v, u]) / sigma) ** 2 / 2
+                    cost = ((rho[qv, qu] - rho[v, u]) / sigma) ** 2
                     walk(
                         qv,
                         qu,
@@ -224,3 +224,16 @@ def test_path_weights_match_exhaustive_monotone_path_enumeration(radius):
     assert path_result.status[2, 3] != Status.INVALID_CENTER, (
         "Zero confidence does not block a path."
     )
+
+
+@pytest.mark.parametrize("backend", ["numpy", "native"])
+def test_path_weight_matches_theoretical_one_sigma_barrier(backend):
+    if backend == "native":
+        pytest.importorskip("depth_normals._native")
+    # Every path from the centre to the right column crosses one inverse-depth
+    # jump of one sigma. Its cost is 1, so tau=0.5 assigns weight exp(-2).
+    depth = np.array([[1.0, 1.0, 2.0]] * 3)
+    config = EstimatorConfig(radius=1, spatial_sigma=None, path_sigma=0.5, path_tau=0.5)
+    result = estimate_normals(depth, Camera(40, 40, 1, 1), config=config, backend=backend)
+    assert result.valid[1, 1]
+    np.testing.assert_allclose(result.weight_sum[1, 1], 6 + 3 * np.exp(-2), rtol=1e-14)

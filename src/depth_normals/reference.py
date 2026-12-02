@@ -52,7 +52,7 @@ def monotone_distances(
                 pu, pv = u + au, v + av
                 if 0 <= pu < width and 0 <= pv < height and valid[pv, pu]:
                     difference = (rho[qv, qu] - rho[pv, pu]) / sigma
-                    cost = 0.5 * difference * difference
+                    cost = difference * difference
                     candidate = distances[av + radius, au + radius] + cost
                     distances[dv + radius, du + radius] = min(
                         distances[dv + radius, du + radius], candidate

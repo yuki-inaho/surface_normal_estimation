@@ -76,8 +76,6 @@ def test_estimator_rejects_ambiguous_stencils_and_execution_options(arguments):
 @pytest.mark.parametrize(
     "argument,value",
     [
-        ("mask", np.ones((4, 4))),
-        ("mask", np.ones((3, 4), dtype=bool)),
         ("confidence", np.full((4, 4), -1.0)),
         ("confidence", np.full((4, 4), np.nan)),
         ("confidence", np.full((4, 4), np.inf)),
@@ -91,6 +89,15 @@ def test_observation_masks_and_weights_are_validated(argument, value):
         estimate_normals(
             np.ones((4, 4)), Camera(40, 40, 1, 1), backend="numpy", **{argument: value}
         )
+
+
+@pytest.mark.parametrize(
+    "mask,error",
+    [(np.ones((4, 4)), TypeError), (np.ones((3, 4), dtype=bool), ValueError)],
+)
+def test_mask_errors_distinguish_type_and_shape(mask, error):
+    with pytest.raises(error, match="mask"):
+        estimate_normals(np.ones((4, 4)), Camera(40, 40, 1, 1), backend="numpy", mask=mask)
 
 
 def test_nonfinite_zero_negative_and_inverse_overflow_depth_are_invalid_centres():

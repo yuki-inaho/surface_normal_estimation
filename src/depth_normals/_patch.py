@@ -121,8 +121,10 @@ class NormalEstimator:
         valid = np.isfinite(z) & (z > 0)
         if mask is not None:
             supplied_mask = np.asarray(mask)
-            if supplied_mask.shape != z.shape or supplied_mask.dtype.kind != "b":
-                raise ValueError("mask must be a boolean array with the depth shape")
+            if supplied_mask.dtype.kind != "b":
+                raise TypeError("mask must have bool dtype")
+            if supplied_mask.shape != z.shape:
+                raise ValueError("mask shape must match depth")
             valid &= supplied_mask
         rho = np.zeros(z.shape, dtype=np.float64)
         with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
