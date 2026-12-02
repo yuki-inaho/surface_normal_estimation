@@ -1,0 +1,4626 @@
+{
+  "schema_version": 1,
+  "scope": "Estimator.estimate incl. input validation, allocation and native compute; no I/O",
+  "repeats": 7,
+  "warmups": 2,
+  "results": [
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 23.037873,
+      "p95_ms": 40.050612499999986,
+      "samples_ms": [
+        46.004018,
+        26.159333,
+        20.649381,
+        23.037873,
+        23.495532,
+        20.499166,
+        20.118677
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "WLS uniform direct",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 165.999472,
+      "p95_ms": 175.6519343,
+      "samples_ms": [
+        168.524787,
+        163.364022,
+        161.644695,
+        164.793802,
+        168.004862,
+        165.999472,
+        178.706426
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 1,
+      "p50_ms": 59.379804,
+      "p95_ms": 74.33670509999999,
+      "samples_ms": [
+        54.855583,
+        56.2511,
+        59.952578,
+        59.618908,
+        80.501331,
+        59.379804,
+        45.944048
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "WLS Gaussian",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 17.515032,
+      "p95_ms": 19.702007199999997,
+      "samples_ms": [
+        14.5337,
+        20.041663,
+        14.08331,
+        18.909477,
+        17.515032,
+        18.128424,
+        14.570856
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "WLS Gaussian direct",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 81.038114,
+      "p95_ms": 86.6363229,
+      "samples_ms": [
+        80.597211,
+        83.209783,
+        81.038114,
+        82.263621,
+        88.10484,
+        79.037436,
+        79.945178
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "WLS path DP",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": 0.025,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 109.045073,
+      "p95_ms": 147.1425051,
+      "samples_ms": [
+        109.045073,
+        104.294278,
+        103.668257,
+        128.993673,
+        117.205939,
+        154.920576,
+        101.77981
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 12.640055,
+      "p95_ms": 16.1462108,
+      "samples_ms": [
+        12.080789,
+        16.289543,
+        12.158576,
+        12.640055,
+        14.576067,
+        12.474615,
+        15.811769
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 1,
+      "p50_ms": 45.162086,
+      "p95_ms": 47.397704399999995,
+      "samples_ms": [
+        46.851717,
+        47.631699,
+        45.162086,
+        44.106429,
+        43.888449,
+        45.164794,
+        44.69384
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "3F2N+ curvature",
+      "method_settings": {
+        "mode": "3f2n+",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 27.052039,
+      "p95_ms": 29.9178241,
+      "samples_ms": [
+        25.932324,
+        26.543072,
+        25.30241,
+        29.604159,
+        28.378207,
+        27.052039,
+        30.052252
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "3F2N+ correlation",
+      "method_settings": {
+        "mode": "3f2n+corr",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 35.753259,
+      "p95_ms": 37.886100400000004,
+      "samples_ms": [
+        33.669462,
+        36.99492,
+        38.019415,
+        35.753259,
+        34.574618,
+        34.418198,
+        37.575033
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "3F2N+ DDM",
+      "method_settings": {
+        "mode": "3f2n+ddm",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 101.967998,
+      "p95_ms": 105.5593293,
+      "samples_ms": [
+        102.822492,
+        101.967998,
+        99.506222,
+        106.484829,
+        100.560804,
+        97.921047,
+        103.39983
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "D2NT",
+      "method_settings": {
+        "dag_tau_m": null,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 0.885575,
+      "p95_ms": 0.9301471,
+      "samples_ms": [
+        0.859813,
+        0.850269,
+        0.84509,
+        0.885575,
+        0.936907,
+        0.914374,
+        0.887618
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "D2NT DAG",
+      "method_settings": {
+        "dag_tau_m": 0.01,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 5.028385,
+      "p95_ms": 6.644120699999999,
+      "samples_ms": [
+        5.210189,
+        4.957868,
+        4.637261,
+        4.794131,
+        6.991173,
+        5.834332,
+        5.028385
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "Cross product",
+      "method_settings": {},
+      "threads": 4,
+      "p50_ms": 2.04043,
+      "p95_ms": 3.0852059,
+      "samples_ms": [
+        2.138777,
+        3.110903,
+        3.025246,
+        1.916982,
+        1.81139,
+        1.987741,
+        2.04043
+      ],
+      "valid_pixels": 304964
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 62.790649,
+      "p95_ms": 64.2075474,
+      "samples_ms": [
+        62.455339,
+        62.831537,
+        62.749243,
+        61.732811,
+        62.790649,
+        64.30266,
+        63.985618
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "Radius PCA 25 mm scalar",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "scalar"
+      },
+      "threads": 4,
+      "p50_ms": 106.207298,
+      "p95_ms": 114.00172359999999,
+      "samples_ms": [
+        101.44963,
+        110.663341,
+        106.207298,
+        115.432459,
+        104.914819,
+        103.150349,
+        109.40828
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 1,
+      "p50_ms": 223.314464,
+      "p95_ms": 231.8440694,
+      "samples_ms": [
+        229.648966,
+        220.44739,
+        222.134087,
+        222.392824,
+        223.314464,
+        227.305999,
+        232.784828
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "233a7c8a0f1c0bda3f9a2f6c1a2f1a064f33eed317c66662bd6270574853e6d8",
+      "method": "Radius PCA 50 mm",
+      "method_settings": {
+        "radius_m": 0.05,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 177.713581,
+      "p95_ms": 213.54141249999998,
+      "samples_ms": [
+        177.713581,
+        176.936167,
+        177.583274,
+        220.599133,
+        197.073398,
+        179.713347,
+        175.089204
+      ],
+      "valid_pixels": 307200
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 19.879518,
+      "p95_ms": 22.0093459,
+      "samples_ms": [
+        22.383364,
+        19.830251,
+        19.879518,
+        21.136637,
+        19.590875,
+        20.989838,
+        17.066006
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "WLS uniform direct",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 218.302044,
+      "p95_ms": 223.660491,
+      "samples_ms": [
+        203.233928,
+        203.991815,
+        222.426649,
+        223.42205,
+        223.76268,
+        214.941826,
+        218.302044
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 1,
+      "p50_ms": 45.349217,
+      "p95_ms": 48.4296429,
+      "samples_ms": [
+        45.302654,
+        44.059002,
+        49.160112,
+        46.660097,
+        45.349217,
+        46.725215,
+        43.926654
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "WLS Gaussian",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 22.375213,
+      "p95_ms": 23.3804779,
+      "samples_ms": [
+        18.574453,
+        20.540967,
+        18.795592,
+        23.041624,
+        22.375213,
+        23.525701,
+        22.51582
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "WLS Gaussian direct",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 75.462463,
+      "p95_ms": 76.6618839,
+      "samples_ms": [
+        76.813389,
+        73.670862,
+        74.396043,
+        75.462463,
+        76.308372,
+        74.960171,
+        75.90629
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "WLS path DP",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": 0.025,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 63.468146,
+      "p95_ms": 65.7359028,
+      "samples_ms": [
+        65.914677,
+        65.318763,
+        58.038292,
+        63.468146,
+        64.036963,
+        59.668982,
+        59.755285
+      ],
+      "valid_pixels": 282717
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 11.751213,
+      "p95_ms": 12.8556352,
+      "samples_ms": [
+        12.787549,
+        12.884815,
+        11.060591,
+        10.999222,
+        12.052248,
+        11.751213,
+        11.040321
+      ],
+      "valid_pixels": 201152
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 1,
+      "p50_ms": 36.342862,
+      "p95_ms": 36.9898039,
+      "samples_ms": [
+        36.163524,
+        35.445077,
+        36.223177,
+        36.936914,
+        37.012471,
+        36.513427,
+        36.342862
+      ],
+      "valid_pixels": 201152
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "3F2N+ curvature",
+      "method_settings": {
+        "mode": "3f2n+",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 25.384148,
+      "p95_ms": 27.5836623,
+      "samples_ms": [
+        23.624682,
+        22.590708,
+        25.384148,
+        25.201108,
+        27.050273,
+        27.699756,
+        27.312777
+      ],
+      "valid_pixels": 201152
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "3F2N+ correlation",
+      "method_settings": {
+        "mode": "3f2n+corr",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 42.59094,
+      "p95_ms": 43.441829299999995,
+      "samples_ms": [
+        37.86964,
+        37.675767,
+        42.59094,
+        42.238502,
+        43.16155,
+        42.840166,
+        43.561949
+      ],
+      "valid_pixels": 201152
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "3F2N+ DDM",
+      "method_settings": {
+        "mode": "3f2n+ddm",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 88.858799,
+      "p95_ms": 93.5935697,
+      "samples_ms": [
+        81.845191,
+        80.776037,
+        93.97991,
+        88.858799,
+        92.492877,
+        84.107262,
+        92.692109
+      ],
+      "valid_pixels": 201152
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "D2NT",
+      "method_settings": {
+        "dag_tau_m": null,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 1.514764,
+      "p95_ms": 1.5686647999999999,
+      "samples_ms": [
+        1.485732,
+        1.51437,
+        1.560185,
+        1.50524,
+        1.514764,
+        1.549175,
+        1.572299
+      ],
+      "valid_pixels": 201152
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "D2NT DAG",
+      "method_settings": {
+        "dag_tau_m": 0.01,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 5.907331,
+      "p95_ms": 6.0346684999999995,
+      "samples_ms": [
+        6.067568,
+        5.957903,
+        5.956945,
+        5.891971,
+        5.907331,
+        5.857002,
+        5.887764
+      ],
+      "valid_pixels": 241673
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "Cross product",
+      "method_settings": {},
+      "threads": 4,
+      "p50_ms": 2.326504,
+      "p95_ms": 2.3784131,
+      "samples_ms": [
+        2.285577,
+        2.294616,
+        2.359579,
+        2.380025,
+        2.374652,
+        2.295569,
+        2.326504
+      ],
+      "valid_pixels": 201152
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 59.680997,
+      "p95_ms": 61.478969,
+      "samples_ms": [
+        59.010301,
+        57.849194,
+        61.001975,
+        61.683395,
+        59.680997,
+        59.951,
+        59.285945
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "Radius PCA 25 mm scalar",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "scalar"
+      },
+      "threads": 4,
+      "p50_ms": 147.982433,
+      "p95_ms": 157.267477,
+      "samples_ms": [
+        149.242361,
+        147.982433,
+        154.886679,
+        158.287819,
+        140.285929,
+        141.183653,
+        144.198051
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 1,
+      "p50_ms": 228.181996,
+      "p95_ms": 237.1870193,
+      "samples_ms": [
+        233.557058,
+        228.181996,
+        226.763529,
+        224.637531,
+        228.439343,
+        215.794999,
+        238.742717
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "VGA",
+      "shape_hw": [
+        480,
+        640
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 640.0,
+        "fy": 640.0,
+        "cx": 319.5,
+        "cy": 239.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 320,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 24468,
+          "observed_count": 282732
+        }
+      },
+      "depth_sha256": "0d15a34d60df6aab72558467820a4c56ff97fb58a0759afc073debe043b20a63",
+      "method": "Radius PCA 50 mm",
+      "method_settings": {
+        "radius_m": 0.05,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 173.322455,
+      "p95_ms": 178.2386392,
+      "samples_ms": [
+        168.288312,
+        172.829527,
+        178.292425,
+        173.322455,
+        178.113139,
+        176.313257,
+        172.527175
+      ],
+      "valid_pixels": 282732
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 3.324179,
+      "p95_ms": 4.400729999999999,
+      "samples_ms": [
+        3.324179,
+        4.363021,
+        4.416891,
+        3.233668,
+        3.015816,
+        2.999593,
+        3.334733
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "WLS uniform direct",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 59.993019,
+      "p95_ms": 62.0655969,
+      "samples_ms": [
+        59.126274,
+        59.993019,
+        60.527507,
+        61.690497,
+        58.709034,
+        62.226354,
+        58.954965
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 1,
+      "p50_ms": 7.612377,
+      "p95_ms": 10.1190754,
+      "samples_ms": [
+        7.612377,
+        7.44499,
+        10.432477,
+        9.387805,
+        7.299076,
+        7.282896,
+        9.242165
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "WLS Gaussian",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 3.433961,
+      "p95_ms": 5.3848017,
+      "samples_ms": [
+        4.561118,
+        5.523435,
+        5.061324,
+        3.303469,
+        3.433961,
+        3.371023,
+        3.307897
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "WLS Gaussian direct",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 21.972302,
+      "p95_ms": 23.0703354,
+      "samples_ms": [
+        21.295161,
+        22.742573,
+        20.003695,
+        23.210805,
+        21.972302,
+        21.761931,
+        22.407763
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "WLS path DP",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": 0.025,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 27.986068,
+      "p95_ms": 31.178591599999994,
+      "samples_ms": [
+        32.378201,
+        28.379503,
+        28.056247,
+        26.383831,
+        27.986068,
+        27.973536,
+        27.396105
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 3.016804,
+      "p95_ms": 3.0613445,
+      "samples_ms": [
+        3.035633,
+        3.063326,
+        3.056721,
+        3.016804,
+        2.90502,
+        2.923551,
+        2.945751
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 1,
+      "p50_ms": 10.340599,
+      "p95_ms": 12.1626963,
+      "samples_ms": [
+        10.686556,
+        12.121831,
+        10.331501,
+        10.09646,
+        12.18021,
+        10.340599,
+        10.287754
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "3F2N+ curvature",
+      "method_settings": {
+        "mode": "3f2n+",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 6.048866,
+      "p95_ms": 7.9345341,
+      "samples_ms": [
+        5.79188,
+        7.658571,
+        8.052804,
+        6.31964,
+        6.013229,
+        6.048866,
+        6.020761
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "3F2N+ correlation",
+      "method_settings": {
+        "mode": "3f2n+corr",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 9.3075,
+      "p95_ms": 10.278232899999999,
+      "samples_ms": [
+        8.118826,
+        9.854224,
+        9.3075,
+        8.228057,
+        9.754028,
+        10.459951,
+        8.556644
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "3F2N+ DDM",
+      "method_settings": {
+        "mode": "3f2n+ddm",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 29.318373,
+      "p95_ms": 29.889877,
+      "samples_ms": [
+        28.834486,
+        28.573306,
+        28.323246,
+        29.318373,
+        29.982436,
+        29.482968,
+        29.673906
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "D2NT",
+      "method_settings": {
+        "dag_tau_m": null,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 0.42933,
+      "p95_ms": 0.4461767,
+      "samples_ms": [
+        0.429331,
+        0.449399,
+        0.424283,
+        0.42933,
+        0.418076,
+        0.422197,
+        0.438658
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "D2NT DAG",
+      "method_settings": {
+        "dag_tau_m": 0.01,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 1.593378,
+      "p95_ms": 1.6378714,
+      "samples_ms": [
+        1.651693,
+        1.605621,
+        1.596414,
+        1.593378,
+        1.583737,
+        1.55731,
+        1.552688
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "Cross product",
+      "method_settings": {},
+      "threads": 4,
+      "p50_ms": 0.51677,
+      "p95_ms": 0.7403506,
+      "samples_ms": [
+        0.737419,
+        0.741607,
+        0.601327,
+        0.51677,
+        0.479398,
+        0.443373,
+        0.453549
+      ],
+      "valid_pixels": 75684
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 7.017967,
+      "p95_ms": 8.118724199999999,
+      "samples_ms": [
+        8.253993,
+        6.778584,
+        6.770918,
+        7.017967,
+        7.803097,
+        7.780916,
+        6.81907
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "Radius PCA 25 mm scalar",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "scalar"
+      },
+      "threads": 4,
+      "p50_ms": 9.983573,
+      "p95_ms": 11.0289714,
+      "samples_ms": [
+        9.096148,
+        8.883973,
+        10.496673,
+        9.391592,
+        9.983573,
+        11.080806,
+        10.908024
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 1,
+      "p50_ms": 25.573723,
+      "p95_ms": 27.2115871,
+      "samples_ms": [
+        25.978983,
+        25.573723,
+        25.337186,
+        26.439737,
+        27.54238,
+        25.542011,
+        25.227133
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "plane",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "plane",
+        "normal": [
+          0.11877113736973437,
+          -0.07918075824648958,
+          -0.9897594780811197
+        ],
+        "distance": 2.0,
+        "depth_unit": "metre"
+      },
+      "depth_sha256": "26d976a256332236d7ae71fb70613bf41739811810a5087ef5bc3cc81958069e",
+      "method": "Radius PCA 50 mm",
+      "method_settings": {
+        "radius_m": 0.05,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 14.215676,
+      "p95_ms": 15.494842199999999,
+      "samples_ms": [
+        14.837566,
+        13.540535,
+        15.776532,
+        13.278169,
+        14.605773,
+        14.215676,
+        13.249908
+      ],
+      "valid_pixels": 76800
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 4.462977,
+      "p95_ms": 6.952723600000001,
+      "samples_ms": [
+        4.227448,
+        4.30319,
+        6.872239,
+        6.987217,
+        4.589556,
+        4.299521,
+        4.462977
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "WLS uniform direct",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 53.134231,
+      "p95_ms": 55.7417228,
+      "samples_ms": [
+        53.134231,
+        50.545091,
+        55.526827,
+        50.791028,
+        53.685624,
+        51.090347,
+        55.833821
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "WLS uniform",
+      "method_settings": {
+        "config": {
+          "radius": 4,
+          "spatial_sigma": null,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 1,
+      "p50_ms": 11.364851,
+      "p95_ms": 13.324607499999999,
+      "samples_ms": [
+        13.056539,
+        10.897153,
+        11.364851,
+        13.439494,
+        10.441755,
+        10.662328,
+        12.123614
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "WLS Gaussian",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 4.890854,
+      "p95_ms": 6.584659899999999,
+      "samples_ms": [
+        5.814432,
+        6.104777,
+        4.853913,
+        4.824485,
+        4.890854,
+        4.579084,
+        6.790324
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "WLS Gaussian direct",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": null,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "direct",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 19.629871,
+      "p95_ms": 21.1497501,
+      "samples_ms": [
+        18.106435,
+        21.462555,
+        18.972152,
+        20.419872,
+        19.049933,
+        19.686667,
+        19.629871
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "WLS path DP",
+      "method_settings": {
+        "config": {
+          "radius": 2,
+          "spatial_sigma": 1.5,
+          "range_sigma": null,
+          "path_sigma": 0.025,
+          "path_tau": 1.0,
+          "min_eigen_ratio": 1e-08
+        },
+        "backend": "native",
+        "kernel": "optimized",
+        "offsets": null,
+        "spatial_weights": null
+      },
+      "threads": 4,
+      "p50_ms": 15.443949,
+      "p95_ms": 17.7971189,
+      "samples_ms": [
+        17.94056,
+        14.947057,
+        17.070543,
+        15.443949,
+        15.417374,
+        14.527378,
+        17.462423
+      ],
+      "valid_pixels": 70462
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 2.581948,
+      "p95_ms": 3.1390325999999997,
+      "samples_ms": [
+        2.532831,
+        2.457836,
+        2.44316,
+        3.171195,
+        3.063987,
+        2.581948,
+        2.748638
+      ],
+      "valid_pixels": 49264
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "3F2N",
+      "method_settings": {
+        "mode": "3f2n",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 1,
+      "p50_ms": 8.673547,
+      "p95_ms": 9.789404399999999,
+      "samples_ms": [
+        10.026576,
+        9.135331,
+        8.545047,
+        8.591841,
+        8.673547,
+        9.236004,
+        8.638939
+      ],
+      "valid_pixels": 49264
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "3F2N+ curvature",
+      "method_settings": {
+        "mode": "3f2n+",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 5.289673,
+      "p95_ms": 6.236852799999999,
+      "samples_ms": [
+        5.205048,
+        5.242559,
+        5.289673,
+        5.210711,
+        5.431201,
+        6.42169,
+        5.805566
+      ],
+      "valid_pixels": 49264
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "3F2N+ correlation",
+      "method_settings": {
+        "mode": "3f2n+corr",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 8.811079,
+      "p95_ms": 9.9721131,
+      "samples_ms": [
+        9.246904,
+        8.789212,
+        8.811079,
+        10.282917,
+        8.867468,
+        8.713952,
+        8.668392
+      ],
+      "valid_pixels": 49264
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "3F2N+ DDM",
+      "method_settings": {
+        "mode": "3f2n+ddm",
+        "gradient": "finite_difference",
+        "aggregation": "median"
+      },
+      "threads": 4,
+      "p50_ms": 20.918257,
+      "p95_ms": 23.2416849,
+      "samples_ms": [
+        19.23876,
+        22.946371,
+        22.115901,
+        19.952652,
+        20.918257,
+        20.382695,
+        23.368248
+      ],
+      "valid_pixels": 49264
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "D2NT",
+      "method_settings": {
+        "dag_tau_m": null,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 0.211316,
+      "p95_ms": 0.3208393999999999,
+      "samples_ms": [
+        0.361322,
+        0.2237,
+        0.199547,
+        0.22638,
+        0.211316,
+        0.20047,
+        0.194129
+      ],
+      "valid_pixels": 49264
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "D2NT DAG",
+      "method_settings": {
+        "dag_tau_m": 0.01,
+        "dag_cutoff_m": 0.02
+      },
+      "threads": 4,
+      "p50_ms": 1.043265,
+      "p95_ms": 1.3085590999999999,
+      "samples_ms": [
+        1.013486,
+        1.080236,
+        1.043265,
+        1.365899,
+        1.174766,
+        1.033665,
+        1.038995
+      ],
+      "valid_pixels": 59210
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "Cross product",
+      "method_settings": {},
+      "threads": 4,
+      "p50_ms": 0.357216,
+      "p95_ms": 0.3797823,
+      "samples_ms": [
+        0.382182,
+        0.365168,
+        0.374183,
+        0.354542,
+        0.337256,
+        0.357216,
+        0.338885
+      ],
+      "valid_pixels": 49264
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 7.211441,
+      "p95_ms": 9.046844599999998,
+      "samples_ms": [
+        7.5766,
+        6.784219,
+        6.816184,
+        7.763585,
+        9.596813,
+        7.211441,
+        6.84791
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "Radius PCA 25 mm scalar",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "scalar"
+      },
+      "threads": 4,
+      "p50_ms": 13.209842,
+      "p95_ms": 13.8649549,
+      "samples_ms": [
+        12.177556,
+        13.90708,
+        12.009769,
+        13.338801,
+        13.209842,
+        11.801405,
+        13.766663
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "Radius PCA 25 mm",
+      "method_settings": {
+        "radius_m": 0.025,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 1,
+      "p50_ms": 27.170226,
+      "p95_ms": 28.1017071,
+      "samples_ms": [
+        25.270208,
+        27.170226,
+        28.034141,
+        28.032047,
+        26.296151,
+        26.189642,
+        28.130664
+      ],
+      "valid_pixels": 70469
+    },
+    {
+      "size": "QVGA",
+      "shape_hw": [
+        240,
+        320
+      ],
+      "scene": "noisy_missing_step",
+      "camera": {
+        "fx": 320.0,
+        "fy": 320.0,
+        "cx": 159.5,
+        "cy": 119.5,
+        "skew": 0.0
+      },
+      "scene_parameters": {
+        "kind": "step",
+        "split_column": 160,
+        "boundary_width_px": 4,
+        "left": {
+          "kind": "plane",
+          "normal": [
+            0.11856225782628654,
+            0.09880188152190546,
+            -0.9880188152190545
+          ],
+          "distance": 1.6,
+          "depth_unit": "metre"
+        },
+        "right": {
+          "kind": "plane",
+          "normal": [
+            -0.23809523809523808,
+            -0.19047619047619047,
+            -0.9523809523809523
+          ],
+          "distance": 2.8,
+          "depth_unit": "metre"
+        },
+        "corruption": {
+          "noise_sigma": 0.003,
+          "missing_fraction": 0.08,
+          "seed": 20261203,
+          "missing_count": 6331,
+          "observed_count": 70469
+        }
+      },
+      "depth_sha256": "fb1fd7a0df394ab82489579ee5ec979f9cfb2ccd13f6bb54ab11c376d1b325e0",
+      "method": "Radius PCA 50 mm",
+      "method_settings": {
+        "radius_m": 0.05,
+        "depth_sigma_m": null,
+        "min_gap": 1e-06,
+        "kernel": "auto"
+      },
+      "threads": 4,
+      "p50_ms": 14.738044,
+      "p95_ms": 16.986395799999997,
+      "samples_ms": [
+        13.622203,
+        15.899251,
+        13.934344,
+        15.580146,
+        14.738044,
+        14.206026,
+        17.452315
+      ],
+      "valid_pixels": 70469
+    }
+  ],
+  "checks": [
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "method": "WLS uniform",
+      "limit_ms": 33.3,
+      "p50_ms": 23.037873,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "method": "3F2N",
+      "limit_ms": 33.3,
+      "p50_ms": 12.640055,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "method": "Radius PCA 25 mm",
+      "limit_ms": 100.0,
+      "p50_ms": 62.790649,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "comparison": "WLS uniform",
+      "status_equal": true,
+      "shared_valid": 307200,
+      "max_component_difference": 1.0269562977782698e-15,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "comparison": "WLS uniform 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 307200,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "comparison": "WLS Gaussian",
+      "status_equal": true,
+      "shared_valid": 307200,
+      "max_component_difference": 2.8727020762175925e-15,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "comparison": "3F2N 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 304964,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "comparison": "Radius PCA auto vs scalar",
+      "status_equal": true,
+      "shared_valid": 307200,
+      "max_component_difference": 7.077671781985373e-16,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "plane",
+      "comparison": "Radius PCA 25 mm 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 307200,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "method": "WLS uniform",
+      "limit_ms": 33.3,
+      "p50_ms": 19.879518,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "method": "3F2N",
+      "limit_ms": 33.3,
+      "p50_ms": 11.751213,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "method": "Radius PCA 25 mm",
+      "limit_ms": 100.0,
+      "p50_ms": 59.680997,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "comparison": "WLS uniform",
+      "status_equal": true,
+      "shared_valid": 282732,
+      "max_component_difference": 1.8384763156298334e-10,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "comparison": "WLS uniform 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 282732,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "comparison": "WLS Gaussian",
+      "status_equal": true,
+      "shared_valid": 282732,
+      "max_component_difference": 1.299793606079902e-13,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "comparison": "3F2N 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 201152,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "comparison": "Radius PCA auto vs scalar",
+      "status_equal": true,
+      "shared_valid": 282732,
+      "max_component_difference": 3.899658373995862e-15,
+      "passed": true
+    },
+    {
+      "size": "VGA",
+      "scene": "noisy_missing_step",
+      "comparison": "Radius PCA 25 mm 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 282732,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "method": "WLS uniform",
+      "limit_ms": 16.7,
+      "p50_ms": 3.324179,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "method": "3F2N",
+      "limit_ms": 16.7,
+      "p50_ms": 3.016804,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "method": "Radius PCA 25 mm",
+      "limit_ms": 30.0,
+      "p50_ms": 7.017967,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "comparison": "WLS uniform",
+      "status_equal": true,
+      "shared_valid": 76800,
+      "max_component_difference": 1.0547118733938987e-15,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "comparison": "WLS uniform 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 76800,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "comparison": "WLS Gaussian",
+      "status_equal": true,
+      "shared_valid": 76800,
+      "max_component_difference": 1.3739009929736312e-15,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "comparison": "3F2N 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 75684,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "comparison": "Radius PCA auto vs scalar",
+      "status_equal": true,
+      "shared_valid": 76800,
+      "max_component_difference": 4.440892098500626e-16,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "plane",
+      "comparison": "Radius PCA 25 mm 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 76800,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "method": "WLS uniform",
+      "limit_ms": 16.7,
+      "p50_ms": 4.462977,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "method": "3F2N",
+      "limit_ms": 16.7,
+      "p50_ms": 2.581948,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "method": "Radius PCA 25 mm",
+      "limit_ms": 30.0,
+      "p50_ms": 7.211441,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "comparison": "WLS uniform",
+      "status_equal": true,
+      "shared_valid": 70469,
+      "max_component_difference": 3.34528515999466e-11,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "comparison": "WLS uniform 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 70469,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "comparison": "WLS Gaussian",
+      "status_equal": true,
+      "shared_valid": 70469,
+      "max_component_difference": 7.09363123796436e-14,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "comparison": "3F2N 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 49264,
+      "max_component_difference": 0.0,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "comparison": "Radius PCA auto vs scalar",
+      "status_equal": true,
+      "shared_valid": 70469,
+      "max_component_difference": 1.4432899320127035e-15,
+      "passed": true
+    },
+    {
+      "size": "QVGA",
+      "scene": "noisy_missing_step",
+      "comparison": "Radius PCA 25 mm 1/4 threads",
+      "status_equal": true,
+      "shared_valid": 70469,
+      "max_component_difference": 0.0,
+      "passed": true
+    }
+  ],
+  "environment": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "python": "3.11.14",
+    "numpy": "2.4.6",
+    "cpu": "x86_64",
+    "cpu_count": 12,
+    "native": {
+      "native_available": true,
+      "compiler": "GNU 13.3.0",
+      "compiler_id": "GNU",
+      "compiler_version": "13.3.0",
+      "build_type": "Release",
+      "cpp_standard": 17,
+      "core_optimization": "O3 no-fast-math fp-contract=off",
+      "fast_math": false,
+      "radius_pca_unweighted": "avx2",
+      "openmp": true,
+      "openmp_version": 201511,
+      "available_processors": 12,
+      "thread_policy": "per-call; capped by available processors and image rows"
+    },
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cpu_model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz"
+  },
+  "source_sha256": {
+    "CMakeLists.txt": "233c14f8a7cdc480951c484383b52c8c91eb8aa0eea9e330a9ce4f53c3c00571",
+    "cpp/bindings.cpp": "ead30c7d2f295658a160e3dff124777c051b1ebd28ae9bce39b590c665eae1d7",
+    "cpp/core.cpp": "609d1f5ea80df94af3cc297d3aa6695bb6915df549314e293ff4fa7ad82ca2d7",
+    "cpp/core.hpp": "879625e413c90386f83bbd25b679a3b280d673c935b2b80a059b0e4eabf45e60",
+    "cpp/geometry.cpp": "29e7f060b5742e7f89f9ccf7e4853e0d47b576cb5a8d1e1ba0f4d22494caacc9",
+    "cpp/geometry.hpp": "2b018b9e8608fbcdba61fdc64351303ab198d94ed4068fb5bcd375b7a1a2ed9f",
+    "cpp/methods_bindings.cpp": "0f51604ba34ecc561b5d53fe54ded603af6022ba8e7e7ff86ef9c561c5e2c69f",
+    "cpp/ndarray.hpp": "8fd601a311e0557d0c74facdb4f947951a6a8e1ccabfd66996bf647d8e92ee6e",
+    "cpp/radius_avx2.inc": "947bc3863641ab9f780ecae7b7b134314cf34beb6111088514d4d1b046916a51",
+    "cpp/radius_pca.cpp": "8767c500158ead945d1c13a893e6d037d90da931312755c22b08106c5e1df04a",
+    "cpp/rectangle.inc": "151111ab91116b5cf599e6366e1bd5e51fe1969b9da08cce1742e75a1a0af2dc",
+    "cpp/vendor/tftn/include/tftn/core/image_view.h": "47d4d1d9b211bc07345a15ccd1b77d1da0c69e879defe7135b74bbbc50072dc9",
+    "cpp/vendor/tftn/include/tftn/core/surface_normal_estimator.h": "a0d260f6ebde08dd83760ca39f191e5545f2a6e491a1ae0720799b1c082f35d2",
+    "cpp/vendor/tftn/surface_normal_estimator.cpp": "ca3a379df0cc1f859721e20ffcb4cf3915222de1f3cb550bf27d42affa480c77",
+    "pyproject.toml": "2cd21b44027fcc4c9b361b62548e018a8e974388afa9926a004bb6abdb89fdf9",
+    "scripts/benchmark.py": "5d768b76ce7eac2e524fb072ebe7eb230a8d2ddaf98f5971338b774f5af96b1b",
+    "src/depth_normals/__init__.py": "19fa904326dfaf133f371540662bcde5b7f550f7caa3734f89cd7574397ff32c",
+    "src/depth_normals/_patch.py": "a5c1a6f7a48bde394658ef518e5de5d5e8bcd36198f92e3dc93c996382ac4c98",
+    "src/depth_normals/api.py": "7a8249e1777f1c096e6f3399ae81526c630dd2011bfb63757d1ee2745adb8b5e",
+    "src/depth_normals/demo.py": "f3c73a3315f829de6303742b65ab55bc67adc111f8027051c0cd5c74302ab3c6",
+    "src/depth_normals/metrics.py": "cf11c6b59850bfacf676991148d914d9914978efe128e006ba0f202de9550a99",
+    "src/depth_normals/models.py": "f6c1ef33f660dd0b51691b39cc79c89e9157f76cfbbe997b35eb9945f2d7096b",
+    "src/depth_normals/reference.py": "4206601a6ab29781805287b40f1935337ce17abaa7de27f2ef4f2c130dbb27d3",
+    "src/depth_normals/synthetic.py": "688842cb2751864517da12137d5afb48b03f375c9959c1ddd5d6466a98a24107",
+    "uv.lock": "c646baf8c5708aa7d6c0b9e303253aa3eba46ff0fca2add05df890548cddbdec"
+  }
+}

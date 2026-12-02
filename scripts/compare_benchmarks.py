@@ -47,7 +47,16 @@ def compare(before: Record, after: Record, max_regression_pct: float | None) -> 
         if before[field] != after[field]:
             raise ValueError(f"different {field}: {before[field]} vs {after[field]}")
     for field in before["environment"].keys() | after["environment"].keys():
-        if before["environment"].get(field) != after["environment"].get(field):
+        old, new = before["environment"].get(field), after["environment"].get(field)
+        if field == "native" and isinstance(old, dict) and isinstance(new, dict):
+            # Kernel selection belongs to the code under test. Keep compiler, CPU,
+            # affinity, OpenMP and numerical build flags as comparison requirements.
+            old, new = old.copy(), new.copy()
+            for kernel in ("wls_fma", "radius_pca_unweighted"):
+                old_path, new_path = old.pop(kernel, None), new.pop(kernel, None)
+                if old_path != new_path:
+                    print(f"{kernel}: {old_path} -> {new_path}", file=sys.stderr)
+        if old != new:
             raise ValueError(f"different environment.{field}")
 
     statistic = before.get("gate_stat", "p50")

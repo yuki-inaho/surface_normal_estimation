@@ -115,3 +115,11 @@ def test_benchmark_requires_a_native_build_and_enough_tail_samples(monkeypatch, 
         with pytest.raises(SystemExit):
             main()
         assert expected in capsys.readouterr().err
+
+
+def test_implementation_selection_can_change_but_compiler_must_match(tmp_path, pair):
+    pair[1]["environment"]["native"]["wls_fma"] = "hardware"
+    result = run_cli(tmp_path, pair)
+    assert result.returncode == 0 and "wls_fma" in result.stderr
+    pair[1]["environment"]["native"]["compiler"] = "another compiler"
+    assert run_cli(tmp_path, pair).returncode == 2
